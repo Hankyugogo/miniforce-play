@@ -1,0 +1,14 @@
+{
+  "name": "미니특공대 출동",
+  "short_name": "미니특공대",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1630",
+  "theme_color": "#1b3f8a",
+  "icons": [
+    { "src": "images/app-icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

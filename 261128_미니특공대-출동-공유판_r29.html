@@ -1,0 +1,1298 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="미니특공대">
+<meta name="format-detection" content="telephone=no">
+<title>미니특공대 출동</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/app-icon-180.png">
+<link rel="icon" href="images/app-icon-180.png">
+<script>
+// 고정 주소(index.html)로 들어왔으면 주소창을 index.html로 돌려 둔다. 홈 화면에 추가하면 늘 최신 판이 열린다
+(function () { try { const q = new URLSearchParams(location.search); if (q.get('via') === 'index') { q.delete('via'); const r = q.toString(); history.replaceState(null, '', './index.html' + (r ? '?' + r : '') + location.hash); } } catch (e) {} })();
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three-0.170.0/three.module.min.js",
+  "three/addons/": "./vendor/three-0.170.0/addons/"
+} }
+</script>
+<style>
+  :root { --ink: #1b3f8a; --font: 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+    --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); }
+  html, body { margin: 0; height: 100%; background: #0b1630; overflow: hidden; user-select: none; -webkit-user-select: none; font-family: var(--font);
+    touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+  /* 폰: 노치·둥근 모서리를 피해 점수판과 단추를 안쪽으로 */
+  #hudTop { margin-left: var(--sl); margin-top: var(--st); }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #13285e; color: #fff; font: 900 7vw/1.4 var(--font); text-align: center; place-items: center; }
+  #rotate svg { width: 30vw; height: 30vw; margin: 0 auto 4vw; animation: turn 2s ease-in-out infinite; }
+  @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+  @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
+  #gl { display: block; position: fixed; left: 0; top: 0; }
+  .out { color: #fff; -webkit-text-stroke: .9vmin var(--ink); paint-order: stroke fill; font-weight: 900; }
+  #hud > div { display: none; position: fixed; pointer-events: none; }
+  #hud > div.on { display: block; }
+  svg { display: block; width: 100%; height: 100%; }
+  /* 점수판 */
+  #hudTop { left: 2.4vmin; top: 2.4vmin; }
+  #hudTop.on { display: flex !important; gap: 1.6vmin; }
+  .pill { display: flex; align-items: center; gap: 1vmin; background: rgba(20,40,90,.72); border: .5vmin solid rgba(255,255,255,.85); border-radius: 6vmin; padding: .6vmin 2.6vmin .6vmin 1vmin; box-shadow: 0 .6vmin 0 rgba(0,0,0,.2); }
+  .pill svg { width: 6.4vmin; height: 6.4vmin; }
+  .pill b { font: 900 6vmin var(--font); color: #fff; min-width: 5vmin; text-align: center; }
+  .pill.pop { animation: pop .35s; }
+  @keyframes pop { 40% { transform: scale(1.25); } }
+  #prog { left: 50%; top: 3vmin; width: 46vmin; transform: translateX(-50%); }
+  #prog .bar, #boss .bar { height: 3.4vmin; background: rgba(20,40,90,.7); border: .5vmin solid #fff; border-radius: 3vmin; overflow: hidden; }
+  #prog .bar i { display: block; height: 100%; width: 0; background: linear-gradient(#ffe77a, #ffb300); }
+  #progFaces { position: absolute; left: 0; right: 0; top: -1.6vmin; height: 0; }
+  #progFaces .face { position: absolute; transform: translateX(-50%); }
+  #prog .goal { position: absolute; right: -6vmin; top: -1.8vmin; width: 7vmin; height: 7vmin; }
+  #boss { left: 50%; top: 3vmin; width: 52vmin; transform: translateX(-50%); }
+  #boss .bar i { display: block; height: 100%; width: 100%; background: linear-gradient(#9cf27a, #3fae3a); transition: width .2s; }
+  #boss .bico { position: absolute; left: -8vmin; top: -2vmin; width: 7.5vmin; height: 7.5vmin; }
+  .face { width: 12vmin; height: 12vmin; border-radius: 50%; background-color: #ffe3d2; border: .7vmin solid #fff; box-shadow: 0 .5vmin 0 rgba(0,0,0,.25); }
+  .face.sm { width: 6.6vmin; height: 6.6vmin; border-width: .5vmin; display: inline-block; vertical-align: middle; }
+  /* 머리말·안내 */
+  #header { z-index: 2; left: 50%; top: 3.5vmin; transform: translateX(-50%); white-space: nowrap; font-size: 8vmin; }
+  #header .face { margin-right: 1.6vmin; }
+  #header .warn { color: #fff; -webkit-text-stroke-color: #b3102e; animation: blink .5s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  #prompt { left: 50%; bottom: calc(4vmin + var(--sb)); transform: translateX(-50%); }
+  #prompt.on { display: flex !important; align-items: center; gap: 2vmin; background: rgba(255,255,255,.92); border: .7vmin solid var(--ink); border-radius: 6vmin; padding: 1.2vmin 4vmin 1.2vmin 1.6vmin; animation: bob .7s ease-in-out infinite alternate; }
+  #prompt i { width: 9vmin; height: 9vmin; background: var(--ink); border-radius: 50%; padding: 1vmin; box-sizing: border-box; }
+  #prompt span { font: 900 6.2vmin var(--font); color: var(--ink); white-space: nowrap; }
+  #prompt.warn { border-color: #d81b3c; } #prompt.warn i { background: #d81b3c; } #prompt.warn span { color: #d81b3c; }
+  #prompt.go { border-color: #e0287a; } #prompt.go i { background: #e0287a; } #prompt.go span { color: #e0287a; }
+  #prompt.gate { border-color: #f08a00; } #prompt.gate i { background: #f08a00; } #prompt.gate span { color: #c46a00; }
+  @keyframes bob { to { transform: translate(-50%, -1.2vmin) scale(1.04); } }
+  /* 단계 카드 */
+  #card { left: 50%; top: 30%; transform: translate(-50%, -50%); text-align: center; }
+  #card.on { animation: cardIn 1.6s both; }   /* r27: 위로 올리고 짧게(초반 장애물·고리를 가리지 않게) */
+  @keyframes cardIn { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 20% { transform: translate(-50%, -50%) scale(1); } 82% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(.9); } }
+  #card .num { display: inline-block; width: 17vmin; height: 17vmin; line-height: 17vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe98a, #ff9f1c); border: 1vmin solid #fff; font: 900 12vmin var(--font); color: #fff; -webkit-text-stroke: .8vmin #b3500b; paint-order: stroke fill; box-shadow: 0 1vmin 0 rgba(0,0,0,.25); }
+  #card .ttl { font: 900 10vmin var(--font); color: #fff; -webkit-text-stroke: 1.2vmin var(--ink); paint-order: stroke fill; margin-top: 1.5vmin; white-space: nowrap; }
+  #card .ico { width: 14vmin; height: 14vmin; margin: 1vmin auto 0; background: var(--ink); border-radius: 50%; padding: 2vmin; box-sizing: border-box; }
+  /* 3D 위치에 붙는 이름표 */
+  #labels .lab { position: fixed; transform: translate(-50%, 0); text-align: center; }
+  #labels .combo b { font-size: 4.2vmin; color: #ffd23b; -webkit-text-stroke: .7vmin #8a3b00; transition: transform .15s; }
+  #labels .combo.big b { transform: scale(1.5); color: #fff; }
+  #labels b { display: block; font: 900 5.6vmin var(--font); color: #fff; -webkit-text-stroke: .8vmin var(--ink); paint-order: stroke fill; white-space: nowrap; }
+  .kidlab .face { margin: 0 auto 1vmin; width: 10vmin; height: 10vmin; }
+  .kidlab .kb { display: flex; width: 22vmin; height: 5vmin; margin: 1vmin auto 0; border: .5vmin solid #fff; border-radius: 1.2vmin; overflow: hidden; background: #d9dde8; }
+  .kidlab .kb span { flex: 1; }
+  .kidlab .kb.L span:first-child, .kidlab .kb.R span:last-child { background: #ffb300; animation: blink .8s steps(2) infinite; }
+  .kidlab em { display: block; visibility: hidden; font: 900 5vmin var(--font); font-style: normal; color: #ffe14d; -webkit-text-stroke: .7vmin #b3500b; paint-order: stroke fill; }
+  .kidlab.on em { visibility: visible; animation: pop .4s; }
+  .herolab { transform: translate(-50%, -100%) !important; }
+  .herolab .badge { width: 10vmin; height: 10vmin; line-height: 10vmin; margin: 0 auto .6vmin; border-radius: 50%; background: var(--c); border: .8vmin solid #fff; font: 900 7vmin var(--font); color: #fff; box-shadow: 0 .6vmin 0 rgba(0,0,0,.25); }
+  .herolab .owner { display: none; width: 8vmin; height: 8vmin; margin: .6vmin auto 0; border-radius: 50%; border: .6vmin solid #fff; background-color: #ffe3d2; }
+  .herolab.taken .owner { display: block; animation: pop .4s; }
+  .meterlab { display: flex; align-items: center; gap: 1.2vmin; }
+  .meterlab .face { width: 8vmin; height: 8vmin; }
+  .mbar { width: 24vmin; height: 3.6vmin; border: .6vmin solid #fff; border-radius: 3vmin; background: rgba(20,40,90,.7); overflow: hidden; }
+  .mbar i { display: block; height: 100%; width: 0; background: linear-gradient(#ffd1ec, #ff4fa0); transition: width .12s; }
+  #meters { left: 50%; bottom: calc(17vmin + var(--sb)); transform: translateX(-50%); }
+  #meters.on { display: flex !important; gap: 8vmin; }
+  .meter { display: flex; align-items: center; gap: 1.2vmin; }
+  .meter .face { width: 9vmin; height: 9vmin; }
+  #count { left: 50%; top: 40%; width: 14vmin; height: 14vmin; transform: translate(-50%, -50%); border-radius: 50%; text-align: center; line-height: 14vmin; font: 900 8vmin var(--font); color: var(--ink);
+    background: radial-gradient(#fff 58%, transparent 59%), conic-gradient(#ffb300 calc(var(--k, 1) * 360deg), rgba(255,255,255,.5) 0); }
+  /* 처음 화면 */
+  #logo { left: 50%; top: 9%; transform: translateX(-50%); text-align: center; font: 900 13vmin/1 var(--font); color: #fff; -webkit-text-stroke: 1.6vmin var(--ink); paint-order: stroke fill; letter-spacing: -.3vmin; filter: drop-shadow(0 1.2vmin 0 rgba(0,0,0,.25)); }
+  #logo span { display: inline-block; font-size: 16vmin; color: #ffd23b; -webkit-text-stroke-color: #c0392b; animation: pop 1.2s infinite; }
+  #press { left: 50%; bottom: calc(7% + var(--sb)); transform: translateX(-50%); font: 900 6.5vmin var(--font); color: #fff; -webkit-text-stroke: .9vmin var(--ink); paint-order: stroke fill; animation: blink 1s steps(2) infinite; white-space: nowrap; }
+  /* 기념사진 */
+  #photo .frame { position: fixed; inset: 3vmin calc(3vmin + var(--sr)) calc(20vmin + var(--sb)) calc(3vmin + var(--sl)); border: 2.2vmin solid #fff; border-radius: 1.4vmin; box-shadow: 0 0 0 100vmax rgba(255,248,236,.0), inset 0 0 0 .4vmin rgba(0,0,0,.08); }
+  #photo .frame::before, #photo .frame::after { content: ''; position: absolute; top: -3.6vmin; width: 16vmin; height: 5vmin; background: rgba(255,214,120,.85); transform: rotate(-8deg); }
+  #photo .frame::before { left: -4vmin; } #photo .frame::after { right: -4vmin; transform: rotate(8deg); }
+  #photo .cap { position: fixed; left: calc(3vmin + var(--sl)); right: calc(3vmin + var(--sr)); bottom: calc(3vmin + var(--sb)); height: 15vmin; background: #fff; border-radius: 1.4vmin; display: flex; align-items: center; justify-content: space-around; padding: 0 3vmin; box-shadow: 0 .8vmin 0 rgba(0,0,0,.15); }
+  #photo .cap b { font: 900 6vmin var(--font); color: #e0287a; }
+  #photo .cap span { font: 800 4.4vmin var(--font); color: #34406a; display: flex; align-items: center; gap: 1vmin; }
+  #photo .cap .who, #photo .cap .rec { flex-direction: column; align-items: flex-start; gap: .3vmin; white-space: nowrap; }
+  #photo .cap .who b { font-size: 4.6vmin; } #photo .cap .who i { font-style: normal; font-size: 3.6vmin; }
+  #photo .cap .rec { font-size: 3vmin; color: #8a93b8; } #photo .cap .rec i { font-style: normal; }
+  #photo .cap .rec em { font-style: normal; font-weight: 900; font-size: 4.6vmin; color: #e0287a; }
+  #photo .cap .st svg { width: 6vmin; height: 6vmin; } #photo .cap .st b { color: #34406a; margin-right: 2vmin; }
+  #alarm { z-index: -1; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(255,20,40,.55)); animation: blink .6s infinite; }
+  /* 로봇 합체 퍼즐 */
+  #quiz { left: max(3vw, calc(var(--sl) + 1vw)); top: calc(12vmin + var(--st));   /* r27: 별 점수판 아래로 */ width: calc(57vw - max(3vw, calc(var(--sl) + 1vw))); background: rgba(255,255,255,.95); border: .8vmin solid var(--ink); border-radius: 4vmin; padding: 2.2vmin 3vmin 2.6vmin; box-sizing: border-box; box-shadow: 0 1.2vmin 0 rgba(0,0,0,.2); z-index: 3; }
+  #quiz .who { font: 900 5vmin var(--font); color: var(--ink); display: flex; align-items: center; gap: 1.4vmin; }
+  #quiz .who small { margin-left: auto; font-size: 4vmin; color: #8a93b8; }
+  #quiz .q { display: flex; align-items: center; justify-content: center; gap: 1.6vmin; min-height: 12vmin; margin: 4vmin 0 1vmin; flex-wrap: wrap; }
+  #quiz .grp { display: flex; gap: .6vmin; padding: 1vmin 1.4vmin; background: #eef3ff; border-radius: 2.4vmin; }
+  #quiz .it { position: relative; width: 7.4vmin; height: 7.4vmin; transition: transform .2s; }
+  #quiz .it.st2 svg path { fill: #7fc8ff; stroke: #1f5fb8; }
+  #quiz .it.bal { height: 10vmin; width: 6.6vmin; }
+  #quiz .it.pop svg { opacity: .3; }
+  #quiz .it.pop::after { content: ''; position: absolute; inset: 8% -4%; background: linear-gradient(45deg, transparent 44%, #e8243c 44%, #e8243c 56%, transparent 56%), linear-gradient(-45deg, transparent 44%, #e8243c 44%, #e8243c 56%, transparent 56%); }
+  #quiz .eq { text-align: center; font: 900 9vmin/1.1 var(--font); color: var(--ink); margin: .4vmin 0 2vmin; }
+  #quiz .eq b { color: #e0287a; margin: 0 .6vmin; }
+  #quiz .eq .qm { display: inline-block; vertical-align: middle; }
+  #quiz .qm.done { border-style: solid; border-color: #2f8a2a; color: #2f8a2a; background: #e6f8dc; animation: pop .4s; }
+  #quiz .it.hl { transform: scale(1.25); }
+  #quiz .it.gone { transform: scale(.6); opacity: .15; }
+  #quiz .it[data-n]::before { content: attr(data-n); position: absolute; left: 50%; top: -4.2vmin; transform: translateX(-50%); font: 900 4.4vmin var(--font); color: #e0287a; }
+  #quiz .it.blk, #quiz .blk { width: 9vmin; height: 9vmin; border-radius: 2vmin; border: .6vmin solid #fff; box-shadow: 0 .6vmin 0 rgba(0,0,0,.2); display: inline-block; }
+  #quiz .op { font: 900 8vmin var(--font); color: var(--ink); }
+  #quiz .qm { width: 10vmin; height: 10vmin; line-height: 10vmin; text-align: center; border: .7vmin dashed #ff9f1c; border-radius: 2.4vmin; font: 900 7vmin var(--font); color: #ff9f1c; animation: blink 1s steps(2) infinite; }
+  #quiz .ch { display: flex; justify-content: center; gap: 3vmin; }
+  #quiz button { pointer-events: auto; cursor: pointer; border: .8vmin solid var(--ink); background: #fff; border-radius: 3vmin; padding: 1vmin 2.6vmin 1.4vmin; min-width: 15vmin; font-family: var(--font); box-shadow: 0 .9vmin 0 var(--ink); display: flex; flex-direction: column; align-items: center; gap: .6vmin; }
+  #quiz button i { font: 900 9vmin/1 var(--font); font-style: normal; color: var(--ink); }
+  #quiz button small { font-size: 2.6vmin; color: #ff9f1c; letter-spacing: -.3vmin; max-width: 14vmin; word-break: break-all; line-height: 1.1; }
+  #quiz button.ok { background: #7ed957; border-color: #2f8a2a; box-shadow: 0 .9vmin 0 #2f8a2a; transform: scale(1.1); }
+  #quiz button.no { animation: shake .4s; }
+  #quiz button.glow { animation: glowb .8s ease-in-out infinite alternate; }
+  @keyframes shake { 25% { transform: translateX(-1.5vmin); } 75% { transform: translateX(1.5vmin); } }
+  @keyframes glowb { to { box-shadow: 0 0 4vmin 1.2vmin #ffd23b, 0 .9vmin 0 var(--ink); transform: scale(1.06); } }
+  #quiz .lv { font: 900 3.4vmin var(--font); background: #ffd23b; color: var(--ink); border-radius: 2vmin; padding: .4vmin 1.6vmin; }
+  #quiz .lv.up { background: #7ed957; animation: pop .5s; }
+  #quiz .tf { display: grid; grid-template-columns: repeat(5, 8.4vmin); gap: .7vmin; padding: 1vmin; background: var(--ink); border-radius: 1.6vmin; }
+  #quiz .tf .cell { width: 8.4vmin; height: 8.4vmin; background: #fff; border-radius: 1vmin; display: flex; align-items: center; justify-content: center; }
+  #quiz .tf .it.dot { width: 6vmin; height: 6vmin; border-radius: 50%; background: #ff5b7f; box-shadow: inset 0 -.6vmin 0 rgba(0,0,0,.18); }
+  #quiz .train { display: flex; align-items: center; }
+  #quiz .car { width: 11vmin; height: 10vmin; border-radius: 2vmin; background: #4fa3ff; color: #fff; font: 900 7vmin/10vmin var(--font); text-align: center; border: .6vmin solid var(--ink); box-shadow: 0 .8vmin 0 rgba(0,0,0,.2); }
+  #quiz .car.q { background: #fff; color: #ff9f1c; border-style: dashed; border-color: #ff9f1c; animation: blink 1s steps(2) infinite; }
+  #quiz .lk { display: inline-block; width: 5vmin; height: 1vmin; background: var(--ink); position: relative; }
+  #quiz .lk[data-d]::before { content: attr(data-d); position: absolute; left: 50%; top: -7vmin; transform: translateX(-50%); font: 900 5vmin var(--font); color: #e0287a; animation: pop .4s; }
+  #quiz .rows { display: flex; flex-direction: column; gap: 1vmin; align-items: flex-start; }
+  #quiz .qbox { display: inline-block; width: 7.4vmin; height: 7.4vmin; border: .6vmin dashed #ff9f1c; border-radius: 1.6vmin; color: #ff9f1c; font: 900 5vmin/7.4vmin var(--font); text-align: center; box-sizing: border-box; }
+  /* 3단계 졸병 추격(r23): 위쪽 단서 띠(출발 집, 칸 수 화살표, 찾을 집)와 머리 위 숫자 */
+  #chase { left: 50%; top: 2.6vmin; transform: translateX(-50%); flex-direction: column; align-items: center; gap: .8vmin; }
+  #chase.on { display: flex !important; }
+  #chase .clue { display: flex; align-items: center; gap: 1vmin; padding: 1vmin 1.8vmin; background: rgba(20,40,90,.72); border: .5vmin solid rgba(255,255,255,.85); border-radius: 4vmin; }
+  #chase.sub .clue { flex-direction: row-reverse; }
+  #chase .hs { position: relative; min-width: 9.4vmin; height: 9.4vmin; padding: 0 1vmin; box-sizing: border-box; border-radius: 2.2vmin; background: #fff; color: var(--ink); font: 900 7vmin/9.4vmin var(--font); text-align: center; border: .5vmin solid var(--ink); }
+  #chase .hs small { font-size: 2.8vmin; margin-left: .3vmin; }
+  #chase .hs.q { color: #ff9f1c; border: .6vmin dashed #ff9f1c; animation: blink 1s steps(2) infinite; }
+  #chase .hs.ok { background: #ffd23b; animation: pop .5s; }
+  #chase .ar { width: 6vmin; height: 6vmin; color: rgba(255,255,255,.55); animation: pop .3s; }
+  #chase .ar.on { color: #ffd23b; }
+  #chase.sub .ar svg { transform: scaleX(-1); }
+  #chase .turn { display: flex; align-items: center; gap: 1vmin; padding: .5vmin 1.6vmin; background: rgba(255,255,255,.92); border-radius: 3vmin; font: 900 3.6vmin var(--font); color: var(--ink); }
+  #chase .turn .face.sm { width: 5.4vmin; height: 5.4vmin; }
+  #chase .turn b { margin-right: 1.4vmin; }
+  #chase .eq { font: 900 7vmin var(--font); color: #fff; -webkit-text-stroke: 1vmin var(--ink); paint-order: stroke fill; animation: pop .5s; }
+  /* 층 찾기(r24): 단서 띠를 화면 왼쪽에 세로로 세운다(아래가 출발 층) */
+  #chase.floor { left: calc(3vmin + var(--sl)); top: 55%; transform: translateY(-50%); }
+  #chase.floor .clue { flex-direction: column-reverse; padding: 1.4vmin 1.2vmin; gap: .6vmin; }
+  #chase.floor.sub .clue { flex-direction: column; }
+  #chase.floor .ar { width: 5vmin; height: 5vmin; }
+  #chase.floor .ar svg { transform: rotate(-90deg); }
+  #chase.floor.sub .ar svg { transform: rotate(90deg); }
+  #chase.floor .eq { font-size: 6vmin; }
+  #prompt.side { left: auto; right: calc(2.5vmin + var(--sr)); transform: none; }
+  #prompt.side.kb { right: calc(22vmin + var(--sr)); }
+  /* 혼자 할 때 추격의 똑똑 단추(r27) */
+  #knockBtn { display: none; position: fixed; right: calc(3vmin + var(--sr)); bottom: calc(3vmin + var(--sb)); z-index: 6; width: 17vmin; height: 17vmin; border-radius: 50%; border: .9vmin solid var(--ink); background: #fff; color: var(--ink); font: 900 4vmin var(--font); flex-direction: column; align-items: center; justify-content: center; gap: .3vmin; opacity: .55; touch-action: none; }
+  #knockBtn.on { display: flex; }
+  #knockBtn.ready { opacity: 1; border-color: #e0287a; color: #e0287a; animation: pop 1.2s infinite; }
+  #knockBtn i { width: 8vmin; height: 8vmin; background: var(--ink); border-radius: 50%; padding: .8vmin; box-sizing: border-box; }
+  #knockBtn.ready i { background: #e0287a; }
+  #prompt.side span { font-size: 4.6vmin; }
+  #prompt.side i { width: 7vmin; height: 7vmin; }
+  #labels .chn b { display: inline-block; font: 900 9vmin var(--font); color: #fff; -webkit-text-stroke: 1.1vmin var(--ink); paint-order: stroke fill; transition: transform .12s; }
+  #labels .chn.big b { transform: scale(1.5); color: #ffd23b; }
+  #labels .chd { width: 9vmin; height: 9vmin; margin-top: -4.5vmin; border-radius: 50%; border: .7vmin solid #fff; box-shadow: 0 .5vmin 0 rgba(0,0,0,.25); }
+  /* 합체 박자(r25): 왼쪽에 구슬이 내려오는 줄, 아래 동그라미가 표적, 맨 아래는 모은 힘 */
+  #rhythm { left: max(3vw, calc(var(--sl) + 1vw)); top: 15vh; bottom: calc(4vh + var(--sb)); width: 38vw; flex-direction: column; gap: 1.6vmin; }
+  #rhythm.n1 { width: 24vw; }
+  #rhythm.on { display: flex !important; }
+  #rhythm .lanes { position: relative; flex: 1; display: flex; gap: 2vmin; }
+  #rhythm .lane { position: relative; flex: 1; border-radius: 4vmin; background: linear-gradient(rgba(20,40,90,.2), rgba(20,40,90,.7)); border: .6vmin solid rgba(255,255,255,.85); }
+  #rhythm .tgt { position: absolute; left: 50%; top: 84%; width: 16vmin; height: 16vmin; transform: translate(-50%, -50%); border-radius: 50%; border: 1.3vmin solid var(--c); background: rgba(255,255,255,.4); box-sizing: border-box; display: grid; place-items: center; transition: transform .08s; }
+  #rhythm .tgt .face { width: 8.4vmin; height: 8.4vmin; }
+  #rhythm .tgt.hit { transform: translate(-50%, -50%) scale(1.28); background: #fff; }
+  #rhythm .lanes.beat .tgt { box-shadow: 0 0 0 1.2vmin rgba(255,255,255,.65); }
+  #rhythm .note { position: absolute; top: 0; left: 50%; width: 11vmin; height: 11vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 58%); border: .7vmin solid #fff; box-sizing: border-box; box-shadow: 0 .6vmin 0 rgba(0,0,0,.25); }
+  #rhythm.n2 .note.l0 { left: calc(25% - .5vmin); }
+  #rhythm.n2 .note.l1 { left: calc(75% + .5vmin); }
+  #rhythm.n2 .note.big { width: 94%; height: 9vmin; border-radius: 5vmin; background: linear-gradient(90deg, #ff5fa8, #ffd23b, #45c8ff); }
+  #rhythm.n1 .note.big { width: 15vmin; height: 15vmin; background: radial-gradient(circle at 35% 30%, #fff, #ffd23b 55%, #ff5fa8); }
+  #rhythm .note.ok { opacity: 0; filter: brightness(2); transition: opacity .35s, filter .35s; }
+  #rhythm .note.half { filter: brightness(1.35); }
+  #rhythm .note.miss { opacity: .25; }
+  #rhythm .pow { height: 4.4vmin; border-radius: 3vmin; background: rgba(20,40,90,.7); border: .5vmin solid #fff; overflow: hidden; }
+  #rhythm .pow i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffe77a, #ff9f1c); transition: width .15s; }
+  /* 폰에 저장(r26): 받는 동안 왼쪽 아래에 진행을 보여 준다(어른이 보는 글) */
+  #off { display: none; position: fixed; left: calc(2vmin + var(--sl)); bottom: calc(2vmin + var(--sb)); z-index: 30; font: 700 2.8vmin var(--font); color: #fff; background: rgba(20,40,90,.85); border-radius: 2vmin; padding: .9vmin 1.8vmin; pointer-events: none; }
+  #off.on { display: block; }
+  #offInfo { font: 700 2.2vmin var(--font); color: #fff; opacity: .85; align-self: center; white-space: nowrap; padding: 0 1vmin; }
+  #header .whT { margin-left: 3vmin; font-size: 6vmin; color: #ffd23b; }
+  #header b { margin: 0 1vmin; }
+  #numSeq { left: 50%; top: 9.4vmin; transform: translateX(-50%); flex-direction: column; gap: 1vmin; align-items: center; }
+  #numSeq.on { display: flex !important; }
+  #numSeq .row { display: flex; align-items: center; gap: .8vmin; padding: .6vmin 1.2vmin; background: rgba(20,40,90,.55); border-radius: 3vmin; }
+  #numSeq .row.done { background: rgba(255,190,40,.85); animation: pop .5s; }
+  #numSeq .car { width: 6.4vmin; height: 6.4vmin; border-radius: 1.6vmin; background: #45c8ff; color: #fff; font: 900 4.6vmin/6.4vmin var(--font); text-align: center; border: .4vmin solid #fff; box-sizing: border-box; }
+  #numSeq .car.fut { background: rgba(255,255,255,.25); }
+  #numSeq .car.q { background: #fff; color: #ff9f1c; border: .5vmin dashed #ff9f1c; animation: blink 1s steps(2) infinite; }
+  #numSeq .car.q.show { color: #e0287a; border-color: #e0287a; animation: pop .5s; }
+  #numSeq .face.sm { width: 5.6vmin; height: 5.6vmin; }
+  #quiz .die { display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 17vmin; height: 17vmin; padding: 1.6vmin; box-sizing: border-box; background: #fff; border: .7vmin solid var(--ink); border-radius: 3.4vmin; box-shadow: 0 .9vmin 0 rgba(0,0,0,.2); }
+  #quiz .die.b { background: #fff6d0; }
+  #quiz .die .it.pip { width: 3.6vmin; height: 3.6vmin; margin: auto; border-radius: 50%; background: #e0287a; box-shadow: inset 0 -.5vmin 0 rgba(0,0,0,.2); }
+  #quiz .die.b .it.pip { background: #1f5fb8; }
+  #quiz .die .it.pip[data-n]::before { top: -5vmin; }
+  #quiz .hatbox { position: relative; width: 60vmin; height: 34vmin; }
+  #quiz .hatbox .hat { position: absolute; left: 50%; bottom: 0; width: 26vmin; transform: translateX(-50%); z-index: 2; transition: opacity .5s; }
+  #quiz .hatbox .fall .it, #quiz .hatbox .out .it { position: absolute; left: calc(50% - 3.7vmin + var(--x)); top: 0; opacity: 0; animation: hatIn .8s ease-in forwards; }
+  #quiz .hatbox .fall.g2 .it svg path { fill: #7fc8ff; stroke: #1f5fb8; }
+  #quiz .hatbox .out .it { left: calc(50% + 10vmin + var(--ox)); top: 2vmin; animation-name: hatOut; animation-timing-function: ease-out; }
+  @keyframes hatIn { 0% { opacity: 1; transform: translateY(-2vmin); } 75% { opacity: 1; transform: translate(calc(var(--x) * -.6), 20vmin) scale(.7); } 100% { opacity: 0; transform: translate(calc(var(--x) * -.8), 24vmin) scale(.5); } }
+  @keyframes hatOut { 0% { opacity: 1; transform: translate(calc(-13.7vmin - var(--ox)), 20vmin) scale(.4); } 100% { opacity: 1; transform: none; } }
+  #quiz .hatbox .inside { position: absolute; left: 50%; bottom: 3vmin; transform: translateX(-50%); display: none; gap: .4vmin; z-index: 3; }
+  #quiz .hatbox.peek .inside { display: flex; }
+  #quiz .hatbox.peek .hat { opacity: .28; }
+  #quiz .hatbox .inside .it { width: 5.4vmin; height: 5.4vmin; }
+  /* r27: 문제 음성이 나오기 전까지 별을 멈춰 둔다. 다시 보기 단추 */
+  #quiz .hatbox.wait .it { animation-play-state: paused; }
+  #quiz .q { position: relative; }
+  #quiz button.replay { position: absolute; right: 0; top: -2vmin; width: 10vmin; height: 10vmin; min-width: 0; border-radius: 50%; border: .6vmin solid var(--ink); background: #fff; color: var(--ink); padding: 1.8vmin; box-shadow: 0 .6vmin 0 var(--ink); box-sizing: border-box; }
+  #quiz button.replay svg { width: 100%; height: 100%; }
+  #quiz .replay:active { transform: scale(.92); }
+  #quiz .it.ghost svg path { fill: #fff6d0; stroke: #ffb300; stroke-dasharray: 10 7; }
+  #quiz button.x { opacity: .3; filter: grayscale(1); }
+  #quiz .tip { text-align: center; margin-top: 1.6vmin; font: 800 3.4vmin var(--font); color: #8a93b8; }
+  /* r20 차례 지키기: 고른 숫자 표시, 차례인 아이에게 "콩" 안내, 차례가 아닌 쪽이 누르면 차례 표시가 흔들린다 */
+  #quiz button.sel { background: #fff3b8; border-color: #ff9f1c; box-shadow: 0 .9vmin 0 #ff9f1c; transform: translateY(-.8vmin) scale(1.08); }
+  #quiz .tip.go { color: #e0287a; font-size: 4.2vmin; animation: pop .4s; }
+  #quiz .tip .face.sm { width: 5.6vmin; height: 5.6vmin; margin-right: 1vmin; }
+  #quiz .who.nudge { animation: shake .4s; }
+  /* 둘이 터치로 할 때 오른쪽 아이 차례: 답 단추를 화면 오른쪽 절반에 둔다(왼쪽 아이 차례는 카드 안이 이미 왼쪽 절반) */
+  #quiz.sideR .ch { position: fixed; right: calc(2vw + var(--sr)); bottom: calc(6vh + var(--sb)); width: 44vw; gap: 2vmin; }
+  #quiz.sideR .ch button { min-width: 13vmin; }
+  #photo .again { position: fixed; left: 50%; top: 8vmin; transform: translateX(-50%); display: none; font: 900 6vmin var(--font); color: #fff; -webkit-text-stroke: .9vmin var(--ink); paint-order: stroke fill; white-space: nowrap; animation: blink 1s steps(2) infinite; }
+  #photo .again.on { display: block; }
+  #photo .swap { position: fixed; left: calc(7vmin + var(--sl)); top: 8vmin; display: none; pointer-events: auto; cursor: pointer; font: 800 3.4vmin var(--font); color: var(--ink); background: #fff; border: .6vmin solid var(--ink); border-radius: 3vmin; padding: 1vmin 2.4vmin; box-shadow: 0 .7vmin 0 var(--ink); }
+  #photo .swap.on { display: block; }
+  /* 단계 메달 */
+  #medal { left: 50%; top: 22%; transform: translateX(-50%); text-align: center; z-index: 3; }
+  #medal.on { animation: cardIn 3.4s both; }
+  #medal .ttl { font: 900 7vmin var(--font); color: #fff; -webkit-text-stroke: 1vmin var(--ink); paint-order: stroke fill; }
+  #medal .row { display: flex; gap: 2vmin; justify-content: center; margin-top: 1vmin; }
+  #medal .m { width: 15vmin; height: 15vmin; filter: grayscale(1) brightness(1.4) opacity(.45); }
+  #medal .m.on { filter: none; animation: medalIn .5s both; }
+  @keyframes medalIn { 0% { transform: scale(0) rotate(-40deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1); } }
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+  #wipe { position: fixed; inset: 0; background: radial-gradient(circle, #2f63c9, #13285e); opacity: 0; pointer-events: none; clip-path: circle(0% at 50% 50%); }
+  .flyer { position: fixed; width: 6vmin; height: 6vmin; pointer-events: none; transition: left .7s cubic-bezier(.5,-.3,.7,1), top .7s cubic-bezier(.3,.2,.6,1), transform .7s; z-index: 5; transform: translate(-50%, -50%); }
+  #dbg { position: fixed; left: 1vmin; bottom: 1vmin; font: 600 12px monospace; color: #fff; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 6px; display: none; }
+  #dbg.on { display: block; }
+  #loading { position: fixed; inset: 0; display: grid; place-items: center; font: 900 6vmin var(--font); color: #fff; background: #13285e; }
+  #rec { position: fixed; inset: 0; z-index: 30; display: none; background: rgba(10, 18, 40, .55); padding: calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl)); overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
+  #rec.on { display: block; }
+  #rec .box { max-width: 980px; margin: 0 auto; background: #fbfcff; color: #1c2440; border-radius: 14px; padding: 14px 16px 10px; font: 400 14px/1.45 var(--font); user-select: text; -webkit-user-select: text; }
+  #rec .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  #rec h2 { margin: 0; font-size: 18px; } #rec h3 { margin: 14px 0 6px; font-size: 15px; } #rec h3 small { font-weight: 400; color: #5a6380; font-size: 12px; }
+  #rec .hd button, #rec .set button { font: 600 13px var(--font); border: 1px solid #c9d1e6; border-radius: 8px; padding: 6px 10px; background: #fff; color: #223; margin-left: 4px; cursor: pointer; }
+  #rec .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+  #rec .kc { border: 1px solid #dde3f2; border-radius: 10px; padding: 0 12px 8px; background: #fff; }
+  #rec table { border-collapse: collapse; width: 100%; }
+  #rec .kv th { text-align: left; font-weight: 400; color: #4a5372; padding: 3px 0; } #rec .kv td { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #rec .kinds span { display: inline-block; margin: 2px 6px 2px 0; padding: 1px 7px; border-radius: 9px; background: #eef2fb; font-size: 12px; }
+  #rec .hint { margin: 6px 0 0; padding-left: 18px; color: #8a4b00; } #rec .muted { color: #6b7390; font-size: 12px; }
+  #rec .tw { overflow-x: auto; } #rec .log { font-size: 12px; min-width: 720px; } #rec .log th, #rec .log td { border-bottom: 1px solid #e6eaf4; padding: 4px 6px; vertical-align: top; text-align: left; white-space: nowrap; }
+  #rec .log th { color: #4a5372; font-weight: 600; } #rec .log td.n { text-align: right; font-variant-numeric: tabular-nums; }
+  #rec .set { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 10px; } #rec .set b { margin-right: 6px; } #rec .set span { margin: 0 8px; color: #4a5372; }
+  #rec .set button.sel { background: #2f63c9; border-color: #2f63c9; color: #fff; }
+  #rec textarea { width: 100%; height: 160px; margin-top: 8px; font: 12px monospace; }
+  body[data-scene="Win"] #dad { top: auto; bottom: calc(10px + var(--sb)); opacity: .2; }   /* r27: 기념사진에서는 액자 테이프와 겹치지 않게 아래로 */
+  #dad { position: fixed; right: calc(10px + var(--sr)); top: calc(10px + var(--st)); display: flex; gap: 6px; z-index: 9; opacity: .3; transition: opacity .2s; }
+  #dad:hover, #dad.open { opacity: 1; }
+  #dad button { font: 600 13px var(--font); border: 0; border-radius: 8px; padding: 6px 10px; background: #fff; color: #223; cursor: pointer; }
+  /* r20: '아빠'를 1초 꾹 눌러야 단추들이 열린다. 아이 손이 스쳐도 판이 끊기지 않는다 */
+  #dad .row { display: none; gap: 6px; } #dad.open .row { display: flex; } #dad.open #bDad { display: none; }
+  #bDad { position: relative; overflow: hidden; touch-action: none; }
+  #bDad i { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(47, 99, 201, .35); }
+  #bDad.hold i { width: 100%; transition: width 1s linear; }
+
+  /* 공유판: 아이 사진 고르기(사진은 이 기기 안에만 저장한다) */
+  #facePick { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(10,20,50,.72); align-items: center; justify-content: center; font-family: var(--font); }
+  #facePick.on { display: flex; }
+  #facePick .box { background: #fff; border-radius: 16px; padding: 16px 18px; max-width: 92vw; max-height: 92vh; overflow: auto; color: #223; }
+  #facePick h2 { margin: 0 0 6px; font-size: 18px; }
+  #facePick p { margin: 0 0 10px; font-size: 13px; color: #556; }
+  #facePick .kids { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+  #facePick .kid { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #facePick canvas { width: 180px; height: 180px; border-radius: 50%; border: 5px solid var(--c); background: #eef; touch-action: none; cursor: grab; }
+  #facePick input[type=range] { width: 170px; }
+  #facePick button, #facePick label.pick { font: 600 14px var(--font); border: 0; border-radius: 8px; padding: 7px 12px; background: #e9edf7; color: #223; cursor: pointer; }
+  #facePick .row { display: flex; gap: 6px; }
+  #facePick .end { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  #facePick .save { background: #1b3f8a; color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hud">
+  <div id="hudTop"><div class="pill" id="pStars"><svg viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32L4 37l33-3z" fill="#ffd23b" stroke="#b86e00" stroke-width="6" stroke-linejoin="round"/></svg><b id="nStars">0</b></div><div class="pill" id="pBabies"><svg viewBox="0 0 100 100"><circle cx="50" cy="56" r="38" fill="#ffd84a" stroke="#b88a00" stroke-width="6"/><circle cx="38" cy="48" r="6" fill="#2a1a10"/><circle cx="62" cy="48" r="6" fill="#2a1a10"/><path d="M42 60l8 9 8-9z" fill="#ff8a2a"/><circle cx="28" cy="62" r="6" fill="#ff9ab8"/><circle cx="72" cy="62" r="6" fill="#ff9ab8"/></svg><b id="nBabies">0</b></div></div>
+  <div id="numSeq"></div>
+  <div id="chase"></div>
+  <div id="rhythm"></div>
+  <div id="prog"><div class="bar"><i id="progFill"></i></div><div id="progFaces"></div><div class="goal"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="36" fill="#58b947" stroke="#2b5a20" stroke-width="6"/><circle cx="36" cy="46" r="11" fill="#fff"/><circle cx="64" cy="46" r="11" fill="#fff"/><circle cx="38" cy="48" r="5" fill="#20122e"/><circle cx="62" cy="48" r="5" fill="#20122e"/><path d="M28 34l16 6M72 34l-16 6" stroke="#2b1840" stroke-width="6" stroke-linecap="round"/><path d="M50 6l8 16H42z" fill="#8a4bd8"/></svg></div></div>
+  <div id="boss"><div class="bico"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="56" rx="40" ry="36" fill="#58b947" stroke="#2b5a20" stroke-width="6"/><circle cx="36" cy="46" r="11" fill="#fff"/><circle cx="64" cy="46" r="11" fill="#fff"/><circle cx="38" cy="48" r="5" fill="#20122e"/><circle cx="62" cy="48" r="5" fill="#20122e"/><path d="M28 34l16 6M72 34l-16 6" stroke="#2b1840" stroke-width="6" stroke-linecap="round"/><path d="M50 6l8 16H42z" fill="#8a4bd8"/></svg></div><div class="bar"><i id="bossFill"></i></div></div>
+  <div id="meters"></div>
+  <div id="header" class="out"></div>
+  <div id="labels"></div>
+  <div id="count"></div>
+  <div id="card"></div>
+  <div id="prompt"></div>
+  <div id="logo">미니특공대<br><span>출동!</span></div>
+  <div id="press">아무 키나 눌러요</div>
+  <div id="photo"></div>
+  <div id="alarm"></div>
+  <div id="quiz"></div>
+  <div id="medal"></div>
+</div>
+<div id="flash"></div>
+<div id="off"></div>
+<div id="wipe"></div>
+<div id="dbg"></div>
+<div id="loading">불러오는 중...</div>
+<div id="rotate"><div><svg viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="84" rx="8" fill="#fff"/><rect x="35" y="16" width="30" height="64" rx="3" fill="#4fa3ff"/><circle cx="50" cy="86" r="3" fill="#13285e"/></svg>폰을 옆으로 돌려 주세요</div></div>
+<div id="rec"></div>
+<div id="facePick"><div class="box">
+  <h2>아이 사진 넣기</h2>
+  <p>사진을 고르고, 얼굴이 동그라미 안에 꽉 차게 끌어서 맞춰요. 사진은 이 폰 안에만 저장되고 어디로도 보내지지 않아요.</p>
+  <div class="kids"></div>
+  <div class="end"><button id="fpClose">닫기</button><button id="fpSave" class="save">저장하고 다시 열기</button></div>
+</div></div>
+
+<div id="dad">
+  <button id="bDad" tabindex="-1" title="1초 동안 꾹 누르면 열립니다">어른<i></i></button>
+  <span class="row">
+    <button id="bHome" tabindex="-1">처음으로</button>
+    <button id="bRec" tabindex="-1">기록</button>
+    <button id="bSound" tabindex="-1">소리 끄기</button>
+    <button id="bFull" tabindex="-1">전체화면</button>
+    <span id="offInfo">폰 저장: 확인 중</span>
+  </span>
+</div>
+<script type="application/json" id="voice-lines">{
+  "lines": [
+    {"id": "title_hello", "role": "narrator", "text": "미니특공대 출동! 아무 키나 눌러 봐요!"},
+    {"id": "who_ask", "role": "narrator", "text": "누가 출동할까요? 분홍 대원은 왼쪽 키, 파랑 대원은 오른쪽 키를 눌러 봐요."},
+    {"id": "who_both", "role": "narrator", "per": "kid", "text": "{kid} 대원도 준비 완료! 둘이 함께 출동해요!"},
+    {"id": "who_first", "role": "narrator", "per": "kid", "text": "{kid} 대원 준비 완료! {other} 대원도 같이 할까요? {otherSide} 키를 눌러 봐요."},
+    {"id": "who_solo", "role": "narrator", "text": "혼자서 출동!"},
+    {"id": "partner_ask", "role": "narrator", "per": "kid", "text": "{kid} 대원, 함께 출동할 짝꿍을 골라 봐요. 숫자 1, 2, 3, 4!"},
+    {"id": "partner_taken", "role": "narrator", "per": "hero", "text": "{heroTopic} 벌써 짝꿍이 있어요. 다른 친구를 골라 볼까요?"},
+    {"id": "partner_ok", "role": "narrator", "per": "hero", "text": "{hero}! 좋아요!"},
+    {"id": "partner_done", "role": "narrator", "per": "hero", "text": "{hero}! 좋아요! 이제 출동 준비!"},
+    {"id": "partner_nag", "role": "narrator", "text": "숫자 1, 2, 3, 4 중에 하나를 눌러 봐요."},
+    {"id": "alert2", "role": "narrator", "text": "삐뽀삐뽀! 큰일 났어요! 도시에 제노스가 나타나서 아기 동물 친구들이 위험해요. 미니특공대, 변신 준비!"},
+    {"id": "transform_ask", "role": "narrator", "text": "키보드를 콩콩콩 눌러서 변신해요!"},
+    {"id": "transform_nag", "role": "narrator", "text": "키보드를 콩콩콩 눌러요!"},
+    {"id": "transform_call", "role": "shout", "per": "kid_hero", "text": "{kid} 대원, {hero}, 변신!"},
+    {"id": "transform_go", "role": "shout", "text": "미니특공대, 출동!"},
+    {"id": "intro_run", "role": "narrator", "text": "1단계! 도시를 달려요!"},
+    {"id": "run_howto", "role": "narrator", "text": "키를 누르면 폴짝 뛰어요! 장애물은 뛰어넘고, 졸병은 꾹 밟아 줘요."},
+    {"id": "run_bump", "role": "narrator", "text": "앗! 떨어진 별을 주워요!"},
+    {"id": "gate_call", "role": "narrator", "per": "hero", "text": "{hero} 관문이에요! 지금 눌러요!"},
+    {"id": "baby_thanks", "role": "baby", "text": "고마워요!"},
+    {"id": "whack_yay1", "role": "shout", "text": "야호, 잡았다!"},
+    {"id": "whack_yay2", "role": "shout", "text": "좋아요!"},
+    {"id": "whack_yay3", "role": "shout", "text": "최고예요!"},
+    {"id": "run_end", "role": "narrator", "text": "우와! 잘했어요! 이제 하늘로 날아올라 볼까요?"},
+    {"id": "intro_fly", "role": "narrator", "text": "이 단계! 하늘을 날아요!"},
+    {"id": "fly_start", "role": "narrator", "text": "꾹 누르면 올라가요!"},
+    {"id": "fly_hint", "role": "narrator", "text": "키를 꾹 눌러요! 위로 올라가요!"},
+    {"id": "fly_end2", "role": "narrator", "text": "슬픔 구름을 다 걷었어요! 이제 제노스를 찾아가요."},
+    {"id": "intro_chase", "role": "narrator", "text": "졸병을 찾아라!"},
+    {"id": "chase_howto2", "role": "narrator", "text": "한 명은 가고, 한 명은 똑똑!"},
+    {"id": "chase_howto2_t", "role": "narrator", "text": "한 명은 가고, 한 명은 똑똑!"},
+    {"id": "chase_howto1", "role": "narrator", "text": "한 번 누르면 한 칸 가요!"},
+    {"id": "chase_howto1_t", "role": "narrator", "text": "화면을 누르면 한 칸 가요!"},
+    {"id": "chase_turn", "role": "narrator", "per": "kid", "text": "{kid} 대원 차례예요!"},
+    {"id": "chase_nag", "role": "narrator", "text": "맞는 집 앞이면 문을 똑똑 두드려요."},
+    {"id": "chase_wrong", "role": "narrator", "text": "여기에는 없어요. 처음 집에서 다시 세어 봐요."},
+    {"id": "chase_hint", "role": "narrator", "text": "괜찮아요. 숫자 발자국을 따라 하나씩 세어 봐요."},
+    {"id": "chase_over", "role": "narrator", "text": "어, 너무 멀리 갔어요. 처음 집에서 다시 가요."},
+    {"id": "chase_right1", "role": "shout", "text": "찾았다! 졸병이 여기 숨어 있었어요!"},
+    {"id": "chase_right2", "role": "shout", "text": "딩동댕! 졸병을 찾았어요!"},
+    {"id": "chase_end", "role": "narrator", "text": "별 상자를 되찾았어요! 졸병이 제노스한테 달아나요. 얼른 쫓아가요!"},
+    {"id": "baby_nothere", "role": "baby", "text": "여기 아니에요!"},
+    {"id": "ch_add_1_2", "role": "narrator", "text": "졸병이 일 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_1", "role": "narrator", "text": "졸병이 삼 번 집에서 한 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_2", "role": "narrator", "text": "졸병이 삼 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_1_3", "role": "narrator", "text": "졸병이 일 번 집에서 세 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_1", "role": "narrator", "text": "졸병이 사 번 집에서 한 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_1_1", "role": "narrator", "text": "졸병이 일 번 집에서 한 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_3", "role": "narrator", "text": "졸병이 삼 번 집에서 세 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_2", "role": "narrator", "text": "졸병이 사 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_5_2", "role": "narrator", "text": "졸병이 오 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_3", "role": "narrator", "text": "졸병이 사 번 집에서 세 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_6_2", "role": "narrator", "text": "졸병이 육 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_5_3", "role": "narrator", "text": "졸병이 오 번 집에서 세 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_7_2", "role": "narrator", "text": "졸병이 칠 번 집에서 두 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_4", "role": "narrator", "text": "졸병이 사 번 집에서 네 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_5_4", "role": "narrator", "text": "졸병이 오 번 집에서 네 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_6_3", "role": "narrator", "text": "졸병이 육 번 집에서 세 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_5", "role": "narrator", "text": "졸병이 삼 번 집에서 다섯 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_6_4", "role": "narrator", "text": "졸병이 육 번 집에서 네 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_6", "role": "narrator", "text": "졸병이 사 번 집에서 여섯 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_6", "role": "narrator", "text": "졸병이 삼 번 집에서 여섯 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_4_5", "role": "narrator", "text": "졸병이 사 번 집에서 다섯 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_5_5", "role": "narrator", "text": "졸병이 오 번 집에서 다섯 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_add_3_7", "role": "narrator", "text": "졸병이 삼 번 집에서 일곱 칸 더 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_5_2", "role": "narrator", "text": "졸병이 오 번 집에서 두 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_6_2", "role": "narrator", "text": "졸병이 육 번 집에서 두 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_7_3", "role": "narrator", "text": "졸병이 칠 번 집에서 세 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_8_2", "role": "narrator", "text": "졸병이 팔 번 집에서 두 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_6_3", "role": "narrator", "text": "졸병이 육 번 집에서 세 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_9_4", "role": "narrator", "text": "졸병이 구 번 집에서 네 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_10_3", "role": "narrator", "text": "졸병이 십 번 집에서 세 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_8_5", "role": "narrator", "text": "졸병이 팔 번 집에서 다섯 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_10_5", "role": "narrator", "text": "졸병이 십 번 집에서 다섯 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_7_4", "role": "narrator", "text": "졸병이 칠 번 집에서 네 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "ch_sub_9_3", "role": "narrator", "text": "졸병이 구 번 집에서 세 칸 뒤로 갔어요. 몇 번 집에 숨었을까요?"},
+    {"id": "intro_floor", "role": "narrator", "text": "높은 건물이에요!"},
+    {"id": "floor_howto2", "role": "narrator", "text": "한 명은 가고, 한 명은 똑똑!"},
+    {"id": "floor_howto2_t", "role": "narrator", "text": "한 명은 가고, 한 명은 똑똑!"},
+    {"id": "floor_howto1", "role": "narrator", "text": "한 번 누르면 한 층 가요!"},
+    {"id": "floor_howto1_t", "role": "narrator", "text": "화면을 누르면 한 층 가요!"},
+    {"id": "floor_turn", "role": "narrator", "per": "kid", "text": "{kid} 대원 차례예요!"},
+    {"id": "floor_nag", "role": "narrator", "text": "맞는 층이면 문을 똑똑 두드려요."},
+    {"id": "floor_wrong", "role": "narrator", "text": "여기에는 없어요. 처음 층에서 다시 세어 봐요."},
+    {"id": "floor_hint", "role": "narrator", "text": "괜찮아요. 숫자를 따라 한 층씩 세어 봐요."},
+    {"id": "floor_over", "role": "narrator", "text": "어, 너무 많이 갔어요. 처음 층에서 다시 가요."},
+    {"id": "fl_add_1_2", "role": "narrator", "text": "졸병이 일 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_1", "role": "narrator", "text": "졸병이 삼 층에서 한 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_2", "role": "narrator", "text": "졸병이 삼 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_1_3", "role": "narrator", "text": "졸병이 일 층에서 세 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_1", "role": "narrator", "text": "졸병이 사 층에서 한 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_1_1", "role": "narrator", "text": "졸병이 일 층에서 한 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_3", "role": "narrator", "text": "졸병이 삼 층에서 세 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_2", "role": "narrator", "text": "졸병이 사 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_5_2", "role": "narrator", "text": "졸병이 오 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_3", "role": "narrator", "text": "졸병이 사 층에서 세 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_6_2", "role": "narrator", "text": "졸병이 육 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_5_3", "role": "narrator", "text": "졸병이 오 층에서 세 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_7_2", "role": "narrator", "text": "졸병이 칠 층에서 두 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_4", "role": "narrator", "text": "졸병이 사 층에서 네 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_5_4", "role": "narrator", "text": "졸병이 오 층에서 네 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_6_3", "role": "narrator", "text": "졸병이 육 층에서 세 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_5", "role": "narrator", "text": "졸병이 삼 층에서 다섯 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_6_4", "role": "narrator", "text": "졸병이 육 층에서 네 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_6", "role": "narrator", "text": "졸병이 사 층에서 여섯 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_6", "role": "narrator", "text": "졸병이 삼 층에서 여섯 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_4_5", "role": "narrator", "text": "졸병이 사 층에서 다섯 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_5_5", "role": "narrator", "text": "졸병이 오 층에서 다섯 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_add_3_7", "role": "narrator", "text": "졸병이 삼 층에서 일곱 층 더 올라갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_5_2", "role": "narrator", "text": "졸병이 오 층에서 두 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_6_2", "role": "narrator", "text": "졸병이 육 층에서 두 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_7_3", "role": "narrator", "text": "졸병이 칠 층에서 세 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_8_2", "role": "narrator", "text": "졸병이 팔 층에서 두 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_6_3", "role": "narrator", "text": "졸병이 육 층에서 세 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_9_4", "role": "narrator", "text": "졸병이 구 층에서 네 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_10_3", "role": "narrator", "text": "졸병이 십 층에서 세 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_8_5", "role": "narrator", "text": "졸병이 팔 층에서 다섯 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_10_5", "role": "narrator", "text": "졸병이 십 층에서 다섯 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_7_4", "role": "narrator", "text": "졸병이 칠 층에서 네 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "fl_sub_9_3", "role": "narrator", "text": "졸병이 구 층에서 세 층 내려갔어요. 몇 층에 숨었을까요?"},
+    {"id": "rhythm_intro2", "role": "narrator", "text": "동그라미에 닿으면 콩! 큰 구슬은 같이!"},
+    {"id": "rhythm_intro1", "role": "narrator", "text": "구슬이 동그라미에 닿으면 콩!"},
+    {"id": "rhythm_end1", "role": "shout", "text": "힘이 가득 찼어요!"},
+    {"id": "rhythm_end2", "role": "shout", "text": "로봇에 힘이 모였어요!"},
+    {"id": "chase_arrow", "role": "narrator", "text": "화살표 하나가 집 한 칸이에요!"},
+    {"id": "floor_arrow", "role": "narrator", "text": "화살표 하나가 한 층이에요!"},
+    {"id": "intro_whack", "role": "narrator", "text": "3단계! 졸병을 잡아라!"},
+    {"id": "whack_howto_t", "role": "narrator", "text": "졸병이 튀어나오면 손가락으로 톡!"},
+    {"id": "whack_howto1", "role": "narrator", "text": "졸병이 튀어나오면 키를 콩! 마우스로 눌러도 돼요."},
+    {"id": "whack_howto2", "role": "narrator", "text": "내 쪽에 졸병이 나오면 내 키를 콩!"},
+    {"id": "whack_end", "role": "narrator", "text": "졸병을 혼내 줬어요! 이제 제노스한테 가요!"},
+    {"id": "intro_boss", "role": "narrator", "text": "제노스를 막아라!"},
+    {"id": "xenos_intro", "role": "xenos", "text": "흐흐흐, 나는 제노스!"},
+    {"id": "battle_howto", "role": "narrator", "text": "제노스가 몸을 부풀리면 점프! 어지러워하면 콩콩 눌러서 공격!"},
+    {"id": "battle_jump", "role": "shout", "text": "점프!"},
+    {"id": "battle_now", "role": "narrator", "text": "지금이에요! 콩콩 공격!"},
+    {"id": "xenos_dizzy", "role": "xenos", "text": "어질어질..."},
+    {"id": "xenos_hit1", "role": "xenos", "text": "아야야!"},
+    {"id": "xenos_hit2", "role": "xenos", "text": "간지러워!"},
+    {"id": "xenos_hit3", "role": "xenos", "text": "으악, 너무 세다!"},
+    {"id": "xenos_hit4", "role": "xenos", "text": "미니특공대는 너무 강해!"},
+    {"id": "xenos_hit5", "role": "xenos", "text": "살려줘!"},
+    {"id": "battle_charge2", "role": "narrator", "text": "제노스가 지쳤어요! 둘이 같이 콩콩콩 눌러서 로봇 합체!"},
+    {"id": "battle_charge1", "role": "narrator", "per": "kid_hero", "text": "제노스가 지쳤어요! {kid} 대원과 {hero}의 필살기를 모아요! 콩콩콩!"},
+    {"id": "charge_nag", "role": "narrator", "text": "콩콩콩 눌러요!"},
+    {"id": "final_merge", "role": "shout", "text": "미니특공대 로봇, 합체!"},
+    {"id": "final_solo", "role": "shout", "text": "하트 필살기!"},
+    {"id": "xenos_flee", "role": "xenos", "text": "으앙! 다음에 또 올 거야!"},
+    {"id": "win", "role": "narrator", "per": "who", "text": "해냈어요! {who} 덕분에 도시가 안전해졌어요. 별도 많이 모으고, 아기 동물 친구들도 구했어요. 정말 최고예요! 찰칵, 기념사진!"},
+    {"id": "win_again", "role": "narrator", "text": "한 번 더 출동!"},
+    {"id": "last_play", "role": "narrator", "text": "오늘의 마지막 출동이에요!"},
+    {"id": "bye_today", "role": "narrator", "text": "오늘 출동은 여기까지예요. 푹 쉬고, 내일 또 만나요."},
+    {"id": "puzzle_intro", "role": "narrator", "text": "제노스가 지쳤어요! 문제를 맞히면 로봇 부품이 붙어요!"},
+    {"id": "puzzle_turn", "role": "narrator", "per": "kid", "text": "{kid} 대원 차례!"},
+    {"id": "quiz_right1", "role": "shout", "text": "딩동댕! 정답이에요!"},
+    {"id": "quiz_right2", "role": "shout", "text": "맞았어요! 로봇 부품 장착!"},
+    {"id": "quiz_wrong", "role": "narrator", "text": "다시 한 번 세어 볼까요?"},
+    {"id": "quiz_digit", "role": "narrator", "text": "숫자 키를 눌러요!"},
+    {"id": "quiz_confirm", "role": "narrator", "text": "맞는 숫자를 고르고, 차례인 대원이 자기 쪽 키를 콩 눌러요!"},
+    {"id": "medal_1", "role": "narrator", "text": "우와! 메달이 한 개! 잘했어요."},
+    {"id": "medal_2", "role": "narrator", "text": "우와! 메달이 두 개! 아주 잘했어요."},
+    {"id": "medal_3", "role": "narrator", "text": "우와! 메달이 세 개! 최고예요!"},
+    {"id": "rainbow_power", "role": "shout", "text": "무지개 파워! 무엇이든 통과해요!"},
+    {"id": "goo_warn", "role": "narrator", "text": "끈적이 공이 날아와요. 점프!"},
+    {"id": "q_count", "role": "narrator", "text": "별이 모두 몇 개일까요? 하나씩 세어 봐요!"},
+    {"id": "q2_add_1_1", "role": "narrator", "text": "별 한 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_1", "role": "narrator", "text": "별 두 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_1_2", "role": "narrator", "text": "별 한 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_2", "role": "narrator", "text": "별 두 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_1", "role": "narrator", "text": "별 세 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_1_3", "role": "narrator", "text": "별 한 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_2", "role": "narrator", "text": "별 세 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_3", "role": "narrator", "text": "별 두 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_4_1", "role": "narrator", "text": "별 네 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_3", "role": "narrator", "text": "별 세 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_4_2", "role": "narrator", "text": "별 네 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_sub_3_1", "role": "narrator", "text": "풍선이 세 개 있었는데, 한 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_4_1", "role": "narrator", "text": "풍선이 네 개 있었는데, 한 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_5_1", "role": "narrator", "text": "풍선이 다섯 개 있었는데, 한 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_4_2", "role": "narrator", "text": "풍선이 네 개 있었는데, 두 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_5_2", "role": "narrator", "text": "풍선이 다섯 개 있었는데, 두 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_3_2", "role": "narrator", "text": "풍선이 세 개 있었는데, 두 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "quiz_wrong2", "role": "narrator", "text": "괜찮아요. 우리 같이 하나씩 세어 봐요."},
+    {"id": "battle_ready", "role": "narrator", "text": "제노스가 공격해요! 한 번 눌러서 점프 준비!"},
+    {"id": "battle_howto2", "role": "narrator", "text": "제노스가 부풀거나 공을 들면 한 번 눌러요! 어지러워하면 콩콩 공격!"},
+    {"id": "run_howto3", "role": "narrator", "text": "키를 누르면 점프! 공중에서 한 번 더 누르면 더 높이! 높은 상자는 두 번 점프!"},
+    {"id": "battle_howto3", "role": "narrator", "text": "공이 오면 점프! 어지러워하면 콩콩!"},
+    {"id": "battle_watch", "role": "narrator", "text": "쿵! 충격파가 와요. 가까이 오면 폴짝 뛰어요!"},
+    {"id": "double_warn", "role": "narrator", "text": "쿵쿵! 충격파가 두 번 와요. 두 번 점프!"},
+    {"id": "fast_warn", "role": "narrator", "text": "빠른 충격파예요. 잘 보고 점프!"},
+    {"id": "goo_many", "role": "narrator", "text": "끈적이 공이 여러 개 날아와요. 하나씩 점프!"},
+    {"id": "quiz_retry", "role": "narrator", "text": "아쉬워요. 다시 한 번 생각해 봐요."},
+    {"id": "quiz_hint", "role": "narrator", "text": "괜찮아요. 힌트를 잘 보세요."},
+    {"id": "quiz_levelup", "role": "shout", "text": "레벨 업! 더 어려운 문제에 도전!"},
+    {"id": "new_record", "role": "shout", "text": "새 기록이에요! 별을 가장 많이 모았어요!"},
+    {"id": "q3_frame", "role": "narrator", "text": "열 칸 상자에 빨간 점이 있어요. 점은 모두 몇 개일까요?"},
+    {"id": "q3_seq", "role": "narrator", "text": "숫자 기차예요! 물음표 칸에는 어떤 숫자가 올까요?"},
+    {"id": "q3_more", "role": "narrator", "text": "파란 별이 노란 별보다 몇 개 더 많을까요?"},
+    {"id": "q2_add_1_4", "role": "narrator", "text": "별 한 개에 별 네 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_4", "role": "narrator", "text": "별 두 개에 별 네 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_5_1", "role": "narrator", "text": "별 다섯 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_4_3", "role": "narrator", "text": "별 네 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_4", "role": "narrator", "text": "별 세 개에 별 네 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_5_2", "role": "narrator", "text": "별 다섯 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_5", "role": "narrator", "text": "별 두 개에 별 다섯 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_4_4", "role": "narrator", "text": "별 네 개에 별 네 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_5_3", "role": "narrator", "text": "별 다섯 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_5", "role": "narrator", "text": "별 세 개에 별 다섯 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_5_4", "role": "narrator", "text": "별 다섯 개에 별 네 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_4_5", "role": "narrator", "text": "별 네 개에 별 다섯 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_6_2", "role": "narrator", "text": "별 여섯 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_6", "role": "narrator", "text": "별 두 개에 별 여섯 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_6_3", "role": "narrator", "text": "별 여섯 개에 별 세 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_3_6", "role": "narrator", "text": "별 세 개에 별 여섯 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_7_2", "role": "narrator", "text": "별 일곱 개에 별 두 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_2_7", "role": "narrator", "text": "별 두 개에 별 일곱 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_7_1", "role": "narrator", "text": "별 일곱 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_add_8_1", "role": "narrator", "text": "별 여덟 개에 별 한 개를 더하면, 모두 몇 개일까요?"},
+    {"id": "q2_sub_5_3", "role": "narrator", "text": "풍선이 다섯 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_4_3", "role": "narrator", "text": "풍선이 네 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_6_2", "role": "narrator", "text": "풍선이 여섯 개 있었는데, 두 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_6_3", "role": "narrator", "text": "풍선이 여섯 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_7_2", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 두 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_7_3", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_6_4", "role": "narrator", "text": "풍선이 여섯 개 있었는데, 네 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_7_4", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 네 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_5_4", "role": "narrator", "text": "풍선이 다섯 개 있었는데, 네 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_6_1", "role": "narrator", "text": "풍선이 여섯 개 있었는데, 한 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_8_3", "role": "narrator", "text": "풍선이 여덟 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_9_4", "role": "narrator", "text": "풍선이 아홉 개 있었는데, 네 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_8_5", "role": "narrator", "text": "풍선이 여덟 개 있었는데, 다섯 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_9_3", "role": "narrator", "text": "풍선이 아홉 개 있었는데, 세 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_8_6", "role": "narrator", "text": "풍선이 여덟 개 있었는데, 여섯 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_9_5", "role": "narrator", "text": "풍선이 아홉 개 있었는데, 다섯 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_7_5", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 다섯 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q2_sub_9_6", "role": "narrator", "text": "풍선이 아홉 개 있었는데, 여섯 개가 펑 터졌어요. 그럼 풍선은 몇 개 남았을까요?"},
+    {"id": "q3_miss_2_5", "role": "narrator", "text": "별 두 개에 별을 몇 개 더하면 다섯 개가 될까요?"},
+    {"id": "q3_miss_3_5", "role": "narrator", "text": "별 세 개에 별을 몇 개 더하면 다섯 개가 될까요?"},
+    {"id": "q3_miss_4_6", "role": "narrator", "text": "별 네 개에 별을 몇 개 더하면 여섯 개가 될까요?"},
+    {"id": "q3_miss_2_6", "role": "narrator", "text": "별 두 개에 별을 몇 개 더하면 여섯 개가 될까요?"},
+    {"id": "q3_miss_3_7", "role": "narrator", "text": "별 세 개에 별을 몇 개 더하면 일곱 개가 될까요?"},
+    {"id": "q3_miss_5_7", "role": "narrator", "text": "별 다섯 개에 별을 몇 개 더하면 일곱 개가 될까요?"},
+    {"id": "q3_miss_5_8", "role": "narrator", "text": "별 다섯 개에 별을 몇 개 더하면 여덟 개가 될까요?"},
+    {"id": "q3_miss_4_9", "role": "narrator", "text": "별 네 개에 별을 몇 개 더하면 아홉 개가 될까요?"},
+    {"id": "q3_miss_6_8", "role": "narrator", "text": "별 여섯 개에 별을 몇 개 더하면 여덟 개가 될까요?"},
+    {"id": "q3_miss_3_8", "role": "narrator", "text": "별 세 개에 별을 몇 개 더하면 여덟 개가 될까요?"},
+    {"id": "q3_miss_6_9", "role": "narrator", "text": "별 여섯 개에 별을 몇 개 더하면 아홉 개가 될까요?"},
+    {"id": "q3_miss_5_9", "role": "narrator", "text": "별 다섯 개에 별을 몇 개 더하면 아홉 개가 될까요?"},
+    {"id": "q3_take_6_4", "role": "narrator", "text": "풍선이 여섯 개 있었는데, 몇 개가 펑 터져서 네 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "q3_take_7_3", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 몇 개가 펑 터져서 세 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "q3_take_8_5", "role": "narrator", "text": "풍선이 여덟 개 있었는데, 몇 개가 펑 터져서 다섯 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "q3_take_9_6", "role": "narrator", "text": "풍선이 아홉 개 있었는데, 몇 개가 펑 터져서 여섯 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "q3_take_7_5", "role": "narrator", "text": "풍선이 일곱 개 있었는데, 몇 개가 펑 터져서 다섯 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "q3_take_8_4", "role": "narrator", "text": "풍선이 여덟 개 있었는데, 몇 개가 펑 터져서 네 개가 남았어요. 터진 풍선은 몇 개일까요?"},
+    {"id": "tramp_boing", "role": "shout", "text": "통! 높이 높이!"},
+    {"id": "dash_go", "role": "shout", "text": "슝! 빨리 달려요!"},
+    {"id": "ring_combo", "role": "shout", "text": "연속 고리! 최고예요!"},
+    {"id": "minion_warn", "role": "narrator", "text": "졸병들이 달려와요! 한 번 눌러서 밟아요!"},
+    {"id": "minion_warn2", "role": "narrator", "text": "졸병들이 달려와요! 가까이 오면 점프해서 밟아요!"},
+    {"id": "num_intro1", "role": "narrator", "text": "숫자 고리를 차례로 지나요!"},
+    {"id": "num_intro2", "role": "narrator", "text": "둘씩 세어요!"},
+    {"id": "num_intro_back", "role": "narrator", "text": "거꾸로 세어요!"},
+    {"id": "num_intro_back2", "role": "narrator", "text": "거꾸로 둘씩 세어요!"},
+    {"id": "num_done", "role": "shout", "text": "숫자 고리 완성! 정말 잘 세었어요!"},
+    {"id": "num_wrong", "role": "narrator", "text": "앗, 그 숫자가 아니에요. 위에 나온 숫자를 봐요."},
+    {"id": "num_w_1", "role": "shout", "text": "하나!"},
+    {"id": "num_w_2", "role": "shout", "text": "둘!"},
+    {"id": "num_w_3", "role": "shout", "text": "셋!"},
+    {"id": "num_w_4", "role": "shout", "text": "넷!"},
+    {"id": "num_w_5", "role": "shout", "text": "다섯!"},
+    {"id": "num_w_6", "role": "shout", "text": "여섯!"},
+    {"id": "num_w_7", "role": "shout", "text": "일곱!"},
+    {"id": "num_w_8", "role": "shout", "text": "여덟!"},
+    {"id": "num_w_9", "role": "shout", "text": "아홉!"},
+    {"id": "num_w_10", "role": "shout", "text": "열!"},
+    {"id": "q_dice1", "role": "narrator", "text": "주사위 눈은 몇 개일까요? 한눈에 알아볼 수 있어요?"},
+    {"id": "q_dice2", "role": "narrator", "text": "주사위 두 개의 눈을 모두 세면 몇 개일까요?"},
+    {"id": "q4_hat_2_1", "role": "narrator", "text": "마법 모자 속에 별 두 개가 들어갔어요. 별 한 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_3_1", "role": "narrator", "text": "마법 모자 속에 별 세 개가 들어갔어요. 별 한 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_2_2", "role": "narrator", "text": "마법 모자 속에 별 두 개가 들어갔어요. 별 두 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_3_2", "role": "narrator", "text": "마법 모자 속에 별 세 개가 들어갔어요. 별 두 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_4_2", "role": "narrator", "text": "마법 모자 속에 별 네 개가 들어갔어요. 별 두 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_2_3", "role": "narrator", "text": "마법 모자 속에 별 두 개가 들어갔어요. 별 세 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_4_3", "role": "narrator", "text": "마법 모자 속에 별 네 개가 들어갔어요. 별 세 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_3_3", "role": "narrator", "text": "마법 모자 속에 별 세 개가 들어갔어요. 별 세 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_5_2", "role": "narrator", "text": "마법 모자 속에 별 다섯 개가 들어갔어요. 별 두 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_5_3", "role": "narrator", "text": "마법 모자 속에 별 다섯 개가 들어갔어요. 별 세 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_4_4", "role": "narrator", "text": "마법 모자 속에 별 네 개가 들어갔어요. 별 네 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_6_2", "role": "narrator", "text": "마법 모자 속에 별 여섯 개가 들어갔어요. 별 두 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_5_4", "role": "narrator", "text": "마법 모자 속에 별 다섯 개가 들어갔어요. 별 네 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hat_6_3", "role": "narrator", "text": "마법 모자 속에 별 여섯 개가 들어갔어요. 별 세 개가 더 들어갔어요. 모자 속 별은 모두 몇 개일까요?"},
+    {"id": "q4_hatm_5_2", "role": "narrator", "text": "마법 모자 속에 별 다섯 개가 들어갔어요. 별 두 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_6_3", "role": "narrator", "text": "마법 모자 속에 별 여섯 개가 들어갔어요. 별 세 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_7_2", "role": "narrator", "text": "마법 모자 속에 별 일곱 개가 들어갔어요. 별 두 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_6_4", "role": "narrator", "text": "마법 모자 속에 별 여섯 개가 들어갔어요. 별 네 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_7_3", "role": "narrator", "text": "마법 모자 속에 별 일곱 개가 들어갔어요. 별 세 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_8_3", "role": "narrator", "text": "마법 모자 속에 별 여덟 개가 들어갔어요. 별 세 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "q4_hatm_5_3", "role": "narrator", "text": "마법 모자 속에 별 다섯 개가 들어갔어요. 별 세 개가 밖으로 나왔어요. 모자 속에 남은 별은 몇 개일까요?"},
+    {"id": "title_hello_t", "role": "narrator", "text": "미니특공대 출동! 화면을 톡 눌러 봐요!"},
+    {"id": "who_ask_t", "role": "narrator", "text": "누가 출동할까요? 분홍 대원은 화면 왼쪽, 파랑 대원은 화면 오른쪽을 톡 눌러 봐요."},
+    {"id": "who_first_t", "role": "narrator", "per": "kid", "text": "{kid} 대원 준비 완료! {other} 대원도 같이 할까요? 화면 {otherSide}을 톡 눌러 봐요."},
+    {"id": "transform_ask_t", "role": "narrator", "text": "화면을 콩콩콩 두드려서 변신해요!"},
+    {"id": "transform_nag_t", "role": "narrator", "text": "화면을 콩콩콩 두드려요!"},
+    {"id": "run_howto_t", "role": "narrator", "text": "화면을 톡 누르면 폴짝 뛰어요! 장애물은 뛰어넘고, 졸병은 꾹 밟아 줘요."},
+    {"id": "run_howto3_t", "role": "narrator", "text": "화면을 톡 누르면 점프! 공중에서 한 번 더 누르면 더 높이! 높은 상자는 두 번 점프!"},
+    {"id": "fly_start_t", "role": "narrator", "text": "화면을 꾹 누르면 올라가요!"},
+    {"id": "fly_hint_t", "role": "narrator", "text": "화면을 꾹 눌러요! 위로 올라가요!"},
+    {"id": "quiz_digit_t", "role": "narrator", "text": "맞는 숫자 단추를 눌러요!"}
+  ]
+}
+</script>
+<script>
+'use strict';
+
+/* ===================== 설정: 여기만 고치면 됩니다 ===================== */
+// 우리 대원. 첫째 = 키보드 왼쪽, 둘째 = 키보드 오른쪽.
+// face: 얼굴 사진(정사각형). fx·fy = 얼굴 가운데 위치(0~1), fr = 얼굴 반폭(0~1). outfit = 평상복 색, hair = 머리색
+const KIDS = [
+  { id: 'pink', name: '분홍', face: '', fx: 0.50, fy: 0.50, fr: 0.34,
+    outfit: '#ff8fb8', outfitDark: '#d9578a', hair: '#3a2a22' },
+  { id: 'blue', name: '파랑', face: '', fx: 0.50, fy: 0.50, fr: 0.34,
+    outfit: '#8fc8ff', outfitDark: '#4f8fd1', hair: '#1f1715' },
+];
+
+const CONFIG = {
+  transformPresses: 10,    // 변신에 필요한 키 누르기 횟수
+  runSeconds: 29,          // 1단계 달리기 길이(초, 기본 빠르기 기준). r26까지 40
+  flySeconds: 25,          // 2단계 하늘 날기 길이(초)
+  stage3: 'rotate',        // 3단계: 'rotate'(판마다 집 찾기 → 층 찾기 → 졸병 잡기), 'chase'(찾기만, 아래 chaseMode대로), 'whack'(졸병 잡기만)
+  whackSeconds: 24,        // 졸병 잡기 길이(초)
+  chaseMode: 'alternate',  // 3단계 졸병 추격: 'alternate'(판마다 집 찾기와 층 찾기를 번갈아), 'both'(둘 다), 'house', 'floor'
+  chaseRounds: 2,          // 집 찾기 문제 수
+  floorRounds: 2,          // 층 찾기 문제 수(쓰는 쪽이 0이면 이 단계를 건너뛴다)
+  battleHits1P: 34,        // 혼자 할 때 제노스 체력(누를 때마다 1)
+  battleHits2P: 56,        // 둘이 할 때 제노스 체력
+  runSpeed: 7.4,           // 달리기 빠르기(초당 칸). r14는 6.5
+  runRamp: 0.2,            // 결승 무렵 이만큼(20%) 더 빨라진다
+  flySpeed: 8.2,           // 하늘 날기 빠르기. r14는 7
+  dizzySeconds: 3.2,       // 제노스가 어지러워하는 시간(공격할 수 있는 시간). r14는 3.6
+  quizStartLevel: 1,       // 수학 문제 처음 레벨(1~4). 그다음부터는 아이마다 기억한다(이미 저장된 레벨은 그대로). r26까지 2
+  rhythm: true,            // 합체 박자(로봇 퍼즐 뒤 박자 놀이)를 할지
+  rhythmBpm: 84,           // 합체 박자 빠르기(1분에 몇 박)
+  rhythmOffset: 0,         // 소리가 늦게 나는 스피커(블루투스)를 쓸 때 판정을 늦추는 시간(초). 예: 0.15
+  finalePresses: 12,       // 필살기·합체에 필요한 횟수(1인당)
+  musicVolume: 0.42,       // 배경음악 크기(0~1)
+  musicDuck: 0.14,         // 대사가 나올 때 배경음악 크기
+  voiceVolume: 1.0,        // 녹음 음성 크기
+};
+
+// 녹음 음성(voice/*.mp3)이 없을 때만 쓰는 맥 음성(Web Speech). 장난감 같은 Eddy·Flo 대신 유나 높낮이만 바꾼다.
+const TTS = {
+  narrator: { names: /Yuna|유나/, pitch: 1.1, rate: 1.0 },
+  shout:    { names: /Yuna|유나/, pitch: 1.25, rate: 1.05 },
+  xenos:    { names: /Yuna|유나/, pitch: 0.7, rate: 0.95 },
+  baby:     { names: /Yuna|유나/, pitch: 1.7, rate: 1.1 },
+};
+
+// 대원 색과 이름: 볼트 파랑, 세미 빨강, 맥스 노랑, 루시 분홍(공식 상품 구성표로 확인, 2026-11-21).
+// 그림은 원작을 따라 그리지 않은 자체 디자인이다. images/ 폴더에 id.png, id-suit.png가 있으면 그 그림을 쓴다.
+// build: 레인저 체격(어깨 반폭, 허리 반폭, 팔다리 굵기). glow: 수트에 흐르는 빛줄 색.
+const HEROES = [
+  { id: 'volt', name: '볼트', animal: 'squirrel', power: 'bolt',
+    color: '#2f7de1', dark: '#17428f', accent: '#ffe14d', scarf: '#ffe14d', glow: '#5ff3ff',
+    fur: '#5aa9f2', furLight: '#eaf6ff', earInner: '#ffd0dc', iris: '#1f5fb8',
+    build: { sh: 40, waist: 19, limb: 1.08 } },
+  { id: 'semi', name: '세미', animal: 'owl', power: 'wind',
+    color: '#e5373a', dark: '#911a1f', accent: '#ffffff', scarf: '#ffffff', glow: '#ffd84a',
+    fur: '#ec4a50', furLight: '#fff4ec', earInner: '#ffb3a8', iris: '#8a2a1a',
+    build: { sh: 41, waist: 19.5, limb: 1.08 } },
+  { id: 'max', name: '맥스', animal: 'beaver', power: 'punch',
+    color: '#f5b400', dark: '#a56d00', accent: '#ff7a2f', scarf: '#ff7a2f', glow: '#fff27a',
+    fur: '#f7c62a', furLight: '#fff5d6', earInner: '#e6a35a', iris: '#6b4210',
+    build: { sh: 49, waist: 24.5, limb: 1.24 } },
+  { id: 'lucy', name: '루시', animal: 'fox', power: 'magic',
+    color: '#f2449c', dark: '#a31a63', accent: '#b48cff', scarf: '#ffffff', glow: '#ff9ce6',
+    fur: '#ff8cc6', furLight: '#fff1f8', earInner: '#ffd6ea', iris: '#a32a6a',
+    build: { sh: 35, waist: 16.5, limb: 0.96 } },
+];
+
+/* ---------- 소리: 효과음·배경음악·녹음 음성(r10과 같다) ---------- */
+let AC = null, master = null, musicBus = null, sfxBus = null, NOISE = null, muted = false;
+function audio() {
+  if (!AC) {
+    try {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // 아이폰 무음 스위치를 켜도 소리
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      master = AC.createGain(); master.gain.value = muted ? 0 : 0.6;
+      const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(AC.destination);
+      musicBus = AC.createGain(); musicBus.gain.value = CONFIG.musicVolume; musicBus.connect(master);
+      sfxBus = AC.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+      NOISE = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
+      const d = NOISE.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    } catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+// 소리 하나. o: type, vol, to(주파수 미끄럼), delay, at(시작 시각), a(어택), bus, filter, q, detune
+function tone(f, dur, o = {}) {
+  if (!AC || muted) return;
+  const t0 = o.at ?? (AC.currentTime + Math.max(0, o.delay || 0));
+  const osc = AC.createOscillator(), g = AC.createGain();
+  osc.type = o.type || 'sine';
+  osc.frequency.setValueAtTime(f, t0);
+  if (o.detune) osc.detune.value = o.detune;
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+  const v = o.vol ?? 0.25, a = o.a ?? 0.008;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(v, t0 + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  let node = osc;
+  if (o.filter) { const f2 = AC.createBiquadFilter(); f2.type = o.ftype || 'lowpass'; f2.frequency.value = o.filter; f2.Q.value = o.q || 0.8; osc.connect(f2); node = f2; }
+  node.connect(g); g.connect(o.bus || sfxBus);
+  osc.start(t0); osc.stop(t0 + dur + 0.05);
+}
+function noise(dur, o = {}) {
+  if (!AC || muted) return;
+  const t0 = o.at ?? (AC.currentTime + Math.max(0, o.delay || 0));
+  const src = AC.createBufferSource(); src.buffer = NOISE;
+  const f = AC.createBiquadFilter(); f.type = o.ftype || 'lowpass'; f.frequency.setValueAtTime(o.freq || 1200, t0);
+  if (o.to) f.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+  f.Q.value = o.q || 0.7;
+  const g = AC.createGain(); const v = o.vol ?? 0.3;
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + (o.a || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(f); f.connect(g); g.connect(o.bus || sfxBus);
+  src.start(t0, Math.random() * 0.5); src.stop(t0 + dur + 0.05);
+}
+const SFX = {
+  select() { tone(660, 0.12, { type: 'triangle', vol: 0.2 }); tone(990, 0.18, { type: 'triangle', vol: 0.2, delay: 0.08 }); tone(1320, 0.25, { type: 'sine', vol: 0.12, delay: 0.16 }); },
+  tap(i = 0) { tone(520 + i * 60, 0.09, { type: 'triangle', vol: 0.18 }); },
+  charge(p) { tone(300 + p * 700, 0.14, { type: 'square', vol: 0.06, filter: 2400 }); tone(600 + p * 1400, 0.1, { type: 'sine', vol: 0.08, delay: 0.03 }); },
+  jump() { tone(330, 0.2, { type: 'square', to: 880, vol: 0.07, filter: 2200 }); tone(660, 0.16, { type: 'sine', to: 1320, vol: 0.06, delay: 0.02 }); },
+  land() { noise(0.08, { freq: 500, vol: 0.12 }); },
+  star() { tone(1568, 0.12, { type: 'triangle', vol: 0.16 }); tone(2093, 0.22, { type: 'sine', vol: 0.14, delay: 0.06 }); tone(3136, 0.18, { type: 'sine', vol: 0.05, delay: 0.1 }); },
+  coin() { tone(2637, 0.08, { type: 'sine', vol: 0.06 }); },
+  bump() { tone(220, 0.22, { type: 'sawtooth', to: 110, vol: 0.08, filter: 900 }); noise(0.12, { freq: 400, vol: 0.12 }); },
+  shoot() { tone(1200, 0.16, { type: 'sine', to: 500, vol: 0.12 }); noise(0.1, { ftype: 'bandpass', freq: 3000, to: 1200, vol: 0.08 }); },
+  whoosh() { noise(0.35, { ftype: 'bandpass', freq: 600, to: 3000, q: 2, vol: 0.18, a: 0.12 }); },
+  hit() { noise(0.18, { freq: 1600, to: 300, vol: 0.32 }); tone(180, 0.16, { type: 'square', to: 80, vol: 0.1, filter: 1200 }); tone(90, 0.2, { type: 'sine', to: 50, vol: 0.25 }); },
+  pop() { tone(500, 0.1, { type: 'sine', to: 1400, vol: 0.18 }); noise(0.05, { ftype: 'highpass', freq: 3000, vol: 0.08 }); },
+  boom() { noise(0.9, { freq: 900, to: 120, vol: 0.5 }); tone(110, 0.8, { to: 35, vol: 0.4 }); },
+  clank() { tone(820, 0.18, { type: 'square', vol: 0.05, filter: 3000 }); tone(1230, 0.14, { type: 'triangle', vol: 0.08, delay: 0.01 }); noise(0.06, { ftype: 'highpass', freq: 4000, vol: 0.1 }); },
+  sparkle() { [0, 0.05, 0.1, 0.15, 0.2].forEach((d, i) => tone(1760 * Math.pow(1.19, i), 0.18, { type: 'sine', vol: 0.06, delay: d })); },
+  transform() {
+    tone(220, 1.6, { type: 'sawtooth', to: 1760, vol: 0.05, filter: 2400, a: 0.2 });
+    tone(330, 1.6, { type: 'sine', to: 2640, vol: 0.05, a: 0.2 });
+    noise(1.2, { ftype: 'bandpass', freq: 400, to: 5000, q: 1.5, vol: 0.12, a: 0.6 });
+    [0, 0.12, 0.24, 0.36].forEach((d, i) => tone(784 * Math.pow(1.26, i), 0.22, { type: 'triangle', vol: 0.12, delay: 1.5 + d }));
+  },
+  siren() {
+    for (let i = 0; i < 4; i++) {
+      tone(650, 0.35, { type: 'square', to: 950, vol: 0.05, filter: 2500, delay: i * 0.7 });
+      tone(950, 0.35, { type: 'square', to: 650, vol: 0.05, filter: 2500, delay: i * 0.7 + 0.35 });
+    }
+  },
+  fanfare() {
+    const n = [67, 72, 76, 79, 76, 79, 84], d = [0, 0.12, 0.24, 0.36, 0.6, 0.72, 0.84], L = [0.12, 0.12, 0.12, 0.25, 0.12, 0.12, 0.9];
+    n.forEach((m, i) => {
+      tone(mtof(m), L[i], { type: 'sawtooth', vol: 0.06, filter: 2600, delay: d[i] });
+      tone(mtof(m), L[i], { type: 'triangle', vol: 0.12, delay: d[i] });
+    });
+    [60, 64, 67].forEach(m => tone(mtof(m), 1.2, { type: 'triangle', vol: 0.06, delay: 0.84 }));
+    noise(0.5, { ftype: 'highpass', freq: 5000, vol: 0.06, delay: 0.84 });
+  },
+  stage() { [0, 0.1, 0.2].forEach((d, i) => tone(mtof(72 + i * 4), 0.16, { type: 'triangle', vol: 0.12, delay: d })); tone(mtof(84), 0.5, { type: 'sine', vol: 0.12, delay: 0.3 }); },
+  wipe() { noise(0.4, { ftype: 'bandpass', freq: 2000, to: 400, q: 1.2, vol: 0.08, a: 0.1 }); },
+};
+
+/* ---------- 배경음악: 장면별 곡 ---------- */
+// 각 곡: bpm, 8분음표 단위 멜로디(lead), 4분음표 단위 베이스(bass), 마디별 화음(pad), 16분음표 북 패턴
+const SONGS = {
+  run: { bpm: 138, lead: [76, 79, 84, 79, 81, 79, 76, 0, 77, 81, 79, 76, 74, 76, 72, 0, 76, 79, 84, 86, 88, 86, 84, 81, 79, 76, 74, 79, 72, 0, 72, 0],
+    leadType: 'square', leadVol: 0.05, leadFilter: 2600,
+    bass: [48, 55, 48, 55, 41, 48, 43, 50, 48, 55, 45, 52, 43, 50, 48, 48],
+    pad: [[60, 64, 67], [65, 69, 72], [57, 60, 64], [55, 59, 62]],
+    kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bell: true },
+  fly: { bpm: 108, lead: [77, 81, 84, 81, 79, 81, 77, 0, 74, 77, 81, 79, 77, 0, 0, 0, 81, 84, 86, 84, 82, 81, 79, 0, 77, 79, 81, 84, 77, 0, 0, 0],
+    leadType: 'triangle', leadVol: 0.09, leadFilter: 0,
+    bass: [41, 41, 48, 48, 38, 38, 45, 45, 46, 46, 41, 41, 48, 48, 41, 41],
+    pad: [[65, 69, 72], [62, 65, 69], [58, 62, 65], [60, 64, 67]],
+    kick: 'x.......x.......', snare: '................', hat: '.x.x.x.x.x.x.x.x', arp: true },
+  whack: { bpm: 150, lead: [79, 0, 83, 0, 86, 0, 83, 0, 84, 0, 81, 0, 78, 0, 74, 0, 79, 79, 83, 86, 88, 86, 83, 0, 81, 0, 78, 0, 79, 0, 0, 0],
+    leadType: 'square', leadVol: 0.05, leadFilter: 3000,
+    bass: [43, 55, 43, 55, 50, 62, 50, 62, 48, 60, 43, 55, 50, 62, 43, 43],
+    pad: [[67, 71, 74], [62, 66, 69], [60, 64, 67], [62, 66, 69]],
+    kick: 'x...x...x...x...', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', wood: true },
+  battle: { bpm: 152, lead: [69, 0, 69, 72, 76, 0, 74, 72, 71, 0, 71, 74, 76, 0, 74, 71, 69, 0, 69, 72, 76, 0, 79, 76, 77, 76, 74, 71, 69, 0, 0, 0],
+    leadType: 'sawtooth', leadVol: 0.04, leadFilter: 1800,
+    bass: [45, 45, 45, 45, 43, 43, 43, 43, 45, 45, 45, 45, 41, 41, 40, 40], bass8: true,
+    pad: [[57, 60, 64], [55, 59, 62], [57, 60, 64], [53, 57, 60]],
+    kick: 'x..x..x.x..x..x.', snare: '....x.......x...', hat: 'xxxxxxxxxxxxxxxx' },
+  win: { bpm: 120, lead: [72, 76, 79, 84, 79, 76, 79, 0, 77, 81, 84, 81, 79, 0, 0, 0, 76, 79, 84, 88, 86, 84, 81, 0, 79, 76, 74, 76, 72, 0, 0, 0],
+    leadType: 'triangle', leadVol: 0.1, leadFilter: 0,
+    bass: [48, 55, 48, 55, 41, 48, 43, 50, 48, 55, 45, 52, 43, 50, 48, 48],
+    pad: [[60, 64, 67], [65, 69, 72], [57, 60, 64], [55, 59, 62]],
+    kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.', bell: true },
+};
+const Music = {
+  timer: null, name: null,
+  start(name) {
+    if (this.name === name && this.timer) return;
+    this.stop();
+    if (!AC) { this.want = name; return; }
+    this.name = name; this.song = SONGS[name]; this.step = 0; this.next = AC.currentTime + 0.08;
+    this.timer = setInterval(() => this.tick(), 40);
+  },
+  tick() {
+    if (!AC || muted) { if (AC) this.next = AC.currentTime + 0.05; return; }
+    const s = this.song, st = 60 / s.bpm / 4;  // 16분음표 길이
+    while (this.next < AC.currentTime + 0.35) {
+      const i = this.step, at = this.next, bar = Math.floor(i / 16) % 4, i16 = i % 16, B = musicBus;
+      if (i % 2 === 0) {
+        const m = s.lead[(i / 2) % s.lead.length];
+        if (m) {
+          tone(mtof(m), st * 1.8, { type: s.leadType, vol: s.leadVol, at, filter: s.leadFilter || 0, bus: B });
+          if (s.bell) tone(mtof(m + 12), st * 2.5, { type: 'sine', vol: 0.025, at, bus: B });
+        }
+      }
+      if (s.bass8 ? i % 2 === 0 : i % 4 === 0) {
+        const bm = s.bass[Math.floor(i / 4) % s.bass.length] + (s.bass8 && i % 4 === 2 ? 12 : 0);
+        tone(mtof(bm), st * (s.bass8 ? 1.6 : 3.2), { type: 'triangle', vol: 0.13, at, bus: B });
+        tone(mtof(bm), st * (s.bass8 ? 1.4 : 2.6), { type: 'sawtooth', vol: 0.03, at, filter: 500, bus: B });
+      }
+      if (i16 === 0) s.pad[bar].forEach(m => tone(mtof(m), st * 15, { type: 'sine', vol: 0.025, at, a: 0.15, bus: B }));
+      if (s.arp) { const ch = s.pad[bar]; tone(mtof(ch[i % 3] + 12), st * 1.5, { type: 'sine', vol: 0.035, at, bus: B }); }
+      if (s.kick[i16] === 'x') tone(140, 0.16, { type: 'sine', to: 45, vol: 0.32, at, bus: B });
+      if (s.snare[i16] === 'x') { noise(0.14, { ftype: 'bandpass', freq: 1800, vol: 0.14, at, bus: B }); tone(200, 0.08, { type: 'triangle', vol: 0.06, at, bus: B }); }
+      if (s.hat[i16] === 'x') noise(0.035, { ftype: 'highpass', freq: 7500, vol: 0.05, at, bus: B });
+      if (s.wood && i16 % 8 === 6) tone(1100, 0.05, { type: 'sine', to: 700, vol: 0.08, at, bus: B });
+      this.next += st; this.step++;
+    }
+  },
+  stop() { clearInterval(this.timer); this.timer = null; this.name = null; },
+  duck(on) {
+    if (!musicBus) return;
+    musicBus.gain.setTargetAtTime(on ? CONFIG.musicDuck : CONFIG.musicVolume, AC.currentTime, on ? 0.06 : 0.35);
+  },
+};
+
+/* ---------- 음성: 녹음 mp3가 있으면 재생, 없으면 맥 음성 ---------- */
+const VOICE_DEF = JSON.parse(document.getElementById('voice-lines').textContent).lines;
+// 터치 화면(폰·태블릿)이면 안내를 "키" 대신 "화면"으로 한다. 주소에 ?touch를 붙여 컴퓨터에서도 시험한다
+const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
+// 확인용: ?safe=59,59,21 처럼 주면 노치(왼·오)와 홈 막대(아래) 여백을 흉내 낸다
+(function () { const v = new URLSearchParams(location.search).get('safe'); if (!v) return; const [l, r, b, t] = v.split(',').map(n => (+n || 0) + 'px'); const st = document.documentElement.style; st.setProperty('--sl', l); st.setProperty('--sr', r || '0px'); st.setProperty('--sb', b || '0px'); st.setProperty('--st', t || '0px'); })();
+window.TOUCH = TOUCH;
+const hasJong = w => { const code = w.charCodeAt(w.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
+const nick = w => hasJong(w) ? w + '이' : w;
+function josa(word, withJong, noJong) { return word + (hasJong(word) ? withJong : noJong); }
+const call = p => `${p.kid.name} 대원`;
+// 대사 하나를 (키, 문장)으로 만든다. ctx: { kid, hero, kids }
+function lineFor(id, ctx = {}) {
+  if (TOUCH && VOICE_DEF.some(d => d.id === id + '_t')) id += '_t';   // 터치판 대사("화면을 톡")
+  const def = VOICE_DEF.find(d => d.id === id);
+  if (!def) return { key: id, text: id, role: 'narrator' };
+  const kid = ctx.kid, hero = ctx.hero;
+  let key = id;
+  if (def.per === 'kid') key += '_' + kid.id;
+  if (def.per === 'hero') key += '_' + hero.id;
+  if (def.per === 'kid_hero') key += '_' + kid.id + '_' + hero.id;
+  let who = '';
+  if (def.per === 'who') {
+    const ks = ctx.kids;
+    key += '_' + ks.map(k => k.id).join('_');
+    who = ks.length === 2 ? `${josa(ks[0].name + ' 대원', '과', '와')} ${ks[1].name} 대원` : `${ks[0].name} 대원`;
+  }
+  const other = kid ? KIDS.find(k => k !== kid) : null;
+  const map = {
+    kid: kid?.name, kidCall: kid ? kid.name + ' 대원' : '', hero: hero?.name, heroTopic: hero ? josa(hero.name, '은', '는') : '',
+    other: other?.name, otherNick: other ? nick(other.name) : '', otherSide: kid ? (KIDS.indexOf(kid) === 0 ? '오른쪽' : '왼쪽') : '',
+    k0Topic: josa(nick(KIDS[0].name), '은', '는'), k1Topic: josa(nick(KIDS[1].name), '은', '는'), who,
+  };
+  const textOut = def.text.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? '');
+  return { key, text: textOut, role: def.role || 'narrator' };
+}
+// 게임이 쓸 수 있는 모든 대사 키(미리 불러오기용)
+function allLineKeys() {
+  const out = [];
+  for (const d of VOICE_DEF) {
+    if (TOUCH ? VOICE_DEF.some(e => e.id === d.id + '_t') : d.id.endsWith('_t')) continue;   // 이 기기에서 안 쓰는 쪽은 받지 않는다
+    if (d.per === 'kid') KIDS.forEach(kid => out.push(lineFor(d.id, { kid })));
+    else if (d.per === 'hero') HEROES.forEach(hero => out.push(lineFor(d.id, { hero })));
+    else if (d.per === 'kid_hero') KIDS.forEach(kid => HEROES.forEach(hero => out.push(lineFor(d.id, { kid, hero }))));
+    else if (d.per === 'who') { out.push(lineFor(d.id, { kids: KIDS })); KIDS.forEach(k => out.push(lineFor(d.id, { kids: [k] }))); }
+    else out.push(lineFor(d.id));
+  }
+  return out;
+}
+// 녹음 파일을 미리 풀어 둔다(Web Audio). 앞뒤 무음을 잘라 바로 나오게 한다.
+// 서버로 열면 fetch로 읽고, 파일을 바로 연 경우(file://)는 오디오 요소로 대신 재생한다.
+// r27: 음성을 한꺼번에 풀지 않는다. 장면마다 쓸 대사만 미리 풀고(동시에 4개씩), 풀어 둔 것은 최근에 쓴 순서로 VOICE_MAX개까지만 둔다.
+// 풀어 두지 않은 대사는 말할 때 바로 풀어서 낸다(파일은 서버나 폰 저장분에 있어 수십 ms면 된다).
+// r26까지는 처음에 321개를 모두 풀어(비압축 150MB 안팎) 아이폰에서 메모리가 모자라 탭이 다시 열릴 위험이 있었다.
+const VOICE_BUF = {};      // key → [{ buf, off, dur }, ...] 같은 대사를 다르게 읽은 것들
+const VOICE_FILES = {};    // file://일 때만: key → Audio
+const VOICE_URLS = {};     // key → 음성 파일 주소들(변형마다 하나)
+const VOICE_USE = {};      // key → 마지막으로 쓴 순번
+const VOICE_LOADING = {};  // key → 푸는 중인 Promise
+const VOICE_MAX = 56;      // 풀어 둘 음성 수 상한(변형 하나하나를 센다). 평균 2.5초짜리면 15MB 안팎
+let VOICE_TICK = 0, VOICE_PEAK = 0, voiceReady = null;
+const VOICE_DECODER = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000);
+function trimSilence(buf) {
+  const d = buf.getChannelData(0), th = 0.012, sr = buf.sampleRate;
+  let a = 0, b = d.length - 1;
+  while (a < b && Math.abs(d[a]) < th) a++;
+  while (b > a && Math.abs(d[b]) < th) b--;
+  const off = Math.max(0, a / sr - 0.03), end = Math.min(buf.duration, b / sr + 0.12);
+  return { buf, off, dur: Math.max(0.05, end - off) };
+}
+const decodeQ = []; let decoding = 0;
+function decodeOne(url) { return new Promise(res => { decodeQ.push({ url, res }); pumpDecode(); }); }
+function pumpDecode() {
+  while (decoding < 4 && decodeQ.length) {
+    const j = decodeQ.shift(); decoding++;
+    // 음성을 다시 만들면 같은 이름으로 바뀌므로, 브라우저가 예전에 받아 둔 것을 그대로 쓰지 않게 서버에 바뀌었는지 묻는다(r23)
+    fetch(j.url, { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : null)
+      .then(ab => ab && VOICE_DECODER.decodeAudioData(ab)).then(b => b ? trimSilence(b) : null).catch(() => null)
+      .then(v => { decoding--; j.res(v); pumpDecode(); });
+  }
+}
+function voiceCount() { let n = 0; for (const k in VOICE_BUF) n += VOICE_BUF[k].length; return n; }
+// 상한을 넘으면 오래 안 쓴 것부터 버린다. 지금 말하는 것, 줄 선 것, 방금 미리 풀기로 한 것은 남긴다
+function voiceTrim(keep) {
+  let n = voiceCount();
+  if (n <= VOICE_MAX) return;
+  const busy = new Set([Voice.cur && Voice.cur.key, ...Voice.q.map(x => x.key), ...keep]);
+  const old = Object.keys(VOICE_BUF).filter(k => !busy.has(k)).sort((x, y) => (VOICE_USE[x] || 0) - (VOICE_USE[y] || 0));
+  for (const k of old) { if (n <= VOICE_MAX) break; n -= VOICE_BUF[k].length; delete VOICE_BUF[k]; }
+}
+function voiceLoad(key, keep = []) {
+  if (VOICE_BUF[key]) { VOICE_USE[key] = ++VOICE_TICK; return Promise.resolve(true); }
+  if (VOICE_LOADING[key]) return VOICE_LOADING[key];
+  if (!voiceReady) return Promise.resolve(false);
+  return (VOICE_LOADING[key] = voiceReady.then(() => {
+    const urls = VOICE_URLS[key];
+    if (!urls) { delete VOICE_LOADING[key]; return false; }
+    return Promise.all(urls.map(decodeOne)).then(list => {
+      delete VOICE_LOADING[key];
+      list = list.filter(Boolean);
+      if (!list.length) return false;
+      VOICE_BUF[key] = list; VOICE_USE[key] = ++VOICE_TICK;
+      voiceTrim([key, ...keep]); VOICE_PEAK = Math.max(VOICE_PEAK, voiceCount());
+      return true;
+    });
+  }));
+}
+// 지금 판의 대원·짝꿍 것만(다른 아이·짝꿍 이름이 든 대사는 빼고) 미리 푼다
+function voiceMine(k) {
+  const ps = (window.G && G.players) || [];
+  if (!ps.length) return true;
+  for (const kid of KIDS) if (k.includes('_' + kid.id) && !ps.some(p => p.kid && p.kid.id === kid.id)) return false;
+  for (const h of HEROES) if (new RegExp('_' + h.id + '(_|$)').test(k) && !ps.some(p => p.hero && p.hero.id === h.id)) return false;
+  return true;
+}
+// 미리 풀기: 대사 키 목록이나 대사 키 정규식. 한 번에 40개까지
+function voicePrep(what) {
+  if (!voiceReady) return;
+  voiceReady.then(() => {
+    const keys = (Array.isArray(what) ? what : Object.keys(VOICE_URLS).filter(k => what.test(k) && voiceMine(k))).slice(0, 40);
+    keys.forEach(k => voiceLoad(k, keys));
+  });
+}
+window.voicePrep = voicePrep;
+window.voiceStat = () => ({ n: voiceCount(), keys: Object.keys(VOICE_BUF).length, peak: VOICE_PEAK, max: VOICE_MAX, known: Object.keys(VOICE_URLS).length });
+function loadVoiceFiles() {
+  const lines = allLineKeys();
+  if (location.protocol === 'file:') {
+    for (const ln of lines) {
+      const a = new Audio(); a.preload = 'auto';
+      a.addEventListener('canplaythrough', () => { a.ok = true; }, { once: true });
+      // 새 음성(voice2)이 없으면 예전 mp3로 한 번 더 해 본다
+      a.addEventListener('error', () => { if (!a.old) { a.old = true; a.src = `voice/${ln.key}.mp3`; } else a.ok = false; });
+      a.src = `voice2/${ln.key}.m4a`; VOICE_FILES[ln.key] = a;
+    }
+    return;
+  }
+  // r22: voice2/index.json에 있는 대사는 새 음성을 쓰고(변형이 있으면 모두), 없는 대사는 예전 mp3를 쓴다. r27부터 여기서는 주소만 정한다
+  voiceReady = fetch('voice2/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(idx => {
+    const have = (idx && idx.lines) || {}, ext = (idx && idx.ext) || 'm4a';
+    for (const ln of lines) {
+      const n = have[ln.key] || 0;
+      VOICE_URLS[ln.key] = n ? Array.from({ length: n }, (_, i) => `voice2/${ln.key}${i ? '__' + (i + 1) : ''}.${ext}`) : [`voice/${ln.key}.mp3`];
+    }
+  });
+  voicePrep(/^(title_|who_|partner_)/);
+}
+loadVoiceFiles();
+let ttsVoices = {};
+function loadVoices() {
+  if (!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.replace('_', '-').startsWith('ko'));
+  for (const [role, cfg] of Object.entries(TTS)) ttsVoices[role] = vs.find(v => cfg.names.test(v.name)) || vs[0] || null;
+}
+if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
+// 짧은 반응 대사: 다른 말이 나오는 중이면 버린다(안내를 끊지 않게)
+const VOICE_MINOR = /^(baby_thanks|whack_yay|xenos_hit|xenos_dizzy|run_bump|fly_hint|quiz_digit|tramp_boing|dash_go|ring_combo|.*_nag)/;
+// 꼭 끝까지 들어야 하는 대사: 다른 대사가 와도 끊지 않고 뒤에 줄 세운다
+const VOICE_NOW = /^(rainbow_power)/;
+const VOICE_MUST = /^(alert|last_play|bye_|intro_|run_howto|run_end|fly_start|fly_end|battle_howto|battle_charge|transform_call|transform_go|final_|xenos_intro|xenos_flee|win|puzzle_|q_|q2_|q3_|q4_|ch_|fl_|medal_|chase_end|chase_howto|chase_turn|floor_howto|floor_turn|rhythm_intro|whack_howto|whack_end)/;
+// r27: 문제 대사(q3_·q4_·ch_·fl_)도 끝까지 듣게 했다. 다만 아이가 답을 고르거나 한 칸 움직이기 시작하면 게임 쪽에서 문제 대사를 부드럽게 끊는다
+const VOICE_GAP = 0.2;      // 이어지는 대사 사이에 두는 숨 쉴 틈(초)
+const Voice = {
+  q: [], cur: null, src: null, gain: null, last: {},
+  // 같은 대사를 다르게 읽은 것이 여럿이면 바로 앞에 쓴 것 말고 다른 것을 고른다
+  // 박을 세는 대사처럼 짧아야 하는 곳에서는 가장 짧게 읽은 것을 쓴다
+  shortest(key) { const l = (VOICE_BUF[key] || []).filter(Boolean); return l.length ? l.reduce((x, y) => (y.dur < x.dur ? y : x)) : null; },
+  pick(key) {
+    const list = (VOICE_BUF[key] || []).filter(Boolean);
+    if (!list.length) return null;
+    let i = Math.floor(Math.random() * list.length);
+    if (list.length > 1 && i === this.last[key]) i = (i + 1) % list.length;
+    this.last[key] = i;
+    return list[i];
+  },
+  // 대사가 끝난 뒤: 뒤에 기다리는 대사가 있으면 숨 쉴 틈을 두고 잇는다
+  done(it) {
+    if (this.cur !== it) return;
+    if (this.q.length) setTimeout(() => { if (this.cur === it) this.next(); }, VOICE_GAP * 1000);
+    else this.next();
+  },
+  idle() { return !this.cur && !this.q.length; },
+  play(ln, interrupt) {
+    if (muted) return;
+    const minor = VOICE_MINOR.test(ln.key);
+    if (minor && !this.idle()) return;
+    // r21: 그 순간에만 뜻이 있는 대사는 꼭 들어야 하는 대사에 밀리면 버린다(뒤늦게 나오지 않게)
+    if (VOICE_NOW.test(ln.key) && this.cur && VOICE_MUST.test(this.cur.key)) return;
+    if (interrupt && this.cur && !VOICE_MUST.test(this.cur.key)) this.stop();
+    this.q = this.q.filter(x => !VOICE_MINOR.test(x.key));
+    this.q.push(ln);
+    if (this.q.length > 3) this.q.splice(0, this.q.length - 3);
+    if (!this.cur) this.next();
+  },
+  next() {
+    const it = this.q.shift();
+    this.cur = it || null; this.src = null;
+    if (!it) { Music.duck(false); return; }
+    Music.duck(true);
+    // r27: 아직 풀지 않은 대사는 풀고 나서 낸다(그동안 cur가 잡혀 있어 다른 대사가 끼어들지 않는다)
+    if (voiceReady && !VOICE_BUF[it.key] && VOICE_URLS[it.key]) { voiceLoad(it.key).then(() => { if (this.cur === it) this.start(it); }); return; }
+    this.start(it);
+  },
+  start(it) {
+    const vb = it.short ? this.shortest(it.key) : this.pick(it.key), a = VOICE_FILES[it.key];
+    if (vb) VOICE_USE[it.key] = ++VOICE_TICK;
+    // 게임이 "이 대사가 지금 나오기 시작했다"를 알 수 있게 알린다(마법 모자 그림을 문제 음성에 맞춰 시작한다)
+    setTimeout(() => window.dispatchEvent(new CustomEvent('mf-voice', { detail: it.key })), Math.round((it.delay || 0) * 1000));
+    if (vb && AC) {
+      const src = AC.createBufferSource(), g = AC.createGain();
+      src.buffer = vb.buf; g.gain.value = CONFIG.voiceVolume;
+      src.connect(g); g.connect(master);
+      src.onended = () => this.done(it);
+      src.start(AC.currentTime + 0.02 + (it.delay || 0), vb.off, vb.dur);
+      this.src = src; this.gain = g;
+    } else if (a && a.ok) {
+      a.currentTime = 0; a.volume = CONFIG.voiceVolume;
+      a.onended = () => this.done(it);
+      a.play().catch(() => this.tts(it));
+    } else this.tts(it);
+  },
+  tts(it) {
+    if (!('speechSynthesis' in window)) { setTimeout(() => { if (this.cur === it) this.next(); }, 600); return; }
+    const cfg = TTS[it.role] || TTS.narrator;
+    const u = new SpeechSynthesisUtterance(it.text);
+    u.lang = 'ko-KR';
+    const v = ttsVoices[it.role] || ttsVoices.narrator;
+    if (v) u.voice = v;
+    u.rate = cfg.rate; u.pitch = cfg.pitch;
+    u.onend = u.onerror = () => { if (this.cur === it) this.next(); };
+    speechSynthesis.speak(u);
+  },
+  stop() {
+    this.q = [];
+    const cur = this.cur; this.cur = null;
+    // 끊을 때 뚝 끊기지 않게 0.06초 동안 줄인 뒤 멈춘다
+    if (this.src) { try { this.src.onended = null; if (this.gain && AC) { this.gain.gain.setTargetAtTime(0, AC.currentTime, 0.02); this.src.stop(AC.currentTime + 0.07); } else this.src.stop(); } catch (e) {} this.src = null; this.gain = null; }
+    if (cur) { const a = VOICE_FILES[cur.key]; if (a && a.ok) { a.onended = null; a.pause(); } }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    Music.duck(false);
+  },
+};
+// 장면 넘김: 정한 시간이 지나고 대사가 끝났을 때(또는 최대 시간이 지났을 때)
+const talkDone = (t, min, max) => t > min && (Voice.idle() || t > max);
+// say('대사키', { kid, hero, kids }, { interrupt })
+// short: 변형 가운데 가장 짧은 것, delay: 이만큼(초) 뒤에 소리를 낸다(박에 맞출 때)
+function say(id, ctx = {}, { interrupt = true, short = false, delay = 0 } = {}) { Voice.play(Object.assign(lineFor(id, ctx), { short, delay }), interrupt); }
+
+/* ---------- 아빠용 단추 ---------- */
+function noFocus(btn, fn) { btn.addEventListener('click', () => { fn(); btn.blur(); }); }
+// r20: '아빠'를 1초 꾹 눌러야 열리고, 6초 동안 건드리지 않으면 다시 닫힌다
+const DAD_HOLD = 1000, DAD_OPEN = 6000;
+const dadEl = document.getElementById('dad'), bDad = document.getElementById('bDad');
+let dadHoldT = 0, dadHideT = 0;
+function dadOpen(on) { dadEl.classList.toggle('open', on); clearTimeout(dadHideT); if (on) dadHideT = setTimeout(() => dadOpen(false), DAD_OPEN); }
+bDad.addEventListener('pointerdown', e => {
+  e.preventDefault(); e.stopPropagation();
+  bDad.classList.add('hold'); clearTimeout(dadHoldT);
+  dadHoldT = setTimeout(() => { bDad.classList.remove('hold'); dadOpen(true); }, DAD_HOLD);
+});
+for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) bDad.addEventListener(ev, () => { clearTimeout(dadHoldT); bDad.classList.remove('hold'); });
+bDad.addEventListener('contextmenu', e => e.preventDefault());
+dadEl.addEventListener('pointerdown', () => { if (dadEl.classList.contains('open')) dadOpen(true); });
+dadEl.querySelector('.row').addEventListener('click', e => { if (e.target.id !== 'bSound') dadOpen(false); });
+noFocus(document.getElementById('bSound'), () => {
+  muted = !muted;
+  if (master) master.gain.value = muted ? 0 : 0.6;
+  if (muted) Voice.stop();
+  document.getElementById('bSound').textContent = muted ? '소리 켜기' : '소리 끄기';
+});
+// 아이폰은 전체화면 기능이 없다. 대신 공유 → 홈 화면에 추가로 열면 주소창 없이 꽉 찬다
+if (!document.documentElement.requestFullscreen) document.getElementById('bFull').style.display = 'none';
+if (TOUCH) document.getElementById('press').textContent = '화면을 톡 눌러요';
+noFocus(document.getElementById('bFull'), () => {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+});
+
+/* ---------- 폰에 저장(r26): https 주소로 열면 게임 전체를 폰에 저장해 인터넷 없이도 돌린다 ---------- */
+// 서비스 워커는 https(또는 localhost)에서만 된다. 집 와이파이의 http 주소로 열면 꺼져 있고 예전처럼 서버가 있어야 돈다.
+// 컴퓨터에서 고칠 때(localhost)는 저장분이 고친 파일을 가리지 않게 끈다. 시험할 때만 ?sw=1, 저장분을 지울 때는 ?sw=0
+(async function () {
+  const offEl = document.getElementById('off'), info = document.getElementById('offInfo');
+  const q = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const note = (text, ms) => { offEl.textContent = text; offEl.classList.add('on'); clearTimeout(note.t); if (ms) note.t = setTimeout(() => offEl.classList.remove('on'), ms); };
+  if (!('serviceWorker' in navigator) || !window.caches) { info.textContent = '폰 저장: 이 주소에서는 안 됨'; return; }
+  if (q.get('sw') === '0') {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+    for (const k of await caches.keys()) if (k.startsWith('mf-')) await caches.delete(k);
+    try { localStorage.removeItem('mf_sw'); } catch (e) {}
+    info.textContent = '폰 저장: 지웠음'; return;
+  }
+  let allow = location.protocol === 'https:';
+  try { if (local && q.get('sw') === '1') localStorage.setItem('mf_sw', '1'); if (local && localStorage.getItem('mf_sw') === '1') allow = true; } catch (e) {}
+  if (!allow) { info.textContent = '폰 저장: 꺼짐'; return; }
+  navigator.serviceWorker.addEventListener('message', e => {
+    const d = e.data; if (!d || d.mf !== 'off') return;
+    if (d.ready) { info.textContent = `폰 저장: 됨(${d.total}개)`; if (note.saving) { note.saving = false; note('폰에 저장했어요. 이제 인터넷 없이도 돼요.', 8000); } }
+    else { note.saving = true; note(`폰에 저장하는 중 ${Math.round(d.done / d.total * 100)}%`); info.textContent = `폰 저장: 받는 중 ${d.done}/${d.total}`; }
+  });
+  try {
+    const r = await fetch('./offline-files.json', { cache: 'no-store' });
+    if (!r.ok) { info.textContent = '폰 저장: 목록 없음'; return; }
+    const list = await r.json();
+    const reg = await navigator.serviceWorker.register('./sw.js?v=' + encodeURIComponent(list.version));
+    if (reg.installing || reg.waiting) info.textContent = '폰 저장: 받는 중';
+    else if (reg.active) reg.active.postMessage({ mf: 'status' });
+  } catch (e) { info.textContent = '폰 저장: 확인 못 함'; }
+})();
+</script>
+<script>
+/* ---------- 공유판: 아이 얼굴(이 기기 안에만) ---------- */
+// 사진을 고르면 정사각형으로 잘라 줄인 뒤 이 브라우저(localStorage)에 둔다. 서버로 보내는 코드는 없다.
+// 사진이 없으면 그림 얼굴을 쓴다.
+(function () {
+  const KEY = 'mf_face_';
+  const get = k => { try { return localStorage.getItem(KEY + k); } catch (e) { return null; } };
+  const set = (k, v) => { try { if (v) localStorage.setItem(KEY + k, v); else localStorage.removeItem(KEY + k); return true; } catch (e) { return false; } };
+  function avatar(kid) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = kid.outfit; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = kid.hair; g.beginPath(); g.arc(128, 130, 96, Math.PI, 0); g.fill(); g.fillRect(32, 120, 30, 70); g.fillRect(194, 120, 30, 70);
+    g.fillStyle = '#ffe0cc'; g.beginPath(); g.ellipse(128, 146, 78, 82, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = kid.hair; g.beginPath(); g.ellipse(128, 84, 80, 34, 0, Math.PI, 0); g.fill();
+    g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(98, 146, 9, 0, Math.PI * 2); g.arc(158, 146, 9, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,120,150,.45)'; g.beginPath(); g.arc(84, 172, 13, 0, Math.PI * 2); g.arc(172, 172, 13, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#c0405a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.arc(128, 172, 22, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke();
+    return c.toDataURL('image/png');
+  }
+  KIDS.forEach(k => { const d = get(k.id); k.face = d || avatar(k); k.fr = d ? 0.36 : 0.34; });
+  // 아빠 단추 줄에 "아이 사진"
+  const row = document.querySelector('#dad .row');
+  const b = document.createElement('button'); b.id = 'bFace'; b.tabIndex = -1; b.textContent = '아이 사진'; row.insertBefore(b, row.firstChild);
+  const dlg = document.getElementById('facePick'), box = dlg.querySelector('.kids');
+  let open = false; const st = {};
+  addEventListener('keydown', e => { if (open) e.stopImmediatePropagation(); }, true);
+  function draw(k) {
+    const s = st[k.id], c = s.cv, g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+    if (!s.img) { const im = new Image(); im.onload = () => { g.drawImage(im, 0, 0, c.width, c.height); }; im.src = k.face; return; }
+    const W = c.width, base = Math.max(W / s.img.width, W / s.img.height), sc = base * s.zoom;
+    g.drawImage(s.img, W / 2 - s.img.width * sc / 2 + s.dx, W / 2 - s.img.height * sc / 2 + s.dy, s.img.width * sc, s.img.height * sc);
+  }
+  function build() {
+    box.innerHTML = '';
+    KIDS.forEach(k => {
+      const s = st[k.id] = { img: null, zoom: 1, dx: 0, dy: 0, clear: false };
+      const el = document.createElement('div'); el.className = 'kid'; el.style.setProperty('--c', k.outfit);
+      el.innerHTML = `<b>${k.name} 대원</b><canvas width="360" height="360"></canvas><input type="range" min="1" max="3" step="0.02" value="1"><div class="row"><label class="pick">사진 고르기<input type="file" accept="image/*" hidden></label><button>그림 얼굴로</button></div>`;
+      box.appendChild(el);
+      s.cv = el.querySelector('canvas');
+      const zoom = el.querySelector('input[type=range]'), file = el.querySelector('input[type=file]'), clr = el.querySelector('button');
+      zoom.oninput = () => { s.zoom = +zoom.value; draw(k); };
+      file.onchange = () => {
+        const f = file.files && file.files[0]; if (!f) return;
+        const im = new Image(); im.onload = () => { s.img = im; s.zoom = 1.4; s.dx = 0; s.dy = 0; s.clear = false; zoom.value = 1.4; draw(k); URL.revokeObjectURL(im.src); };
+        im.src = URL.createObjectURL(f);
+      };
+      clr.onclick = () => { s.img = null; s.clear = true; k.face = avatar(k); draw(k); };
+      let drag = null;
+      s.cv.addEventListener('pointerdown', e => { if (!s.img) return; drag = { x: e.clientX, y: e.clientY, dx: s.dx, dy: s.dy }; s.cv.setPointerCapture(e.pointerId); });
+      s.cv.addEventListener('pointermove', e => { if (!drag) return; const r = 360 / s.cv.clientWidth; s.dx = drag.dx + (e.clientX - drag.x) * r; s.dy = drag.dy + (e.clientY - drag.y) * r; draw(k); });
+      s.cv.addEventListener('pointerup', () => { drag = null; });
+      draw(k);
+    });
+  }
+  function show(on) { open = on; dlg.classList.toggle('on', on); window.__pause = on; if (on) build(); }
+  b.addEventListener('click', e => { e.stopPropagation(); show(true); });
+  dlg.addEventListener('pointerdown', e => e.stopPropagation());
+  document.getElementById('fpClose').onclick = () => show(false);
+  document.getElementById('fpSave').onclick = () => {
+    let ok = true;
+    KIDS.forEach(k => { const s = st[k.id]; if (s.img) ok = set(k.id, s.cv.toDataURL('image/jpeg', 0.85)) && ok; else if (s.clear) set(k.id, null); });
+    if (!ok) { alert('사진을 저장하지 못했어요. 사진을 조금 줄여서 다시 해 보세요.'); return; }
+    location.reload();
+  };
+})();
+</script>
+<script type="module" src="./3d/261126_play3d_r18.js"></script>
+</body>
+</html>
