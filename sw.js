@@ -48,6 +48,8 @@ async function netFirst(req) {
   } catch (err) {
     const m = await c.match(BARE(req.url));
     if (m) return m;
+    // r30: 폴더 주소(…/miniforce-play/)로 열었는데 저장분에 그 주소가 없으면 index.html 저장분을 준다
+    if (new URL(req.url).pathname.endsWith('/')) { const ix = await c.match(BARE('./index.html')); if (ix) return ix; }
     throw err;
   }
 }

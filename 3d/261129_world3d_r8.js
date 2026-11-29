@@ -1,3 +1,5 @@
+// 미니특공대 3D 세계 r8(r30): 무대 테마 3종(도시·바닷가·겨울 마을, setTheme), 아기 동물 6종(토끼·판다·아기공룡 추가), 평상복 아이 바지·짧은 머리(kid.style = 'pants').
+// r7(r27): 도시 색 한 단계 차분하게, 구름 바다.
 // 미니특공대 3D 세계 r6(r21): 창문 유리 재질(거칠기·금속 지도), 하늘색 반사 장면, 발밑 그림자, 충격 고리, 입자 색 캐시.
 // r5(r17): 바닥 블록·잔디·아스팔트 무늬, 건물 밑동 그늘·몰딩·옥상, 축제 거리 소품, 구름 바다.
 // r4: 하늘·도시·길·소품, 장애물과 관문, 제노스·졸병·아기 동물·평상복 딸, 효과(입자).
@@ -49,6 +51,10 @@ const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eul
 // r27: 도시 건물·가게·소품의 색을 한 단계 차분하게(채도 0.68배, 밝기 0.92배) 해서 대원·별·장애물이 배경 위로 뜨게 한다.
 // makeChunk가 짓는 동안만 켠다(구름·놀이 요소 색은 그대로)
 let CALM = false;
+// r30 무대 테마: 'city'(기본), 'beach'(파스텔 바닷가), 'winter'(눈 덮인 마을). 도시 조각을 지을 때 색을 바꾸고 지붕에 눈을 얹는다
+let THEME = 'city';
+export const THEMES = ['city', 'beach', 'winter'];
+export function theme() { return THEME; }
 const _hsl = {};
 class Builder {
   constructor() { this.list = []; }
@@ -62,6 +68,8 @@ class Builder {
     const n = g.attributes.position.count, col = new Float32Array(n * 3);
     _c.set(color);
     if (CALM) { _c.getHSL(_hsl); _c.setHSL(_hsl.h, _hsl.s * 0.68, _hsl.l * 0.92); }
+    if (CALM && THEME === 'beach') { _c.getHSL(_hsl); _c.setHSL(_hsl.h, _hsl.s * 0.8, Math.min(0.95, _hsl.l * 0.72 + 0.27)); }
+    if (CALM && THEME === 'winter') { _c.getHSL(_hsl); _c.setHSL(_hsl.h, _hsl.s * 0.42, Math.min(0.97, _hsl.l * 0.52 + 0.46)); }
     for (let i = 0; i < n; i++) { col[i * 3] = _c.r; col[i * 3 + 1] = _c.g; col[i * 3 + 2] = _c.b; }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const uv = g.attributes.uv;
@@ -286,6 +294,38 @@ const GROUND = canvasTex(512, 1664, (x, w, h) => {
   shadeBand(9.2, 10, 'rgba(127,196,94,0)', 'rgba(127,196,94,1)');   // 먼 바닥 판 색으로 이어진다
 });
 GROUND.wrapS = THREE.RepeatWrapping;
+// r30: 테마 바닥. 도시 바닥 그림 위에 덧칠한다(바닷가: 찻길 → 잔잔한 바다, 잔디 → 모래 / 겨울: 눈 덮개)
+const GROUND_T = { city: GROUND };
+function themedGround(name) {
+  if (GROUND_T[name]) return GROUND_T[name];
+  const src = GROUND.image, w = src.width, h = src.height;
+  const t = canvasTex(w, h, x => {
+    x.drawImage(src, 0, 0);
+    const ppu = h / (GROUND_Z1 - GROUND_Z0), Z = z => (z - GROUND_Z0) * ppu, r = rng(777);
+    const fill = (z0, z1, col) => { x.fillStyle = col; x.fillRect(0, Z(z0), w, Z(z1) - Z(z0)); };
+    const dots = (z0, z1, n, cols, s = 1.6) => { for (let i = 0; i < n; i++) { x.fillStyle = cols[i % cols.length]; x.fillRect(r() * w, Z(z0) + r() * (Z(z1) - Z(z0)), s, s); } };
+    if (name === 'beach') {
+      const g = x.createLinearGradient(0, Z(-12.9), 0, Z(-5.4)); g.addColorStop(0, '#62c4e6'); g.addColorStop(1, '#a6e6f2');
+      x.fillStyle = g; x.fillRect(0, Z(-12.9), w, Z(-5.4) - Z(-12.9));
+      x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3;
+      for (let j = 0; j < 9; j++) { const y = Z(-12.5 + j * 0.8); x.beginPath(); for (let X = 0; X <= w; X += 8) x.lineTo(X, y + Math.sin(X / w * PI * 8 + j) * 4); x.stroke(); }
+      fill(-5.9, -5.4, 'rgba(255,255,255,.7)');                        // 물가 거품
+      for (const [z0, z1] of [[-5.4, -3.0], [3.0, 10]]) { fill(z0, z1, 'rgba(244,222,176,.93)'); dots(z0, z1, 3000 * (z1 - z0) / 6, ['rgba(200,160,110,.35)', 'rgba(255,255,255,.5)']); }
+      fill(-16, -13.0, 'rgba(250,236,210,.55)');
+      for (let i = 0; i < 30; i++) { x.fillStyle = ['#ff9eb5', '#ffffff', '#ffd166'][i % 3]; x.beginPath(); x.arc(r() * w, Z(3.6) + r() * (Z(9.5) - Z(3.6)), 3, 0, PI * 2); x.fill(); }   // 조개 점
+    } else if (name === 'winter') {
+      for (const [z0, z1] of [[-5.1, -3.3], [3.3, 10]]) { fill(z0, z1, 'rgba(250,252,255,.86)'); dots(z0, z1, 2500 * (z1 - z0) / 6, ['rgba(170,190,220,.35)', 'rgba(255,255,255,.9)']); }
+      fill(-12.9, -5.4, 'rgba(228,235,247,.62)');
+      fill(-3.0, 3.0, 'rgba(255,255,255,.6)');
+      fill(-16, -13.2, 'rgba(255,255,255,.5)');
+      dots(-16, 10, 4000, ['rgba(255,255,255,.95)', 'rgba(190,210,240,.5)'], 2);
+    }
+  });
+  t.wrapS = THREE.RepeatWrapping;
+  return (GROUND_T[name] = t);
+}
+// 바닥·먼 바닥 색(테마별)
+const GROUND_COL = { city: { far: '#b9c7a8', near: '#7fc45e', curb: '#e9e4dc' }, beach: { far: '#6fcbe4', near: '#f2dcae', curb: '#fff6e6' }, winter: { far: '#eef3f9', near: '#f6f9fd', curb: '#ffffff' } };
 
 /* ==================================================================== */
 /* 하늘                                                                  */
@@ -437,6 +477,7 @@ function building(B, P, x, z, w, d, h, col, r) {
   const light = '#' + _c.set(col).lerp(new THREE.Color('#ffffff'), 0.55).getHexString();
   P.add(new THREE.BoxGeometry(w + 0.3, 0.35, d + 0.3), dark, V(x, h + 0.17, z));            // 옥상 난간
   P.add(new THREE.BoxGeometry(w + 0.42, 0.12, d + 0.42), light, V(x, h + 0.4, z));         // 난간 위 갓돌
+  if (THEME === 'winter') P.add(rbox(w + 0.5, 0.42, d + 0.5, 0.18), '#ffffff', V(x, h + 0.62, z));   // r30: 지붕에 쌓인 눈
   P.add(new THREE.BoxGeometry(w + 0.16, 0.2, d + 0.16), light, V(x, h - 0.2, z));          // 처마 몰딩
   P.add(new THREE.BoxGeometry(w + 0.12, 0.25, d + 0.12), '#ffffff', V(x, 1.1, z));        // 1층 띠
   P.add(new THREE.BoxGeometry(w + 0.08, 0.3, d + 0.08), dark, V(x, 0.15, z));              // 걸레받이
@@ -564,6 +605,7 @@ function car(P, G, x, z, r) {
     P.add(new THREE.CylinderGeometry(0.14, 0.14, 0.22, 12), '#d0d4dc', V(x + sx, 0.3, z + sz), [PI / 2, 0, 0]);
   }
 }
+export function setTheme(name) { THEME = THEMES.includes(name) ? name : 'city'; }
 export function makeChunk(i, opts = {}) {
   CALM = true;
   try { return makeChunk0(i, opts); } finally { CALM = false; }
@@ -621,7 +663,7 @@ function makeChunk0(i, opts = {}) {
     P.add(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 4), '#4f9f45', V(fx, 0.09, fz));
     P.add(sphere(0.07, 8, 6), fl[Math.floor(r() * 5)], V(fx, 0.2, fz));
   }
-  for (let cx = x0 + r() * 10; cx < x0 + CHUNK; cx += 9 + r() * 12) car(P, Gl, cx, r() < 0.5 ? -7.3 : -10.9, r);
+  for (let cx = x0 + r() * 10; cx < x0 + CHUNK; cx += 9 + r() * 12) { const cz = r() < 0.5 ? -7.3 : -10.9; if (THEME !== 'beach') car(P, Gl, cx, cz, r); else r(); }   // 바닷가에는 찻길 대신 바다
   const g = new THREE.Group();
   for (const m of [B.build(cityMat), P.build(propMat, true), Gl.build(propGlossMat, true), L.build(lampMat)]) if (m) g.add(m);
   g.userData.i = i;
@@ -648,6 +690,16 @@ export function makeGround() {
   const curb = C.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   curb.receiveShadow = true;
   const g = new THREE.Group(); g.add(m, far, near, curb);
+  // r30: 테마를 바꾸면 바닥 그림과 먼 바닥 색을 바꾼다
+  g.userData.setTheme = name => {
+    const src = themedGround(name), tex = src.clone(); tex.needsUpdate = true; tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(len / GROUND_PERIOD, 1);
+    if (m.material.map) m.material.map.dispose();
+    m.material.map = tex; m.material.needsUpdate = true;
+    const c = GROUND_COL[name] || GROUND_COL.city;
+    far.material.color.set(c.far); near.material.color.set(c.near);
+    far.material.emissive = new THREE.Color(name === 'beach' ? '#2a8fb8' : '#000000'); far.material.emissiveIntensity = name === 'beach' ? 0.35 : 0;
+    curb.material.color.set(name === 'city' ? '#ffffff' : c.curb);
+  };
   g.userData.follow = camX => { const s = Math.round(camX / GROUND_PERIOD) * GROUND_PERIOD; m.position.x = s; curb.position.x = s; far.position.x = camX; near.position.x = camX; };
   return g;
 }
@@ -658,12 +710,19 @@ export function makeFar() {
     const s = 30 + r() * 40;
     P.add(sphere(1, 24, 12), i % 2 ? '#8fb4a0' : '#9cc0ae', V(-260 + i * 40 + r() * 20, -s * 0.55, -150 - r() * 40), null, [s * 1.6, s, s * 0.7]);
   }
+  const Pb = new Builder();
   for (let i = 0; i < 40; i++) {
     const w = 6 + r() * 10, h = 18 + r() * 40;
-    P.add(new THREE.BoxGeometry(w, h, 6), r() < 0.5 ? '#a9b9d6' : '#b8c3dc', V(-260 + i * 13 + r() * 5, h / 2, -95 - r() * 20));
+    Pb.add(new THREE.BoxGeometry(w, h, 6), r() < 0.5 ? '#a9b9d6' : '#b8c3dc', V(-260 + i * 13 + r() * 5, h / 2, -95 - r() * 20));
   }
   const m = P.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
-  g.add(m);
+  const mb = Pb.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  g.add(m, mb);
+  // r30 테마: 바닷가는 먼 도시를 감추고(산은 섬처럼 남긴다) 바다가 보이게, 겨울은 하얗게
+  g.userData.setTheme = name => {
+    mb.visible = name !== 'beach';
+    for (const o of [m, mb]) { o.material.emissive = new THREE.Color(name === 'winter' ? '#ffffff' : '#000000'); o.material.emissiveIntensity = name === 'winter' ? 0.42 : 0; }
+  };
   return g;
 }
 
@@ -680,10 +739,12 @@ STAR_GEO.center();
 export const STAR_MAT = new THREE.MeshPhysicalMaterial({ color: '#ffd23b', metalness: 0.55, roughness: 0.22, clearcoat: 1, emissive: '#ffb000', emissiveIntensity: 0.45 });
 export function makeStar() { const m = new THREE.Mesh(STAR_GEO, STAR_MAT); m.castShadow = true; return m; }
 
-export const BABIES = ['chick', 'puppy', 'kitten'];
+export const BABIES = ['chick', 'puppy', 'kitten', 'bunny', 'panda', 'dino'];
+export const BABY_NAME = { chick: '병아리', puppy: '강아지', kitten: '고양이', bunny: '토끼', panda: '판다', dino: '아기공룡' };
 export function makeBaby(kind) {
   const g = new THREE.Group(), body = joint(g, V(0, 0, 0));
-  const C = kind === 'chick' ? { fur: '#ffd84a', light: '#fff2b0' } : kind === 'puppy' ? { fur: '#e8c08a', light: '#fff3e0' } : { fur: '#b9bccb', light: '#ffffff' };
+  const C = { chick: { fur: '#ffd84a', light: '#fff2b0' }, puppy: { fur: '#e8c08a', light: '#fff3e0' }, kitten: { fur: '#b9bccb', light: '#ffffff' },
+    bunny: { fur: '#fff4f6', light: '#ffd9e4' }, panda: { fur: '#f7f7f4', light: '#ffffff' }, dino: { fur: '#7fd36a', light: '#d9f6b8' } }[kind] || { fur: '#b9bccb', light: '#ffffff' };
   const fur = toy(C.fur, { rough: 0.6, coat: 0.2 }), light = toy(C.light, { rough: 0.6, coat: 0.2 });
   body.add(mesh(sphere(0.17), fur, V(0, -0.08, 0), null, [1, 0.95, 0.95]));
   body.add(mesh(sphere(0.11), light, V(0, -0.1, 0.07)));
@@ -702,6 +763,25 @@ export function makeBaby(kind) {
     body.add(mesh(sphere(0.06), light, V(0, 0.1, 0.14), null, [1.2, 0.8, 0.8]));
     body.add(mesh(sphere(0.025), toy('#2a1a14'), V(0, 0.12, 0.2)));
     for (const s of [-1, 1]) body.add(mesh(sphere(0.07), toy('#b8864f', { rough: 0.6 }), V(s * 0.15, 0.13, 0), [0, 0, s * 0.4], [0.45, 1.1, 0.7]));
+  } else if (kind === 'bunny') {
+    body.add(mesh(sphere(0.022), toy('#ff8fb0'), V(0, 0.12, 0.17)));
+    for (const s of [-1, 1]) {
+      body.add(mesh(new THREE.CapsuleGeometry(0.035, 0.16, 4, 10), fur, V(s * 0.06, 0.36, -0.01), [0, 0, s * -0.18]));
+      body.add(mesh(new THREE.CapsuleGeometry(0.018, 0.12, 4, 8), toy('#ffb3c8', { rough: 0.6 }), V(s * 0.06, 0.36, 0.022), [0, 0, s * -0.18]));
+    }
+    body.add(mesh(sphere(0.05), light, V(0, -0.12, -0.17)));                  // 동그란 꼬리
+  } else if (kind === 'panda') {
+    const blk = toy('#2a2630', { rough: 0.6, coat: 0.2 });
+    body.add(mesh(sphere(0.022), blk, V(0, 0.12, 0.17)));
+    for (const s of [-1, 1]) {
+      body.add(mesh(sphere(0.05), blk, V(s * 0.12, 0.27, -0.01)));                                  // 귀
+      body.add(mesh(sphere(0.045), blk, V(s * 0.06, 0.165, 0.13), [0, 0, s * 0.5], [1, 1.3, 0.5]));    // 눈 둘레
+      body.add(mesh(sphere(0.06), blk, V(s * 0.15, -0.06, 0.02), null, [0.7, 1, 0.8]));              // 팔
+    }
+  } else if (kind === 'dino') {
+    body.add(mesh(sphere(0.06), light, V(0, 0.09, 0.14), null, [1.3, 0.8, 0.8]));
+    for (let k = 0; k < 4; k++) body.add(mesh(new THREE.ConeGeometry(0.035, 0.07, 6), toy('#ffb347', { rough: 0.5 }), V(0, 0.3 - k * 0.1, -0.13 - k * 0.03), [-0.6 - k * 0.25, 0, 0]));   // 등 뿔
+    body.add(mesh(new THREE.ConeGeometry(0.07, 0.2, 10), fur, V(0, -0.14, -0.2), [-PI / 2 - 0.3, 0, 0]));   // 꼬리
   } else {
     body.add(mesh(sphere(0.022), toy('#ff8fb0'), V(0, 0.12, 0.17)));
     for (const s of [-1, 1]) body.add(mesh(new THREE.ConeGeometry(0.06, 0.12, 4), fur, V(s * 0.09, 0.27, 0), [0, PI / 4, s * -0.3]));
@@ -1102,7 +1182,9 @@ export function makeCasualKid(kid, faceCv) {
   const skin = toy('#ffd9c4', { rough: 0.55, coat: 0.1 }), hair = toy(kid.hair, { rough: 0.45, coat: 0.5 });
   const white = toy('#ffffff', { rough: 0.5 }), shoe = toy('#ffffff', { rough: 0.35, coat: 0.6 });
   const hips = joint(root, V(0, 0.36, 0)); rig.hips = hips;
-  hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.16, 24), outfitDark, V(0, -0.02, 0)));    // 치마
+  const pants = kid.style === 'pants';   // r30: 바지 차림(짧은 머리). 기본은 치마·양갈래
+  if (pants) hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.1, 24), outfitDark, V(0, -0.01, 0)));
+  else hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.16, 24), outfitDark, V(0, -0.02, 0)));    // 치마
   const spine = joint(hips, V(0, 0.06, 0)); rig.spine = spine;
   spine.add(mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.22, 24), outfit, V(0, 0.1, 0), null, [1, 1, 0.85]));
   spine.add(mesh(sphere(1, 20, 12), outfit, V(0, 0.21, 0), null, [0.11, 0.05, 0.095]));
@@ -1120,9 +1202,9 @@ export function makeCasualKid(kid, faceCv) {
     H.add(mesh(fg, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, transparent: true }), null, null, null, false));
   }
   // 머리카락: 뒤통수와 정수리, 양갈래
-  H.add(mesh(new THREE.SphereGeometry(R * 1.08, 40, 24, PI * 0.95, PI * 1.1, 0, PI * 0.78), hair));
-  H.add(mesh(new THREE.SphereGeometry(R * 1.085, 40, 16, 0, PI * 2, 0, PI * 0.2), hair));
-  for (const s of [-1, 1]) {
+  H.add(mesh(new THREE.SphereGeometry(R * 1.08, 40, 24, PI * 0.95, PI * 1.1, 0, PI * (pants ? 0.62 : 0.78)), hair));
+  H.add(mesh(new THREE.SphereGeometry(R * 1.085, 40, 16, 0, PI * 2, 0, PI * (pants ? 0.26 : 0.2)), hair));
+  for (const s of pants ? [] : [-1, 1]) {
     const tail = joint(H, V(s * R * 0.95, 0.03, -0.05));
     tail.add(mesh(sphere(1, 18, 14), hair, V(s * 0.06, -0.05, 0), [0, 0, s * 0.5], [0.07, 0.11, 0.07]));
     tail.add(mesh(new THREE.TorusGeometry(0.03, 0.013, 8, 16), toy('#ff5f9e'), V(s * 0.01, 0.02, 0), [0, PI / 2, s * 0.5]));
@@ -1142,9 +1224,9 @@ export function makeCasualKid(kid, faceCv) {
   // 다리
   for (const side of [-1, 1]) {
     const hp = joint(hips, V(side * 0.055, -0.06, 0));
-    hp.add(mesh(new THREE.CapsuleGeometry(0.034, 0.08, 4, 10), skin, V(0, -0.06, 0)));
+    hp.add(mesh(new THREE.CapsuleGeometry(pants ? 0.04 : 0.034, 0.08, 4, 10), pants ? outfitDark : skin, V(0, -0.06, 0)));
     const kn = joint(hp, V(0, -0.13, 0));
-    kn.add(mesh(new THREE.CapsuleGeometry(0.032, 0.08, 4, 10), skin, V(0, -0.05, 0)));
+    kn.add(mesh(new THREE.CapsuleGeometry(pants ? 0.038 : 0.032, 0.08, 4, 10), pants ? outfitDark : skin, V(0, -0.05, 0)));
     kn.add(mesh(new THREE.CylinderGeometry(0.036, 0.034, 0.05, 14), white, V(0, -0.11, 0)));
     const an = joint(kn, V(0, -0.15, 0));
     an.add(mesh(rbox(0.075, 0.06, 0.13, 0.028), shoe, V(0, -0.01, 0.025)));

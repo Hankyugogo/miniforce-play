@@ -1,13 +1,13 @@
 {
-"version": "r29-2f681bc0d7",
-"game": "261128_미니특공대-출동-공유판_r29.html",
-"mb": 17.1,
+"version": "r30-b7a05f9639",
+"game": "261129_미니특공대-출동-공유판_r30.html",
+"mb": 18.5,
 "files": [
 "index.html",
-"261128_미니특공대-출동-공유판_r29.html",
+"261129_미니특공대-출동-공유판_r30.html",
 "manifest.webmanifest",
-"3d/261126_play3d_r18.js",
-"3d/261125_world3d_r7.js",
+"3d/261129_play3d_r19.js",
+"3d/261129_world3d_r8.js",
 "3d/261122_hero3d_r4.js",
 "vendor/three-0.170.0/addons/utils/BufferGeometryUtils.js",
 "vendor/three-0.170.0/three.module.min.js",
@@ -25,6 +25,10 @@
 "vendor/three-0.170.0/addons/environments/RoomEnvironment.js",
 "images/app-icon-180.png",
 "images/app-icon-512.png",
+"music/261129_action_r1.m4a",
+"music/261129_boss_r1.m4a",
+"music/261129_lobby_r1.m4a",
+"vendor/fonts/261129_jua-sub_r2.woff2",
 "voice2/index.json",
 "voice2/alert2.m4a",
 "voice2/baby_nothere.m4a",
@@ -161,6 +165,8 @@
 "voice2/fly_hint_t.m4a",
 "voice2/fly_start.m4a",
 "voice2/fly_start_t.m4a",
+"voice2/free_ask.m4a",
+"voice2/free_end.m4a",
 "voice2/gate_call_lucy.m4a",
 "voice2/gate_call_max.m4a",
 "voice2/gate_call_semi.m4a",
@@ -175,6 +181,7 @@
 "voice2/intro_run.m4a",
 "voice2/intro_whack.m4a",
 "voice2/last_play.m4a",
+"voice2/lobby_hello.m4a",
 "voice2/medal_1.m4a",
 "voice2/medal_2.m4a",
 "voice2/medal_3.m4a",
@@ -402,6 +409,7 @@
 "voice2/xenos_hit3.m4a",
 "voice2/xenos_hit4.m4a",
 "voice2/xenos_hit5.m4a",
-"voice2/xenos_intro.m4a"
+"voice2/xenos_intro.m4a",
+"voice2/zoo_hello.m4a"
 ]
 }
