@@ -444,7 +444,7 @@
 <div id="resumeOv"><h2>잠깐 쉬었어요</h2><button class="bigb main" id="rvGo"><span>계속하기</span></button></div>
 <div id="dad">
   <button id="pauseBtn" tabindex="-1" title="잠깐 꾹 누르면 멈춥니다">멈춤<i></i></button>
-  <button id="bDad" tabindex="-1" title="1초 동안 꾹 누르면 열립니다">어른<i></i></button>
+  <button id="bDad" tabindex="-1" title="1초 동안 꾹 누르면 열립니다">설정<i></i></button>
   <span class="row">
     <button id="bFace" tabindex="-1" hidden>아이 사진</button>
     <button id="bHome" tabindex="-1">처음으로</button>
@@ -789,7 +789,7 @@ const KIDS = [
 const CONFIG = {
   version: 'r30',          // 판 번호(어른 메뉴와 기록에 쓴다)
   shareMode: true,         // 공유판이면 true: 어른 메뉴에 "아이 사진"이 생기고, 사진이 없으면 그림 얼굴을 쓴다(scripts/261129_share-build_r2.py가 켠다)
-  adultLabel: '어른',      // 오른쪽 위 어른 단추 글자(공유판은 '어른')
+  adultLabel: '설정',      // 오른쪽 위 어른 단추 글자(r30 마감: '아빠'·'어른' 대신 우리 집 판·공유판 모두 '설정')
   themeStars: { beach: 30, winter: 80 },   // 무대 테마가 열리는 누적 별 수
   bgmFiles: { lobby: 'music/261129_lobby_r1.m4a', action: 'music/261129_action_r1.m4a', boss: 'music/261129_boss_r1.m4a' },   // 배경음악 파일(없으면 예전 합성 음악)
   transformPresses: 10,    // 변신에 필요한 키 누르기 횟수
@@ -1322,7 +1322,7 @@ noFocus(document.getElementById('bSound'), () => {
 // 아이폰은 전체화면 기능이 없다. 대신 공유 → 홈 화면에 추가로 열면 주소창 없이 꽉 찬다
 if (!document.documentElement.requestFullscreen) document.getElementById('bFull').style.display = 'none';
 if (TOUCH) document.getElementById('press').textContent = '화면을 톡 눌러요';
-bDad.firstChild.textContent = CONFIG.adultLabel || '아빠';
+bDad.firstChild.textContent = CONFIG.adultLabel || '설정';
 document.getElementById('verInfo').textContent = CONFIG.version || '';
 noFocus(document.getElementById('bBgm'), bgmCycle);
 bgmSet(bgmLevel);
