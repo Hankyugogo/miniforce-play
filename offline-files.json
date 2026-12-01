@@ -1,12 +1,12 @@
 {
-"version": "r30-407f3d995f",
-"game": "261129_미니특공대-출동-공유판_r30.html",
+"version": "r32-5c4a1b76ad",
+"game": "261201_미니특공대-출동-공유판_r32.html",
 "mb": 18.5,
 "files": [
 "index.html",
-"261129_미니특공대-출동-공유판_r30.html",
+"261201_미니특공대-출동-공유판_r32.html",
 "manifest.webmanifest",
-"3d/261129_play3d_r19.js",
+"3d/261201_play3d_r21.js",
 "3d/261129_world3d_r8.js",
 "3d/261122_hero3d_r4.js",
 "vendor/three-0.170.0/addons/utils/BufferGeometryUtils.js",

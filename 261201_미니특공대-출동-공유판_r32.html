@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="images/app-icon-180.png">
 <link rel="icon" href="images/app-icon-180.png">
 <script>
-// 고정 주소(index.html)로 들어왔으면 주소창을 index.html로 돌려 둔다. 홈 화면에 추가하면 늘 최신 판이 열린다
+
 (function () { try { const q = new URLSearchParams(location.search); if (q.get('via') === 'index') { q.delete('via'); const r = q.toString(); history.replaceState(null, '', './index.html' + (r ? '?' + r : '') + location.hash); } } catch (e) {} })();
 </script>
 <script type="importmap">
@@ -23,15 +23,15 @@
 } }
 </script>
 <style>
-  /* r30: 둥근 글꼴 Jua(SIL OFL, vendor/fonts). 게임에 쓰는 글자만 남긴 작은 파일이다 */
+  
   @font-face { font-family: 'Jua'; src: url('vendor/fonts/261129_jua-sub_r2.woff2') format('woff2'); font-display: swap; }
   :root { --ink: #1b3f8a; --font: 'Jua','Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif; --soft: 'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
     --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --st: env(safe-area-inset-top, 0px); }
   html, body { margin: 0; height: 100%; background: #0b1630; overflow: hidden; user-select: none; -webkit-user-select: none; font-family: var(--font);
     touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
-  /* 폰: 노치·둥근 모서리를 피해 점수판과 단추를 안쪽으로 */
+  
   #hudTop { margin-left: var(--sl); margin-top: var(--st); }
-  #rotate { display: none; position: fixed; inset: 0; z-index: 20; background: #13285e; color: #fff; font: 900 7vw/1.4 var(--font); text-align: center; place-items: center; }
+  #rotate { display: none; position: fixed; inset: 0; z-index: 40;    background: #13285e; color: #fff; font: 900 7vw/1.4 var(--font); text-align: center; place-items: center; }
   #rotate svg { width: 30vw; height: 30vw; margin: 0 auto 4vw; animation: turn 2s ease-in-out infinite; }
   @keyframes turn { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
   @media (orientation: portrait) and (pointer: coarse) { #rotate { display: grid; } }
@@ -40,7 +40,7 @@
   #hud > div { display: none; position: fixed; pointer-events: none; }
   #hud > div.on { display: block; }
   svg { display: block; width: 100%; height: 100%; }
-  /* 점수판 */
+  
   #hudTop { left: 2.4vmin; top: 2.4vmin; }
   #hudTop.on { display: flex !important; gap: 1.6vmin; }
   .pill { display: flex; align-items: center; gap: 1vmin; background: rgba(20,40,90,.72); border: .5vmin solid rgba(255,255,255,.85); border-radius: 6vmin; padding: .6vmin 2.6vmin .6vmin 1vmin; box-shadow: 0 .6vmin 0 rgba(0,0,0,.2); }
@@ -59,7 +59,7 @@
   #boss .bico { position: absolute; left: -8vmin; top: -2vmin; width: 7.5vmin; height: 7.5vmin; }
   .face { width: 12vmin; height: 12vmin; border-radius: 50%; background-color: #ffe3d2; border: .7vmin solid #fff; box-shadow: 0 .5vmin 0 rgba(0,0,0,.25); }
   .face.sm { width: 6.6vmin; height: 6.6vmin; border-width: .5vmin; display: inline-block; vertical-align: middle; }
-  /* 머리말·안내 */
+  
   #header { z-index: 2; left: 50%; top: 3.5vmin; transform: translateX(-50%); white-space: nowrap; font-size: 8vmin; }
   #header .face { margin-right: 1.6vmin; }
   #header .warn { color: #fff; -webkit-text-stroke-color: #b3102e; animation: blink .5s steps(2) infinite; }
@@ -72,14 +72,14 @@
   #prompt.go { border-color: #e0287a; } #prompt.go i { background: #e0287a; } #prompt.go span { color: #e0287a; }
   #prompt.gate { border-color: #f08a00; } #prompt.gate i { background: #f08a00; } #prompt.gate span { color: #c46a00; }
   @keyframes bob { to { transform: translate(-50%, -1.2vmin) scale(1.04); } }
-  /* 단계 카드 */
+  
   #card { left: 50%; top: 30%; transform: translate(-50%, -50%); text-align: center; }
-  #card.on { animation: cardIn 1.6s both; }   /* r27: 위로 올리고 짧게(초반 장애물·고리를 가리지 않게) */
+  #card.on { animation: cardIn 1.6s both; }   
   @keyframes cardIn { 0% { transform: translate(-50%, -50%) scale(.2); opacity: 0; } 12% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; } 20% { transform: translate(-50%, -50%) scale(1); } 82% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -80%) scale(.9); } }
   #card .num { display: inline-block; width: 17vmin; height: 17vmin; line-height: 17vmin; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe98a, #ff9f1c); border: 1vmin solid #fff; font: 900 12vmin var(--font); color: #fff; -webkit-text-stroke: .8vmin #b3500b; paint-order: stroke fill; box-shadow: 0 1vmin 0 rgba(0,0,0,.25); }
   #card .ttl { font: 900 10vmin var(--font); color: #fff; -webkit-text-stroke: .75vmin var(--ink); paint-order: stroke fill; margin-top: 1.5vmin; white-space: nowrap; }
   #card .ico { width: 14vmin; height: 14vmin; margin: 1vmin auto 0; background: var(--ink); border-radius: 50%; padding: 2vmin; box-sizing: border-box; }
-  /* 3D 위치에 붙는 이름표 */
+  
   #labels .lab { position: fixed; transform: translate(-50%, 0); text-align: center; }
   #labels .combo b { font-size: 4.2vmin; color: #ffd23b; -webkit-text-stroke: .7vmin #8a3b00; transition: transform .15s; }
   #labels .combo.big b { transform: scale(1.5); color: #fff; }
@@ -104,11 +104,11 @@
   .meter .face { width: 9vmin; height: 9vmin; }
   #count { left: 50%; top: 40%; width: 14vmin; height: 14vmin; transform: translate(-50%, -50%); border-radius: 50%; text-align: center; line-height: 14vmin; font: 900 8vmin var(--font); color: var(--ink);
     background: radial-gradient(#fff 58%, transparent 59%), conic-gradient(#ffb300 calc(var(--k, 1) * 360deg), rgba(255,255,255,.5) 0); }
-  /* 처음 화면 */
+  
   #logo { left: 50%; top: 7%; transform: translateX(-50%); text-align: center; font: 900 13vmin/1 var(--font); color: #fff; -webkit-text-stroke: 1.1vmin var(--ink); paint-order: stroke fill; letter-spacing: -.3vmin; filter: drop-shadow(0 1.2vmin 0 rgba(0,0,0,.25)); }
   #logo span { display: inline-block; font-size: 16vmin; color: #ffd23b; -webkit-text-stroke-color: #c0392b; animation: pop 1.2s infinite; }
   #press { left: 50%; bottom: calc(7% + var(--sb)); transform: translateX(-50%); font: 900 6.5vmin var(--font); color: #fff; -webkit-text-stroke: .6vmin var(--ink); paint-order: stroke fill; animation: blink 1s steps(2) infinite; white-space: nowrap; }
-  /* 기념사진 */
+  
   #photo .frame { position: fixed; inset: 3vmin calc(3vmin + var(--sr)) calc(20vmin + var(--sb)) calc(3vmin + var(--sl)); border: 2.2vmin solid #fff; border-radius: 1.4vmin; box-shadow: 0 0 0 100vmax rgba(255,248,236,.0), inset 0 0 0 .4vmin rgba(0,0,0,.08); }
   #photo .frame::before, #photo .frame::after { content: ''; position: absolute; top: -3.6vmin; width: 16vmin; height: 5vmin; background: rgba(255,214,120,.85); transform: rotate(-8deg); }
   #photo .frame::before { left: -4vmin; } #photo .frame::after { right: -4vmin; transform: rotate(8deg); }
@@ -121,8 +121,8 @@
   #photo .cap .rec em { font-style: normal; font-weight: 900; font-size: 4.6vmin; color: #e0287a; }
   #photo .cap .st svg { width: 6vmin; height: 6vmin; } #photo .cap .st b { color: #34406a; margin-right: 2vmin; }
   #alarm { z-index: -1; inset: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(255,20,40,.55)); animation: blink .6s infinite; }
-  /* 로봇 합체 퍼즐 */
-  #quiz { left: max(3vw, calc(var(--sl) + 1vw)); top: calc(12vmin + var(--st));   /* r27: 별 점수판 아래로 */ width: calc(57vw - max(3vw, calc(var(--sl) + 1vw))); background: rgba(255,255,255,.95); border: .8vmin solid var(--ink); border-radius: 4vmin; padding: 2.2vmin 3vmin 2.6vmin; box-sizing: border-box; box-shadow: 0 1.2vmin 0 rgba(0,0,0,.2); z-index: 3; }
+  
+  #quiz { left: max(3vw, calc(var(--sl) + 1vw)); top: calc(12vmin + var(--st));    width: calc(57vw - max(3vw, calc(var(--sl) + 1vw))); background: rgba(255,255,255,.95); border: .8vmin solid var(--ink); border-radius: 4vmin; padding: 2.2vmin 3vmin 2.6vmin; box-sizing: border-box; box-shadow: 0 1.2vmin 0 rgba(0,0,0,.2); z-index: 3; }
   #quiz .who { font: 900 5vmin var(--font); color: var(--ink); display: flex; align-items: center; gap: 1.4vmin; }
   #quiz .who small { margin-left: auto; font-size: 4vmin; color: #8a93b8; }
   #quiz .q { display: flex; align-items: center; justify-content: center; gap: 1.6vmin; min-height: 12vmin; margin: 4vmin 0 1vmin; flex-wrap: wrap; }
@@ -163,7 +163,7 @@
   #quiz .lk[data-d]::before { content: attr(data-d); position: absolute; left: 50%; top: -7vmin; transform: translateX(-50%); font: 900 5vmin var(--font); color: #e0287a; animation: pop .4s; }
   #quiz .rows { display: flex; flex-direction: column; gap: 1vmin; align-items: flex-start; }
   #quiz .qbox { display: inline-block; width: 7.4vmin; height: 7.4vmin; border: .6vmin dashed #ff9f1c; border-radius: 1.6vmin; color: #ff9f1c; font: 900 5vmin/7.4vmin var(--font); text-align: center; box-sizing: border-box; }
-  /* 3단계 졸병 추격(r23): 위쪽 단서 띠(출발 집, 칸 수 화살표, 찾을 집)와 머리 위 숫자 */
+  
   #chase { left: 50%; top: 2.6vmin; transform: translateX(-50%); flex-direction: column; align-items: center; gap: .8vmin; }
   #chase.on { display: flex !important; }
   #chase .clue { display: flex; align-items: center; gap: 1vmin; padding: 1vmin 1.8vmin; background: rgba(20,40,90,.72); border: .5vmin solid rgba(255,255,255,.85); border-radius: 4vmin; }
@@ -179,7 +179,7 @@
   #chase .turn .face.sm { width: 5.4vmin; height: 5.4vmin; }
   #chase .turn b { margin-right: 1.4vmin; }
   #chase .eq { font: 900 7vmin var(--font); color: #fff; -webkit-text-stroke: .65vmin var(--ink); paint-order: stroke fill; animation: pop .5s; }
-  /* 층 찾기(r24): 단서 띠를 화면 왼쪽에 세로로 세운다(아래가 출발 층) */
+  
   #chase.floor { left: calc(3vmin + var(--sl)); top: 55%; transform: translateY(-50%); }
   #chase.floor .clue { flex-direction: column-reverse; padding: 1.4vmin 1.2vmin; gap: .6vmin; }
   #chase.floor.sub .clue { flex-direction: column; }
@@ -189,7 +189,7 @@
   #chase.floor .eq { font-size: 6vmin; }
   #prompt.side { left: auto; right: calc(2.5vmin + var(--sr)); transform: none; }
   #prompt.side.kb { right: calc(22vmin + var(--sr)); }
-  /* 혼자 할 때 추격의 똑똑 단추(r27) */
+  
   #knockBtn { display: none; position: fixed; right: calc(3vmin + var(--sr)); bottom: calc(3vmin + var(--sb)); z-index: 6; width: 17vmin; height: 17vmin; border-radius: 50%; border: .9vmin solid var(--ink); background: #fff; color: var(--ink); font: 900 4vmin var(--font); flex-direction: column; align-items: center; justify-content: center; gap: .3vmin; opacity: .55; touch-action: none; }
   #knockBtn.on { display: flex; }
   #knockBtn.ready { opacity: 1; border-color: #e0287a; color: #e0287a; animation: pop 1.2s infinite; }
@@ -200,7 +200,7 @@
   #labels .chn b { display: inline-block; font: 900 9vmin var(--font); color: #fff; -webkit-text-stroke: .7vmin var(--ink); paint-order: stroke fill; transition: transform .12s; }
   #labels .chn.big b { transform: scale(1.5); color: #ffd23b; }
   #labels .chd { width: 9vmin; height: 9vmin; margin-top: -4.5vmin; border-radius: 50%; border: .7vmin solid #fff; box-shadow: 0 .5vmin 0 rgba(0,0,0,.25); }
-  /* 합체 박자(r25): 왼쪽에 구슬이 내려오는 줄, 아래 동그라미가 표적, 맨 아래는 모은 힘 */
+  
   #rhythm { left: max(3vw, calc(var(--sl) + 1vw)); top: 15vh; bottom: calc(4vh + var(--sb)); width: 38vw; flex-direction: column; gap: 1.6vmin; }
   #rhythm.n1 { width: 24vw; }
   #rhythm.on { display: flex !important; }
@@ -220,14 +220,14 @@
   #rhythm .note.miss { opacity: .25; }
   #rhythm .pow { height: 4.4vmin; border-radius: 3vmin; background: rgba(20,40,90,.7); border: .5vmin solid #fff; overflow: hidden; }
   #rhythm .pow i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ffe77a, #ff9f1c); transition: width .15s; }
-  /* 폰에 저장(r26): 받는 동안 왼쪽 아래에 진행을 보여 준다(어른이 보는 글) */
+  
   #off { display: none; position: fixed; left: calc(2vmin + var(--sl)); bottom: calc(2vmin + var(--sb)); z-index: 30; font: 700 2.8vmin var(--font); color: #fff; background: rgba(20,40,90,.85); border-radius: 2vmin; padding: .9vmin 1.8vmin; pointer-events: none; }
   #off.on { display: block; }
   #verInfo { font: 700 12px var(--soft); color: #fff; opacity: .85; align-self: center; }
   #offInfo { font: 700 2.2vmin var(--soft); color: #fff; opacity: .85; align-self: center; white-space: nowrap; padding: 0 1vmin; }
   #header .whT { margin-left: 3vmin; font-size: 6vmin; color: #ffd23b; }
   #header b { margin: 0 1vmin; }
-  #numSeq { left: 50%; top: calc(15.5vmin + var(--st));   /* r30: 진행 막대 얼굴 아래로 */ transform: translateX(-50%); flex-direction: column; gap: 1vmin; align-items: center; }
+  #numSeq { left: 50%; top: calc(15.5vmin + var(--st));    transform: translateX(-50%); flex-direction: column; gap: 1vmin; align-items: center; }
   #numSeq.on { display: flex !important; }
   #numSeq .row { display: flex; align-items: center; gap: .8vmin; padding: .6vmin 1.2vmin; background: rgba(20,40,90,.55); border-radius: 3vmin; }
   #numSeq .row.done { background: rgba(255,190,40,.85); animation: pop .5s; }
@@ -252,7 +252,7 @@
   #quiz .hatbox.peek .inside { display: flex; }
   #quiz .hatbox.peek .hat { opacity: .28; }
   #quiz .hatbox .inside .it { width: 5.4vmin; height: 5.4vmin; }
-  /* r27: 문제 음성이 나오기 전까지 별을 멈춰 둔다. 다시 보기 단추 */
+  
   #quiz .hatbox.wait .it { animation-play-state: paused; }
   #quiz .q { position: relative; }
   #quiz button.replay { position: absolute; right: 0; top: -2vmin; width: 10vmin; height: 10vmin; min-width: 0; border-radius: 50%; border: .6vmin solid var(--ink); background: #fff; color: var(--ink); padding: 1.8vmin; box-shadow: 0 .6vmin 0 var(--ink); box-sizing: border-box; }
@@ -261,19 +261,19 @@
   #quiz .it.ghost svg path { fill: #fff6d0; stroke: #ffb300; stroke-dasharray: 10 7; }
   #quiz button.x { opacity: .3; filter: grayscale(1); }
   #quiz .tip { text-align: center; margin-top: 1.6vmin; font: 800 3.4vmin var(--font); color: #8a93b8; }
-  /* r20 차례 지키기: 고른 숫자 표시, 차례인 아이에게 "콩" 안내, 차례가 아닌 쪽이 누르면 차례 표시가 흔들린다 */
+  
   #quiz button.sel { background: #fff3b8; border-color: #ff9f1c; box-shadow: 0 .9vmin 0 #ff9f1c; transform: translateY(-.8vmin) scale(1.08); }
   #quiz .tip.go { color: #e0287a; font-size: 4.2vmin; animation: pop .4s; }
   #quiz .tip .face.sm { width: 5.6vmin; height: 5.6vmin; margin-right: 1vmin; }
   #quiz .who.nudge { animation: shake .4s; }
-  /* 둘이 터치로 할 때 오른쪽 아이 차례: 답 단추를 화면 오른쪽 절반에 둔다(왼쪽 아이 차례는 카드 안이 이미 왼쪽 절반) */
+  
   #quiz.sideR .ch { position: fixed; right: calc(2vw + var(--sr)); bottom: calc(6vh + var(--sb)); width: 44vw; gap: 2vmin; }
   #quiz.sideR .ch button { min-width: 13vmin; }
   #photo .again { position: fixed; left: 50%; top: 8vmin; transform: translateX(-50%); display: none; font: 900 6vmin var(--font); color: #fff; -webkit-text-stroke: .6vmin var(--ink); paint-order: stroke fill; white-space: nowrap; animation: blink 1s steps(2) infinite; }
   #photo .again.on { display: block; }
   #photo .swap { position: fixed; left: calc(7vmin + var(--sl)); top: 8vmin; display: none; pointer-events: auto; cursor: pointer; font: 800 3.4vmin var(--font); color: var(--ink); background: #fff; border: .6vmin solid var(--ink); border-radius: 3vmin; padding: 1vmin 2.4vmin; box-shadow: 0 .7vmin 0 var(--ink); }
   #photo .swap.on { display: block; }
-  /* 단계 메달 */
+  
   #medal { left: 50%; top: 22%; transform: translateX(-50%); text-align: center; z-index: 3; }
   #medal.on { animation: cardIn 3.4s both; }
   #medal .ttl { font: 900 7vmin var(--font); color: #fff; -webkit-text-stroke: .65vmin var(--ink); paint-order: stroke fill; }
@@ -304,17 +304,17 @@
   #rec .set { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 10px; } #rec .set b { margin-right: 6px; } #rec .set span { margin: 0 8px; color: #4a5372; }
   #rec .set button.sel { background: #2f63c9; border-color: #2f63c9; color: #fff; }
   #rec textarea { width: 100%; height: 160px; margin-top: 8px; font: 12px monospace; }
-  body[data-scene="Win"] #dad { top: auto; bottom: calc(10px + var(--sb)); opacity: .2; }   /* r27: 기념사진에서는 액자 테이프와 겹치지 않게 아래로 */
+  body[data-scene="Win"] #dad { top: auto; bottom: calc(10px + var(--sb)); opacity: .2; }   
   #dad { position: fixed; right: calc(10px + var(--sr)); top: calc(10px + var(--st)); display: flex; gap: 6px; z-index: 9; opacity: .3; transition: opacity .2s; }
   #dad:hover, #dad.open { opacity: 1; }
   #dad button { font: 600 13px var(--soft); border: 0; border-radius: 8px; padding: 6px 10px; background: #fff; color: #223; cursor: pointer; }
-  /* r20: '아빠'를 1초 꾹 눌러야 단추들이 열린다. 아이 손이 스쳐도 판이 끊기지 않는다 */
+  
   #dad .row { display: none; gap: 6px; } #dad.open .row { display: flex; } #dad.open #bDad { display: none; }
   #bDad { position: relative; overflow: hidden; touch-action: none; }
   #bDad i { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(47, 99, 201, .35); }
   #bDad.hold i { width: 100%; transition: width 1s linear; }
 
-  /* ---------- r30: 출동 본부(로비) ---------- */
+  
   .bigb { pointer-events: auto; cursor: pointer; border: 0; border-radius: 5vmin; background: #fff; color: var(--ink); font: 400 5.2vmin var(--font); box-shadow: 0 1.2vmin 0 #b9c6e6, 0 1.8vmin 2.4vmin rgba(10,30,80,.25); display: flex; flex-direction: column; align-items: center; gap: .6vmin; padding: 2vmin 3vmin 1.6vmin; transition: transform .08s; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .bigb:active { transform: translateY(.8vmin); box-shadow: 0 .4vmin 0 #b9c6e6; }
   .bigb i { display: block; width: 15vmin; height: 15vmin; }
@@ -324,7 +324,7 @@
   #lobby.on { display: flex; }
   #themeRow { display: none; position: fixed; left: calc(2.4vmin + var(--sl)); top: calc(2.4vmin + var(--st)); gap: 1.4vmin; z-index: 8; }
   #themeRow.on { display: flex; }
-  body:has(#freePick.on) #themeRow { display: none; }   /* r30 마감: 놀이 고르기 창의 본부로 단추와 겹치지 않게 */
+  body:has(#freePick.on) #themeRow { display: none; }   
   body[data-scene="Zoo"] #themeRow { left: auto; right: calc(2.4vmin + var(--sr)); top: calc(9vmin + var(--st)); }
   body[data-scene="Zoo"] #header { font-size: 5.6vmin; }
   .thb { pointer-events: auto; position: relative; width: 11vmin; height: 11vmin; border-radius: 50%; border: .7vmin solid #fff; padding: 0; cursor: pointer; box-shadow: 0 .6vmin 0 rgba(0,0,0,.2); overflow: hidden; background: #ddd; }
@@ -332,7 +332,7 @@
   .thb.sel { border-color: #ffd23b; transform: scale(1.12); }
   .thb.lock svg { filter: grayscale(1) brightness(.75); }
   .thb small { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(20,40,90,.8); color: #fff; font: 400 2.6vmin/1.3 var(--font); }
-  /* 놀이 고르기 */
+  
   #freePick { display: none; position: fixed; inset: 0; z-index: 12; background: rgba(12,26,66,.78); align-items: center; justify-content: center; }
   #freePick.on { display: flex; }
   #freePick .box { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vmin; padding: 3vmin; }
@@ -340,11 +340,11 @@
   #freePick .bigb i { width: 13vmin; height: 13vmin; }
   #freePick .back { position: fixed; left: calc(3vmin + var(--sl)); top: calc(3vmin + var(--st)); }
   .backb { pointer-events: auto; cursor: pointer; border: 0; border-radius: 4vmin; background: #fff; color: var(--ink); font: 400 4vmin var(--font); padding: 1.4vmin 3vmin; box-shadow: 0 .9vmin 0 #b9c6e6; touch-action: manipulation; }
-  /* 자유 놀이 끝 */
+  
   #freeEnd { display: none; position: fixed; left: 0; right: 0; bottom: calc(5vmin + var(--sb)); justify-content: center; gap: 4vmin; z-index: 8; }
   #freeEnd.on { display: flex; }
   #freeEnd .bigb { min-width: 24vmin; }
-  /* 아기 동물 도감 */
+  
   #zooUi { display: none; position: fixed; left: 0; right: 0; bottom: calc(2.4vmin + var(--sb)); justify-content: center; gap: 1.8vmin; z-index: 8; }
   #zooUi.on { display: flex; }
   .zc { width: 14vmin; border-radius: 3vmin; background: #fff; box-shadow: 0 .8vmin 0 #b9c6e6; text-align: center; padding: 1vmin .6vmin .8vmin; font: 400 3.2vmin var(--font); color: var(--ink); }
@@ -355,22 +355,26 @@
   .zc.no b { color: #9aa3bd; }
   #zooBack { display: none; position: fixed; left: calc(3vmin + var(--sl)); top: calc(3vmin + var(--st)); z-index: 8; }
   #zooBack.on { display: block; }
-  /* 혼자 바로 출발 */
+  
   #soloBtn { display: none; position: fixed; left: 50%; bottom: calc(4vmin + var(--sb)); transform: translateX(-50%); z-index: 8; }
   #soloBtn.on { display: flex; }
   #soloBtn:active { transform: translate(-50%, .8vmin); }
-  /* 멈춤 */
+  
   #pauseBtn { position: relative; overflow: hidden; touch-action: none; }
   #pauseBtn i { position: absolute; left: 0; bottom: 0; height: 100%; width: 0; background: rgba(47, 99, 201, .35); }
   #pauseBtn.hold i { width: 100%; transition: width .3s linear; }
   body[data-scene="Title"] #pauseBtn, body[data-scene="Zoo"] #pauseBtn, body[data-scene="Bye"] #pauseBtn { display: none; }
-  #pauseOv, #resumeOv { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(12,26,66,.6); align-items: center; justify-content: center; flex-direction: column; gap: 3vmin; }
+  #pauseOv, #resumeOv { display: none; position: fixed; inset: 0; z-index: 35; background: rgba(12,26,66,.8);    align-items: center; justify-content: center; flex-direction: column; gap: 3vmin; }
   #pauseOv.on, #resumeOv.on { display: flex; }
   #pauseOv h2, #resumeOv h2 { margin: 0; font: 400 9vmin var(--font); color: #fff; -webkit-text-stroke: .5vmin var(--ink); paint-order: stroke fill; }
   #pauseOv .row { display: flex; gap: 3vmin; }
-  #resumeOv .bigb { animation: pop 1.2s infinite; }
+  #resumeOv .bigb, #pauseOv .bigb.main { animation: pop 1.2s infinite; }
+  #pauseOv .row { align-items: flex-end; }
+  #pauseOv .bigb.small { font-size: 4vmin; padding: 1.4vmin 2.4vmin 1.2vmin; }
+  #pauseOv .bigb.small i { width: 10vmin; height: 10vmin; }
+  #pauseOv .bigb.main i, #resumeOv .bigb.main i { width: 24vmin; height: 24vmin; }
 
-  /* r30: 아이 사진 넣기(공유판, CONFIG.shareMode). 사진은 이 기기 안에만 저장한다. 폰 가로(390px 높이)에서도 한 화면에 들어간다 */
+  
   #facePick { display: none; position: fixed; inset: 0; z-index: 40; background: rgba(10,20,50,.72); align-items: center; justify-content: center; font-family: var(--soft);
     padding: calc(6px + var(--st)) calc(8px + var(--sr)) calc(6px + var(--sb)) calc(8px + var(--sl)); box-sizing: border-box; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
   #facePick.on { display: flex; }
@@ -440,8 +444,8 @@
 <div id="zooUi"></div>
 <button class="backb" id="zooBack">본부로</button>
 <button class="bigb main" id="soloBtn"><span>혼자 바로 출발!</span></button>
-<div id="pauseOv"><h2>잠깐 멈춤</h2><div class="row"><button class="bigb main" id="pvGo"><span>계속하기</span></button><button class="bigb" id="pvHome"><span>본부로</span></button><button class="bigb" id="pvBgm"><span>배경음악 켜기</span></button></div></div>
-<div id="resumeOv"><h2>잠깐 쉬었어요</h2><button class="bigb main" id="rvGo"><span>계속하기</span></button></div>
+<div id="pauseOv"><h2>잠깐 멈춤</h2><div class="row"><button class="bigb main" id="pvGo"><i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#c9780a" stroke-width="6"/><path d="M40 28l32 22-32 22z" fill="#2fbf71" stroke="#c9780a" stroke-width="5" stroke-linejoin="round"/></svg></i><span>계속하기</span></button><button class="bigb small" id="pvHome"><i><svg viewBox="0 0 100 100"><path d="M14 50L50 18l36 32" fill="none" stroke="#1b3f8a" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 46v38h52V46L50 24z" fill="#ffd23b" stroke="#1b3f8a" stroke-width="6" stroke-linejoin="round"/><rect x="42" y="60" width="16" height="24" rx="3" fill="#ff5b7f"/></svg></i><span>본부로</span></button></div></div>
+<div id="resumeOv"><h2>잠깐 쉬었어요</h2><button class="bigb main" id="rvGo"><i><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#c9780a" stroke-width="6"/><path d="M40 28l32 22-32 22z" fill="#2fbf71" stroke="#c9780a" stroke-width="5" stroke-linejoin="round"/></svg></i><span>계속하기</span></button></div>
 <div id="dad">
   <button id="pauseBtn" tabindex="-1" title="잠깐 꾹 누르면 멈춥니다">멈춤<i></i></button>
   <button id="bDad" tabindex="-1" title="1초 동안 꾹 누르면 열립니다">설정<i></i></button>
@@ -776,9 +780,9 @@
 <script>
 'use strict';
 
-/* ===================== 설정: 여기만 고치면 됩니다 ===================== */
-// 우리 대원. 첫째 = 키보드 왼쪽, 둘째 = 키보드 오른쪽.
-// face: 얼굴 사진(정사각형). fx·fy = 얼굴 가운데 위치(0~1), fr = 얼굴 반폭(0~1). outfit = 평상복 색, hair = 머리색
+
+
+
 const KIDS = [
   { id: 'pink', name: '분홍', face: '', fx: 0.50, fy: 0.50, fr: 0.40,
     outfit: '#ff8fb8', outfitDark: '#d9578a', hair: '#3a2a22' },
@@ -787,36 +791,36 @@ const KIDS = [
 ];
 
 const CONFIG = {
-  version: 'r30',          // 판 번호(어른 메뉴와 기록에 쓴다)
-  shareMode: true,         // 공유판이면 true: 어른 메뉴에 "아이 사진"이 생기고, 사진이 없으면 그림 얼굴을 쓴다(scripts/261129_share-build_r2.py가 켠다)
-  adultLabel: '설정',      // 오른쪽 위 어른 단추 글자(r30 마감: '아빠'·'어른' 대신 우리 집 판·공유판 모두 '설정')
-  themeStars: { beach: 30, winter: 80 },   // 무대 테마가 열리는 누적 별 수
-  bgmFiles: { lobby: 'music/261129_lobby_r1.m4a', action: 'music/261129_action_r1.m4a', boss: 'music/261129_boss_r1.m4a' },   // 배경음악 파일(없으면 예전 합성 음악)
-  transformPresses: 10,    // 변신에 필요한 키 누르기 횟수
-  runSeconds: 29,          // 1단계 달리기 길이(초, 기본 빠르기 기준). r26까지 40
-  flySeconds: 25,          // 2단계 하늘 날기 길이(초)
-  stage3: 'rotate',        // 3단계: 'rotate'(판마다 집 찾기 → 층 찾기 → 졸병 잡기), 'chase'(찾기만, 아래 chaseMode대로), 'whack'(졸병 잡기만)
-  whackSeconds: 24,        // 졸병 잡기 길이(초)
-  chaseMode: 'alternate',  // 3단계 졸병 추격: 'alternate'(판마다 집 찾기와 층 찾기를 번갈아), 'both'(둘 다), 'house', 'floor'
-  chaseRounds: 2,          // 집 찾기 문제 수
-  floorRounds: 2,          // 층 찾기 문제 수(쓰는 쪽이 0이면 이 단계를 건너뛴다)
-  battleHits1P: 34,        // 혼자 할 때 제노스 체력(누를 때마다 1)
-  battleHits2P: 56,        // 둘이 할 때 제노스 체력
-  runSpeed: 7.4,           // 달리기 빠르기(초당 칸). r14는 6.5
-  runRamp: 0.2,            // 결승 무렵 이만큼(20%) 더 빨라진다
-  flySpeed: 8.2,           // 하늘 날기 빠르기. r14는 7
-  dizzySeconds: 3.2,       // 제노스가 어지러워하는 시간(공격할 수 있는 시간). r14는 3.6
-  quizStartLevel: 1,       // 수학 문제 처음 레벨(1~4). 그다음부터는 아이마다 기억한다(이미 저장된 레벨은 그대로). r26까지 2
-  rhythm: true,            // 합체 박자(로봇 퍼즐 뒤 박자 놀이)를 할지
-  rhythmBpm: 84,           // 합체 박자 빠르기(1분에 몇 박)
-  rhythmOffset: 0,         // 소리가 늦게 나는 스피커(블루투스)를 쓸 때 판정을 늦추는 시간(초). 예: 0.15
-  finalePresses: 12,       // 필살기·합체에 필요한 횟수(1인당)
-  musicVolume: 0.42,       // 배경음악 크기(0~1)
-  musicDuck: 0.14,         // 대사가 나올 때 배경음악 크기
-  voiceVolume: 1.0,        // 녹음 음성 크기
+  version: 'r32',          
+  shareMode: true,         
+  adultLabel: '설정',      
+  themeStars: { beach: 30, winter: 80 },   
+  bgmFiles: { lobby: 'music/261129_lobby_r1.m4a', action: 'music/261129_action_r1.m4a', boss: 'music/261129_boss_r1.m4a' },   
+  transformPresses: 10,    
+  runSeconds: 29,          
+  flySeconds: 25,          
+  stage3: 'rotate',        
+  whackSeconds: 24,        
+  chaseMode: 'alternate',  
+  chaseRounds: 2,          
+  floorRounds: 2,          
+  battleHits1P: 34,        
+  battleHits2P: 56,        
+  runSpeed: 7.4,           
+  runRamp: 0.2,            
+  flySpeed: 8.2,           
+  dizzySeconds: 3.2,       
+  quizStartLevel: 1,       
+  rhythm: true,            
+  rhythmBpm: 84,           
+  rhythmOffset: 0,         
+  finalePresses: 12,       
+  musicVolume: 0.42,       
+  musicDuck: 0.14,         
+  voiceVolume: 1.0,        
 };
 
-// 녹음 음성(voice/*.mp3)이 없을 때만 쓰는 맥 음성(Web Speech). 장난감 같은 Eddy·Flo 대신 유나 높낮이만 바꾼다.
+
 const TTS = {
   narrator: { names: /Yuna|유나/, pitch: 1.1, rate: 1.0 },
   shout:    { names: /Yuna|유나/, pitch: 1.25, rate: 1.05 },
@@ -824,9 +828,9 @@ const TTS = {
   baby:     { names: /Yuna|유나/, pitch: 1.7, rate: 1.1 },
 };
 
-// 대원 색과 이름: 볼트 파랑, 세미 빨강, 맥스 노랑, 루시 분홍(공식 상품 구성표로 확인, 2026-11-21).
-// 그림은 원작을 따라 그리지 않은 자체 디자인이다. images/ 폴더에 id.png, id-suit.png가 있으면 그 그림을 쓴다.
-// build: 레인저 체격(어깨 반폭, 허리 반폭, 팔다리 굵기). glow: 수트에 흐르는 빛줄 색.
+
+
+
 const HEROES = [
   { id: 'volt', name: '볼트', animal: 'squirrel', power: 'bolt',
     color: '#2f7de1', dark: '#17428f', accent: '#ffe14d', scarf: '#ffe14d', glow: '#5ff3ff',
@@ -846,12 +850,12 @@ const HEROES = [
     build: { sh: 35, waist: 16.5, limb: 0.96 } },
 ];
 
-/* ---------- 소리: 효과음·배경음악·녹음 음성(r10과 같다) ---------- */
+
 let AC = null, master = null, musicBus = null, sfxBus = null, NOISE = null, muted = false;
 function audio() {
   if (!AC) {
     try {
-      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // 아이폰 무음 스위치를 켜도 소리
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   
       AC = new (window.AudioContext || window.webkitAudioContext)();
       master = AC.createGain(); master.gain.value = muted ? 0 : 0.6;
       const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
@@ -866,7 +870,7 @@ function audio() {
   return AC;
 }
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-// 소리 하나. o: type, vol, to(주파수 미끄럼), delay, at(시작 시각), a(어택), bus, filter, q, detune
+
 function tone(f, dur, o = {}) {
   if (!AC || muted) return;
   const t0 = o.at ?? (AC.currentTime + Math.max(0, o.delay || 0));
@@ -937,8 +941,8 @@ const SFX = {
   wipe() { noise(0.4, { ftype: 'bandpass', freq: 2000, to: 400, q: 1.2, vol: 0.08, a: 0.1 }); },
 };
 
-/* ---------- 배경음악: 장면별 곡 ---------- */
-// 각 곡: bpm, 8분음표 단위 멜로디(lead), 4분음표 단위 베이스(bass), 마디별 화음(pad), 16분음표 북 패턴
+
+
 const SONGS = {
   run: { bpm: 138, lead: [76, 79, 84, 79, 81, 79, 76, 0, 77, 81, 79, 76, 74, 76, 72, 0, 76, 79, 84, 86, 88, 86, 84, 81, 79, 76, 74, 79, 72, 0, 72, 0],
     leadType: 'square', leadVol: 0.05, leadFilter: 2600,
@@ -966,8 +970,8 @@ const SONGS = {
     pad: [[60, 64, 67], [65, 69, 72], [57, 60, 64], [55, 59, 62]],
     kick: 'x.......x.......', snare: '....x.......x...', hat: '..x...x...x...x.', bell: true },
 };
-// r30: 배경음악은 파일(music/*.m4a, 마림바·피치카토·부드러운 패드로 이 맥에서 합성)을 이어 붙여 돌린다. 파일을 못 읽으면 예전 합성 음악을 쓴다.
-// 장면 곡 이름 → 파일: 차분한 곳은 lobby, 달리기·잡기는 action, 제노스는 boss
+
+
 const BGM_OF = { fly: 'lobby', win: 'lobby', run: 'action', sky: 'action', whack: 'action', battle: 'boss' };
 const BGM_LEVEL = { on: 1, small: 0.4, off: 0 }, BGM_KO = { on: '켜기', small: '작게', off: '끄기' };
 let bgmLevel = (() => { try { return localStorage.getItem('mf_bgm') || 'on'; } catch (e) { return 'on'; } })();
@@ -1014,7 +1018,7 @@ const Music = {
   },
   tick() {
     if (!AC || muted) { if (AC) this.next = AC.currentTime + 0.05; return; }
-    const s = this.song, st = 60 / s.bpm / 4;  // 16분음표 길이
+    const s = this.song, st = 60 / s.bpm / 4;  
     while (this.next < AC.currentTime + 0.35) {
       const i = this.step, at = this.next, bar = Math.floor(i / 16) % 4, i16 = i % 16, B = musicBus;
       if (i % 2 === 0) {
@@ -1049,20 +1053,20 @@ const Music = {
   },
 };
 
-/* ---------- 음성: 녹음 mp3가 있으면 재생, 없으면 맥 음성 ---------- */
+
 const VOICE_DEF = JSON.parse(document.getElementById('voice-lines').textContent).lines;
-// 터치 화면(폰·태블릿)이면 안내를 "키" 대신 "화면"으로 한다. 주소에 ?touch를 붙여 컴퓨터에서도 시험한다
+
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
-// 확인용: ?safe=59,59,21 처럼 주면 노치(왼·오)와 홈 막대(아래) 여백을 흉내 낸다
+
 (function () { const v = new URLSearchParams(location.search).get('safe'); if (!v) return; const [l, r, b, t] = v.split(',').map(n => (+n || 0) + 'px'); const st = document.documentElement.style; st.setProperty('--sl', l); st.setProperty('--sr', r || '0px'); st.setProperty('--sb', b || '0px'); st.setProperty('--st', t || '0px'); })();
 window.TOUCH = TOUCH;
 const hasJong = w => { const code = w.charCodeAt(w.length - 1) - 0xAC00; return code >= 0 && code <= 11171 && code % 28 !== 0; };
-const nick = w => hasJong(w) ? w + '이' : w;
+const nick = w => hasJong(w) ? w + '이' : w;       
 function josa(word, withJong, noJong) { return word + (hasJong(word) ? withJong : noJong); }
 const call = p => `${p.kid.name} 대원`;
-// 대사 하나를 (키, 문장)으로 만든다. ctx: { kid, hero, kids }
+
 function lineFor(id, ctx = {}) {
-  if (TOUCH && VOICE_DEF.some(d => d.id === id + '_t')) id += '_t';   // 터치판 대사("화면을 톡")
+  if (TOUCH && VOICE_DEF.some(d => d.id === id + '_t')) id += '_t';   
   const def = VOICE_DEF.find(d => d.id === id);
   if (!def) return { key: id, text: id, role: 'narrator' };
   const kid = ctx.kid, hero = ctx.hero;
@@ -1085,11 +1089,11 @@ function lineFor(id, ctx = {}) {
   const textOut = def.text.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? '');
   return { key, text: textOut, role: def.role || 'narrator' };
 }
-// 게임이 쓸 수 있는 모든 대사 키(미리 불러오기용)
+
 function allLineKeys() {
   const out = [];
   for (const d of VOICE_DEF) {
-    if (TOUCH ? VOICE_DEF.some(e => e.id === d.id + '_t') : d.id.endsWith('_t')) continue;   // 이 기기에서 안 쓰는 쪽은 받지 않는다
+    if (TOUCH ? VOICE_DEF.some(e => e.id === d.id + '_t') : d.id.endsWith('_t')) continue;   
     if (d.per === 'kid') KIDS.forEach(kid => out.push(lineFor(d.id, { kid })));
     else if (d.per === 'hero') HEROES.forEach(hero => out.push(lineFor(d.id, { hero })));
     else if (d.per === 'kid_hero') KIDS.forEach(kid => HEROES.forEach(hero => out.push(lineFor(d.id, { kid, hero }))));
@@ -1098,17 +1102,17 @@ function allLineKeys() {
   }
   return out;
 }
-// 녹음 파일을 미리 풀어 둔다(Web Audio). 앞뒤 무음을 잘라 바로 나오게 한다.
-// 서버로 열면 fetch로 읽고, 파일을 바로 연 경우(file://)는 오디오 요소로 대신 재생한다.
-// r27: 음성을 한꺼번에 풀지 않는다. 장면마다 쓸 대사만 미리 풀고(동시에 4개씩), 풀어 둔 것은 최근에 쓴 순서로 VOICE_MAX개까지만 둔다.
-// 풀어 두지 않은 대사는 말할 때 바로 풀어서 낸다(파일은 서버나 폰 저장분에 있어 수십 ms면 된다).
-// r26까지는 처음에 321개를 모두 풀어(비압축 150MB 안팎) 아이폰에서 메모리가 모자라 탭이 다시 열릴 위험이 있었다.
-const VOICE_BUF = {};      // key → [{ buf, off, dur }, ...] 같은 대사를 다르게 읽은 것들
-const VOICE_FILES = {};    // file://일 때만: key → Audio
-const VOICE_URLS = {};     // key → 음성 파일 주소들(변형마다 하나)
-const VOICE_USE = {};      // key → 마지막으로 쓴 순번
-const VOICE_LOADING = {};  // key → 푸는 중인 Promise
-const VOICE_MAX = 56;      // 풀어 둘 음성 수 상한(변형 하나하나를 센다). 평균 2.5초짜리면 15MB 안팎
+
+
+
+
+
+const VOICE_BUF = {};      
+const VOICE_FILES = {};    
+const VOICE_URLS = {};     
+const VOICE_USE = {};      
+const VOICE_LOADING = {};  
+const VOICE_MAX = 56;      
 let VOICE_TICK = 0, VOICE_PEAK = 0, voiceReady = null;
 const VOICE_DECODER = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000);
 function trimSilence(buf) {
@@ -1124,14 +1128,14 @@ function decodeOne(url) { return new Promise(res => { decodeQ.push({ url, res })
 function pumpDecode() {
   while (decoding < 4 && decodeQ.length) {
     const j = decodeQ.shift(); decoding++;
-    // 음성을 다시 만들면 같은 이름으로 바뀌므로, 브라우저가 예전에 받아 둔 것을 그대로 쓰지 않게 서버에 바뀌었는지 묻는다(r23)
+    
     fetch(j.url, { cache: 'no-cache' }).then(r => r.ok ? r.arrayBuffer() : null)
       .then(ab => ab && VOICE_DECODER.decodeAudioData(ab)).then(b => b ? trimSilence(b) : null).catch(() => null)
       .then(v => { decoding--; j.res(v); pumpDecode(); });
   }
 }
 function voiceCount() { let n = 0; for (const k in VOICE_BUF) n += VOICE_BUF[k].length; return n; }
-// 상한을 넘으면 오래 안 쓴 것부터 버린다. 지금 말하는 것, 줄 선 것, 방금 미리 풀기로 한 것은 남긴다
+
 function voiceTrim(keep) {
   let n = voiceCount();
   if (n <= VOICE_MAX) return;
@@ -1156,7 +1160,7 @@ function voiceLoad(key, keep = []) {
     });
   }));
 }
-// 지금 판의 대원·짝꿍 것만(다른 아이·짝꿍 이름이 든 대사는 빼고) 미리 푼다
+
 function voiceMine(k) {
   const ps = (window.G && G.players) || [];
   if (!ps.length) return true;
@@ -1164,7 +1168,7 @@ function voiceMine(k) {
   for (const h of HEROES) if (new RegExp('_' + h.id + '(_|$)').test(k) && !ps.some(p => p.hero && p.hero.id === h.id)) return false;
   return true;
 }
-// 미리 풀기: 대사 키 목록이나 대사 키 정규식. 한 번에 40개까지
+
 function voicePrep(what) {
   if (!voiceReady) return;
   voiceReady.then(() => {
@@ -1180,13 +1184,13 @@ function loadVoiceFiles() {
     for (const ln of lines) {
       const a = new Audio(); a.preload = 'auto';
       a.addEventListener('canplaythrough', () => { a.ok = true; }, { once: true });
-      // 새 음성(voice2)이 없으면 예전 mp3로 한 번 더 해 본다
+      
       a.addEventListener('error', () => { if (!a.old) { a.old = true; a.src = `voice/${ln.key}.mp3`; } else a.ok = false; });
       a.src = `voice2/${ln.key}.m4a`; VOICE_FILES[ln.key] = a;
     }
     return;
   }
-  // r22: voice2/index.json에 있는 대사는 새 음성을 쓰고(변형이 있으면 모두), 없는 대사는 예전 mp3를 쓴다. r27부터 여기서는 주소만 정한다
+  
   voiceReady = fetch('voice2/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(idx => {
     const have = (idx && idx.lines) || {}, ext = (idx && idx.ext) || 'm4a';
     for (const ln of lines) {
@@ -1204,17 +1208,17 @@ function loadVoices() {
   for (const [role, cfg] of Object.entries(TTS)) ttsVoices[role] = vs.find(v => cfg.names.test(v.name)) || vs[0] || null;
 }
 if ('speechSynthesis' in window) { speechSynthesis.onvoiceschanged = loadVoices; loadVoices(); }
-// 짧은 반응 대사: 다른 말이 나오는 중이면 버린다(안내를 끊지 않게)
+
 const VOICE_MINOR = /^(baby_thanks|whack_yay|xenos_hit|xenos_dizzy|run_bump|fly_hint|quiz_digit|tramp_boing|dash_go|ring_combo|.*_nag)/;
-// 꼭 끝까지 들어야 하는 대사: 다른 대사가 와도 끊지 않고 뒤에 줄 세운다
+
 const VOICE_NOW = /^(rainbow_power)/;
 const VOICE_MUST = /^(alert|last_play|bye_|intro_|run_howto|run_end|fly_start|fly_end|battle_howto|battle_charge|transform_call|transform_go|final_|xenos_intro|xenos_flee|win|puzzle_|q_|q2_|q3_|q4_|ch_|fl_|medal_|chase_end|chase_howto|chase_turn|floor_howto|floor_turn|rhythm_intro|whack_howto|whack_end)/;
-// r27: 문제 대사(q3_·q4_·ch_·fl_)도 끝까지 듣게 했다. 다만 아이가 답을 고르거나 한 칸 움직이기 시작하면 게임 쪽에서 문제 대사를 부드럽게 끊는다
-const VOICE_GAP = 0.2;      // 이어지는 대사 사이에 두는 숨 쉴 틈(초)
+
+const VOICE_GAP = 0.2;      
 const Voice = {
   q: [], cur: null, src: null, gain: null, last: {},
-  // 같은 대사를 다르게 읽은 것이 여럿이면 바로 앞에 쓴 것 말고 다른 것을 고른다
-  // 박을 세는 대사처럼 짧아야 하는 곳에서는 가장 짧게 읽은 것을 쓴다
+  
+  
   shortest(key) { const l = (VOICE_BUF[key] || []).filter(Boolean); return l.length ? l.reduce((x, y) => (y.dur < x.dur ? y : x)) : null; },
   pick(key) {
     const list = (VOICE_BUF[key] || []).filter(Boolean);
@@ -1224,7 +1228,7 @@ const Voice = {
     this.last[key] = i;
     return list[i];
   },
-  // 대사가 끝난 뒤: 뒤에 기다리는 대사가 있으면 숨 쉴 틈을 두고 잇는다
+  
   done(it) {
     if (this.cur !== it) return;
     if (this.q.length) setTimeout(() => { if (this.cur === it) this.next(); }, VOICE_GAP * 1000);
@@ -1235,7 +1239,7 @@ const Voice = {
     if (muted) return;
     const minor = VOICE_MINOR.test(ln.key);
     if (minor && !this.idle()) return;
-    // r21: 그 순간에만 뜻이 있는 대사는 꼭 들어야 하는 대사에 밀리면 버린다(뒤늦게 나오지 않게)
+    
     if (VOICE_NOW.test(ln.key) && this.cur && VOICE_MUST.test(this.cur.key)) return;
     if (interrupt && this.cur && !VOICE_MUST.test(this.cur.key)) this.stop();
     this.q = this.q.filter(x => !VOICE_MINOR.test(x.key));
@@ -1248,14 +1252,14 @@ const Voice = {
     this.cur = it || null; this.src = null;
     if (!it) { Music.duck(false); return; }
     Music.duck(true);
-    // r27: 아직 풀지 않은 대사는 풀고 나서 낸다(그동안 cur가 잡혀 있어 다른 대사가 끼어들지 않는다)
+    
     if (voiceReady && !VOICE_BUF[it.key] && VOICE_URLS[it.key]) { voiceLoad(it.key).then(() => { if (this.cur === it) this.start(it); }); return; }
     this.start(it);
   },
   start(it) {
     const vb = it.short ? this.shortest(it.key) : this.pick(it.key), a = VOICE_FILES[it.key];
     if (vb) VOICE_USE[it.key] = ++VOICE_TICK;
-    // 게임이 "이 대사가 지금 나오기 시작했다"를 알 수 있게 알린다(마법 모자 그림을 문제 음성에 맞춰 시작한다)
+    
     setTimeout(() => window.dispatchEvent(new CustomEvent('mf-voice', { detail: it.key })), Math.round((it.delay || 0) * 1000));
     if (vb && AC) {
       const src = AC.createBufferSource(), g = AC.createGain();
@@ -1284,22 +1288,22 @@ const Voice = {
   stop() {
     this.q = [];
     const cur = this.cur; this.cur = null;
-    // 끊을 때 뚝 끊기지 않게 0.06초 동안 줄인 뒤 멈춘다
+    
     if (this.src) { try { this.src.onended = null; if (this.gain && AC) { this.gain.gain.setTargetAtTime(0, AC.currentTime, 0.02); this.src.stop(AC.currentTime + 0.07); } else this.src.stop(); } catch (e) {} this.src = null; this.gain = null; }
     if (cur) { const a = VOICE_FILES[cur.key]; if (a && a.ok) { a.onended = null; a.pause(); } }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Music.duck(false);
   },
 };
-// 장면 넘김: 정한 시간이 지나고 대사가 끝났을 때(또는 최대 시간이 지났을 때)
+
 const talkDone = (t, min, max) => t > min && (Voice.idle() || t > max);
-// say('대사키', { kid, hero, kids }, { interrupt })
-// short: 변형 가운데 가장 짧은 것, delay: 이만큼(초) 뒤에 소리를 낸다(박에 맞출 때)
+
+
 function say(id, ctx = {}, { interrupt = true, short = false, delay = 0 } = {}) { Voice.play(Object.assign(lineFor(id, ctx), { short, delay }), interrupt); }
 
-/* ---------- 아빠용 단추 ---------- */
+
 function noFocus(btn, fn) { btn.addEventListener('click', () => { fn(); btn.blur(); }); }
-// r20: '아빠'를 1초 꾹 눌러야 열리고, 6초 동안 건드리지 않으면 다시 닫힌다
+
 const DAD_HOLD = 1000, DAD_OPEN = 6000;
 const dadEl = document.getElementById('dad'), bDad = document.getElementById('bDad');
 let dadHoldT = 0, dadHideT = 0;
@@ -1319,7 +1323,7 @@ noFocus(document.getElementById('bSound'), () => {
   if (muted) Voice.stop();
   document.getElementById('bSound').textContent = muted ? '소리 켜기' : '소리 끄기';
 });
-// 아이폰은 전체화면 기능이 없다. 대신 공유 → 홈 화면에 추가로 열면 주소창 없이 꽉 찬다
+
 if (!document.documentElement.requestFullscreen) document.getElementById('bFull').style.display = 'none';
 if (TOUCH) document.getElementById('press').textContent = '화면을 톡 눌러요';
 bDad.firstChild.textContent = CONFIG.adultLabel || '설정';
@@ -1332,10 +1336,10 @@ noFocus(document.getElementById('bFull'), () => {
 });
 
 
-/* ---------- 아이 사진 넣기(r30, 공유판 CONFIG.shareMode) ---------- */
-// 사진을 고르면 정사각형으로 잘라 줄인 뒤 이 브라우저(localStorage mf_face_<id>)에 둔다. 서버로 보내는 코드는 없다.
-// 사진이 없으면 그림 얼굴(눈·볼·입만. 머리카락은 3D 머리가 그린다)을 쓴다.
-// r29 공유판은 share-build가 이 코드를 끼워 넣었는데 r30부터 본체에 있다. "그림 얼굴로"는 저장할 때만 반영한다.
+
+
+
+
 const FacePick = (function () {
   if (!CONFIG.shareMode) return null;
   const KEY = 'mf_face_';
@@ -1376,7 +1380,7 @@ const FacePick = (function () {
         const im = new Image(); im.onload = () => { s.img = im; s.zoom = 1.4; s.dx = 0; s.dy = 0; s.clear = false; zoom.value = 1.4; draw(k); URL.revokeObjectURL(im.src); };
         im.src = URL.createObjectURL(f);
       };
-      clr.onclick = () => { s.img = null; s.clear = true; zoom.value = 1; draw(k); };   // 저장할 때만 반영한다
+      clr.onclick = () => { s.img = null; s.clear = true; zoom.value = 1; draw(k); };   
       let drag = null;
       s.cv.addEventListener('pointerdown', e => { if (!s.img) return; drag = { x: e.clientX, y: e.clientY, dx: s.dx, dy: s.dy }; s.cv.setPointerCapture(e.pointerId); });
       s.cv.addEventListener('pointermove', e => { if (!drag) return; const r = 360 / s.cv.clientWidth; s.dx = drag.dx + (e.clientX - drag.x) * r; s.dy = drag.dy + (e.clientY - drag.y) * r; draw(k); });
@@ -1397,9 +1401,9 @@ const FacePick = (function () {
   return { show, isOpen: () => open };
 })();
 
-/* ---------- 폰에 저장(r26): https 주소로 열면 게임 전체를 폰에 저장해 인터넷 없이도 돌린다 ---------- */
-// 서비스 워커는 https(또는 localhost)에서만 된다. 집 와이파이의 http 주소로 열면 꺼져 있고 예전처럼 서버가 있어야 돈다.
-// 컴퓨터에서 고칠 때(localhost)는 저장분이 고친 파일을 가리지 않게 끈다. 시험할 때만 ?sw=1, 저장분을 지울 때는 ?sw=0
+
+
+
 (async function () {
   const offEl = document.getElementById('off'), info = document.getElementById('offInfo');
   const q = new URLSearchParams(location.search), local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -1429,6 +1433,6 @@ const FacePick = (function () {
   } catch (e) { info.textContent = '폰 저장: 확인 못 함'; }
 })();
 </script>
-<script type="module" src="./3d/261129_play3d_r19.js"></script>
+<script type="module" src="./3d/261201_play3d_r21.js"></script>
 </body>
 </html>

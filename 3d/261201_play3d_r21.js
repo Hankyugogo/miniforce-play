@@ -1,13 +1,17 @@
-// 미니특공대 출동 r30 게임 본체(r29 + 출동 본부(로비)·자유 놀이·혼자 바로 출발·아기 동물 도감과 놀이터·무대 테마 3종·백그라운드 자동 멈춤과 멈춤 단추·졸병 잡기 2×3 배치와 타격 연출·하늘 단계 도로 감춤).
-// r29 게임 본체(r28 + 3단계 졸병을 잡아라: 구멍에서 튀어나오는 졸병을 직접 눌러 잡는다. 판마다 집 찾기 → 층 찾기 → 졸병 잡기를 돌아가며 한다).
-// r28(r27 + 집·층 찾기에서 화살표 하나가 한 칸이라는 것이 보이게: 누를 때마다 위 화살표가 하나씩 켜지고 바닥에 같은 화살표가 놓인다, 레벨 1은 졸병이 옮겨 가는 칸마다 먼지가 인다).
-// r27(r26 안정화: 박자 시작 맞추기, 문제 대사 끊김 막기, 마법 모자를 문제 음성에 맞추기, 장면별 음성 풀기, 한 판 줄이기, 배경 정리).
-// r25(r24 + 합체 박자: 로봇을 완성한 뒤 박자에 맞춰 눌러 힘을 모은다. Battle의 rhythm 상태).
-// r24(r23 + 졸병 추격에 층 찾기: 10층 건물에서 리프트로 한 층씩 오르내리며 찾는다. Chase 장면의 mode).
-// r23(r22 + 3단계 졸병 추격: 덧셈·뺄셈으로 졸병이 숨은 집 찾기. Chase 장면).
-// r21(r20 + 손맛: 짧은 멈춤·카메라 반응·찌그러짐·연속 별 소리, 하늘색 반사·발밑 그림자, 폰 그림자 줄이기).
-// r20(r19 + 같은 팀 다시 하기·퀴즈 차례·레벨 업 조건·저장 분리·하루 판 수): 장면 전체를 Three.js 한 세계로 그린다.
-// HTML의 일반 스크립트가 만든 KIDS·HEROES·CONFIG·소리(SFX·Music·Voice·say·talkDone)를 그대로 쓴다.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -30,13 +34,13 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.has('debug');
 const $ = id => document.getElementById(id);
-// 저장(r20): ?debug 실행은 mf_test_ 키를 따로 써서 아이들의 실제 레벨·최고 기록·판 수를 건드리지 않는다
+
 const SK = name => (DEBUG ? 'mf_test_' : 'mf_') + name;
 const Store = {
   get(name, def) { try { const v = localStorage.getItem(SK(name)); return v == null ? def : JSON.parse(v); } catch (e) { return def; } },
   set(name, v) { try { localStorage.setItem(SK(name), JSON.stringify(v)); } catch (e) {} },
 };
-// 하루 판 수(r20): 끝까지 한 판만 센다. 한도는 아빠 화면(기록)에서 정하고 0이면 제한이 없다
+
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const Day = {
   max() { const s = Store.get('set', {}); return Math.max(0, +(s && s.dayMax) || 0); },
@@ -47,20 +51,20 @@ const Day = {
   left() { const m = this.max(); if (!m) return Infinity; const s = this.st(); return Math.max(0, m + (s.extra || 0) - s.n); },
 };
 
-/* ==================================================================== */
-/* 렌더러                                                                 */
-/* ==================================================================== */
+
+
+
 const canvas = $('gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = window.TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   // 폰은 부드러운 그림자 대신 한 단계 가벼운 것(r27)
+renderer.shadowMap.type = window.TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;   
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 1500);
 const pmrem = new THREE.PMREMGenerator(renderer);
 const ENV_ROOM = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = ENV_ROOM;
-const ENVS = {};   // 하늘마다 만든 반사 지도(r21)
+const ENVS = {};   
 const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: window.TOUCH ? 2 : 4 });
 const composer = new EffectComposer(renderer, rt);
 composer.addPass(new RenderPass(scene, camera));
@@ -68,7 +72,7 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.55, 0.35, 2.2);
 renderer.info.autoReset = false;
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-// 색감 보정: 채도·대비를 조금 올리고 화면 가장자리를 살짝 어둡게(만화 영화 느낌)
+
 const grade = new ShaderPass({
   uniforms: { tDiffuse: { value: null }, sat: { value: 1.14 }, con: { value: 1.06 }, vig: { value: 0.32 }, warm: { value: 0.02 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -81,7 +85,7 @@ composer.addPass(grade);
 
 const BUFW = [2560, 1920, 1600, 1280];
 const QFIX = Q.get('q');
-const TOUCH = !!window.TOUCH;   // 폰·태블릿: 화질을 한 단계 낮춰 시작한다
+const TOUCH = !!window.TOUCH;   
 let quality = QFIX !== null ? clamp(+QFIX | 0, 0, 3) : TOUCH ? 2 : 1;
 let BASE_FOV = 40;
 function resize() {
@@ -89,12 +93,12 @@ function resize() {
   const pr = Math.min(devicePixelRatio || 1, BUFW[quality] / w);
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   composer.setPixelRatio(pr); composer.setSize(w, h);
-  // 폰(r27): 빛 번짐을 절반 해상도로 계산하고, 화질을 가장 낮춘 단계에서는 끈다(발열과 프레임 저하를 줄인다)
+  
   if (TOUCH) { bloom.setSize(Math.round(w * pr / 2), Math.round(h * pr / 2)); bloom.enabled = quality < 3; }
   canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
   camera.aspect = w / h;
-  // 좁은 화면에서도 캐릭터가 잘리지 않게 세로 시야를 넓힌다
-  // 가로 시야를 16:9 기준(세로 40도)보다 좁히지 않는다. 세로로 긴 창에서도 무대가 다 보인다
+  
+  
   const hx = Math.tan(20 * PI / 180) * 16 / 9;
   BASE_FOV = Math.min(100, Math.max(40, 2 * Math.atan(hx / (w / h)) * 180 / PI));
   camera.fov = BASE_FOV;
@@ -102,7 +106,7 @@ function resize() {
   for (const P of [FX, FXN]) P.mat.uniforms.scale.value = renderer.getDrawingBufferSize(new THREE.Vector2()).y / (2 * Math.tan(camera.fov * PI / 360));
 }
 
-/* ---------- 빛과 하늘 ---------- */
+
 const hemi = new THREE.HemisphereLight('#ffffff', '#887766', 0.8); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#ffffff', 2.5);
 sun.castShadow = true;
@@ -138,7 +142,7 @@ function aimLights(focus) {
   sky.position.copy(camera.position);
 }
 
-/* ---------- 도시 ---------- */
+
 const city = new THREE.Group(); scene.add(city);
 const ground = Wd.makeGround(); scene.add(ground);
 const far = Wd.makeFar(); scene.add(far);
@@ -147,7 +151,7 @@ const FERRIS = Wd.makeFerris(); FERRIS.position.set(34, 0, -78); far.add(FERRIS)
 const BALLOONS = [['#ff5b7f', '#ffd23b'], ['#4fa3ff', '#ffffff'], ['#58c472', '#ffd23b'], ['#b07cff', '#ff9ec8']].map(([a, b], i) => {
   const m = Wd.makeHotAirBalloon(a, b); m.position.set(-60 + i * 55, 30 + (i % 2) * 9, -70 - (i % 3) * 15); m.scale.setScalar(1.5); clouds.add(m); return m;
 });
-// 하늘 단계의 구름 바다(r27). 도시 대신 이 위를 난다
+
 const CLOUDSEA = Wd.makeCloudSea({ z0: -70, z1: 5, n: 46, seed: 31 }); CLOUDSEA.position.y = 3.2; CLOUDSEA.visible = false; scene.add(CLOUDSEA);
 const FLOCKS = [0, 1].map(i => { const f = Wd.makeBirdFlock(5 + i); f.scale.setScalar(0.8); scene.add(f); f.userData.off = i * 60; return f; });
 for (let i = 0; i < 16; i++) {
@@ -155,10 +159,10 @@ for (let i = 0; i < 16; i++) {
   c.position.set(-200 + i * 28 + rand(0, 10), 22 + rand(0, 26), -70 - rand(0, 70));
   clouds.add(c);
 }
-// 찻길을 달리는 장난감 자동차
+
 const TRAFFIC = [];
 ['#ff5b5b', '#4fa3ff', '#ffd23b', '#58c472', '#ff8ac8', '#ffffff', '#b07cff', '#ff9e3b'].forEach((c, i) => {
-  const hsl = {}, cc = new THREE.Color(c); cc.getHSL(hsl); cc.setHSL(hsl.h, hsl.s * 0.6, Math.min(0.85, hsl.l * 0.95));   // r27: 배경 자동차는 차분하게
+  const hsl = {}, cc = new THREE.Color(c); cc.getHSL(hsl); cc.setHSL(hsl.h, hsl.s * 0.6, Math.min(0.85, hsl.l * 0.95));   
   const car = Wd.makeToyCar('#' + cc.getHexString()); slimShadows({ root: car }); const dir = i % 2 ? -1 : 1;
   car.position.set(-80 + i * 21, 0, dir > 0 ? -7.3 : -10.9); car.rotation.y = dir > 0 ? 0 : PI;
   car.userData.v = dir * (6 + (i % 3) * 1.5); scene.add(car); TRAFFIC.push(car);
@@ -183,7 +187,7 @@ function streamCity(cx) {
 }
 function prewarm(x0, x1) { for (let i = Math.floor((x0 - 70) / Wd.CHUNK); i <= Math.floor((x1 + 170) / Wd.CHUNK); i++) chunk(i); }
 
-/* ---------- 효과 ---------- */
+
 const FX = new Wd.Particles(1500, true); scene.add(FX.points);
 const FXN = new Wd.Particles(900, false); scene.add(FXN.points);
 const T = Wd.TILE;
@@ -194,7 +198,7 @@ function confetti(pos, n = 40) {
 }
 function dust(pos, n = 8) { FXN.burst(pos, n, { tile: T.dot, color: '#efe6d8', size: 0.45, speed: 1.4, life: 0.6, grav: 0.5, drag: 3, up: 0.3, grow: 0.8 }); }
 
-/* ---------- 별(인스턴스로 한 번에 그린다) ---------- */
+
 const STARS = {
   list: [],
   mesh: new THREE.InstancedMesh(Wd.STAR_GEO, Wd.STAR_MAT, 600),
@@ -227,9 +231,9 @@ const STARS = {
 STARS.mesh.castShadow = false; STARS.mesh.frustumCulled = false;
 scene.add(STARS.mesh);
 
-/* ==================================================================== */
-/* 화면 글자·점수판(HTML)                                                   */
-/* ==================================================================== */
+
+
+
 const SVG = {
   star: '<svg viewBox="0 0 100 100"><path d="M50 4l13 30 33 3-25 22 8 32-29-17-29 17 8-32L4 37l33-3z" fill="#ffd23b" stroke="#b86e00" stroke-width="6" stroke-linejoin="round"/></svg>',
   heart: '<svg viewBox="0 0 100 100"><path d="M50 90C20 68 6 52 6 33 6 18 18 8 31 8c9 0 15 5 19 12 4-7 10-12 19-12 13 0 25 10 25 25 0 19-14 35-44 57z" fill="#ff5fa8" stroke="#a3195b" stroke-width="6"/></svg>',
@@ -296,7 +300,7 @@ function toScreen(v) {
   const p = v.clone().project(camera);
   return { x: (p.x * 0.5 + 0.5) * innerWidth, y: (-p.y * 0.5 + 0.5) * innerHeight, front: p.z < 1 };
 }
-// 줍은 별이 점수판으로 날아가는 그림
+
 function flyToHud(world, kind = 'star', n = 1) {
   const s = toScreen(world), dst = $(kind === 'star' ? 'pStars' : 'pBabies').getBoundingClientRect();
   for (let i = 0; i < Math.min(n, 6); i++) {
@@ -312,9 +316,9 @@ function flyToHud(world, kind = 'star', n = 1) {
   }
 }
 
-/* ==================================================================== */
-/* 캐릭터                                                                 */
-/* ==================================================================== */
+
+
+
 const FACE = {};
 function loadFaces() {
   return Promise.all(KIDS.map(k => new Promise(res => {
@@ -329,8 +333,8 @@ function loadFaces() {
     img.src = k.face;
   })));
 }
-// 그림자 그리기 줄이기(r21): 관절마다 가장 큰 덩어리만 그림자를 드리운다.
-// 작은 조각(빛나는 띠·눈·무늬)은 큰 덩어리의 윤곽 안에 있어 그림자 모양이 거의 같고, 그림자 그리기 횟수가 절반 아래로 준다
+
+
 function slimShadows(rig) {
   const by = new Map();
   rig.root.traverse(o => { if (o.isMesh && o.castShadow) { o.geometry.computeBoundingSphere(); const l = by.get(o.parent) || []; l.push(o); by.set(o.parent, l); } });
@@ -346,7 +350,7 @@ function rigOf(kind, a, b) {
   else if (kind === 'animal') r = makeAnimal(a);
   else r = makeRanger(a);
   bake(r); slimShadows(r);
-  // r27: 헬멧 유리 반사를 줄이고 얼굴 사진이 하얗게 뜨지 않게 반사·밝기를 낮춘다(기념사진에서 얼굴이 잘 보이게)
+  
   if (kind === 'suit') r.root.traverse(o => {
     if (!o.isMesh) return;
     const m = o.material;
@@ -355,7 +359,8 @@ function rigOf(kind, a, b) {
   });
   return (RIGS[key] = r);
 }
-// 합체 로봇: 첫째 짝꿍 몸, 둘째 짝꿍 다리
+const ROBOTS = {};
+
 function makeRobot(A, B) {
   const h = { ...A, id: 'robo-' + A.id + B.id, build: { sh: 47, waist: 22, limb: 1.25 } };
   const r = makeRanger(h);
@@ -365,10 +370,10 @@ function makeRobot(A, B) {
   r.root.scale.setScalar(2.3);
   return r;
 }
-// 한 캐릭터 자리: 그룹 + 지금 보이는 리그
+
 class Actor {
   constructor() { this.g = new THREE.Group(); scene.add(this.g); this.rig = null; this.yaw = 0; this.pose = 'idle'; this.o = {}; this.phase = Math.random() * 5; this.sq = 0; this.sv = 0; this.bs = null; this.lt = null; }
-  // 찌그러짐(r21): v > 0이면 위로 늘어나고 v < 0이면 납작해졌다가 용수철처럼 돌아온다
+  
   bump(v) { this.sv += v; return this; }
   use(rig) {
     if (this.rig === rig) return this;
@@ -399,23 +404,23 @@ const ACTORS = [];
 function actor() { const a = new Actor(); ACTORS.push(a); return a; }
 function clearActors() { for (const a of ACTORS) { a.use(null); a.remove(); } ACTORS.length = 0; }
 
-/* ==================================================================== */
-/* 게임 상태와 장면 전환                                                    */
-/* ==================================================================== */
+
+
+
 const G = { t: 0, scene: null, players: [], stars: 0, saved: 0, shake: 0, playN: 0, playId: 0 };
-// 판을 새로 시작할 때 지우는 것(누가 화면과 같은 팀 다시 하기가 함께 쓴다)
+
 function resetPlay() { G.stars = 0; G.saved = 0; G.medals = {}; G.babies = []; UI.setCounts(); }
-// 쓰는 법 설명은 브라우저를 연 뒤 한 번만 들려준다(r20). 두 번째 판부터는 단계 이름만 말한다
-/* ---------- 손맛(r21): 짧은 멈춤, 흔들림, 시야 튐, 카메라 눌림, 충격 고리 ---------- */
+
+
 const FEEL = { hs: 0, hsK: 0.05, fov: 0, fovS: 0, punch: 0, pv: 0, clk: 0 };
-// 짧은 멈춤: sec 동안 게임 시간을 k배로 늦춘다(부딪힘·밟기 순간을 또렷하게). 겹치면 긴 쪽만 남는다
+
 function hitStop(sec, k = 0.05) { if (sec > FEEL.hs) { FEEL.hs = sec; FEEL.hsK = k; } }
 function shake(v) { G.shake = Math.max(G.shake, v); }
 function fovKick(deg) { FEEL.fov = Math.max(FEEL.fov, deg); }
 function camPunch(v) { FEEL.pv -= v; }
 const RINGS = Array.from({ length: 10 }, () => { const m = Wd.makeRingFx(); m.visible = false; scene.add(m); return { m, t: 9, life: 1, r: 1, face: false }; });
 let ringI = 0;
-// 충격 고리: face면 화면을 향하고 아니면 바닥에 눕는다
+
 function ring(pos, col = '#ffffff', r = 1.6, life = 0.4, face = false) {
   const o = RINGS[ringI++ % RINGS.length];
   o.t = 0; o.life = life; o.r = r; o.face = face; o.m.material.color.set(col); o.m.position.copy(pos); o.m.visible = true; o.m.scale.setScalar(0.01);
@@ -430,14 +435,14 @@ function updRings(dt) {
   }
 }
 function clearFeel() { for (const o of RINGS) o.m.visible = false; FEEL.hs = 0; FEEL.fov = 0; G.shake = 0; }
-// 별을 잇달아 주우면 소리가 한 음씩 올라간다(0.5초 안에 이어 주울 때)
+
 const STAR_STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
 function starTone(p) {
   p.chain = G.t - (p.chainT ?? -9) < 0.5 ? Math.min((p.chain || 0) + 1, STAR_STEPS.length - 1) : 0; p.chainT = G.t;
   const f = 1047 * Math.pow(2, STAR_STEPS[p.chain] / 12);
   tone(f, 0.1, { type: 'triangle', vol: 0.15 }); tone(f * 1.5, 0.2, { type: 'sine', vol: 0.1, delay: 0.05 });
 }
-// 내려앉기: 떨어진 빠르기만큼 먼지가 일고 몸이 납작해진다. 높이서 떨어지면 화면도 살짝 눌린다
+
 function landFx(p, v) {
   const hard = v > 10;
   SFX.land(); dust(V(p.x, 0.05, p.z), hard ? 14 : 6); p.kidA.bump(-(2 + Math.min(4.5, v * 0.35)));
@@ -445,9 +450,9 @@ function landFx(p, v) {
 }
 const HEARD = new Set();
 function sayOnce(id, ctx = {}, opt) { if (HEARD.has(id)) return; HEARD.add(id); say(id, ctx, opt); }
-/* ==================================================================== */
-/* 판별 플레이 기록(r19): 아빠 단추 '기록'에서 본다. ?debug 실행은 따로 둔다   */
-/* ==================================================================== */
+
+
+
 const REC = {
   KEY: DEBUG ? 'mf_log_test' : 'mf_log', MAX: 80, cur: null, open: false,
   load() { try { const a = JSON.parse(localStorage.getItem(this.KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } },
@@ -466,7 +471,7 @@ const REC = {
   hits(stage) { if (this.cur) G.players.forEach(p => { const k = this.k(p); if (k) k[stage] = p.hits || 0; }); },
   boss(p, what) { const k = this.k(p); if (k) k.boss[what]++; },
   num(p, what) { const k = this.k(p); if (!k) return; if (what === 'full') k.num.full = true; else k.num[what]++; },
-  quiz(p, q, wrong, lv) { const k = this.k(p); if (k) k.quiz.push([q.kind, lv || p.lv, wrong]); },   // lv: 문제를 낸 레벨
+  quiz(p, q, wrong, lv) { const k = this.k(p); if (k) k.quiz.push([q.kind, lv || p.lv, wrong]); },   
   finish(end) {
     const c = this.cur; if (!c) return; this.cur = null;
     c.end = end; c.sec = Math.round(G.t - c.t0); delete c.t0;
@@ -476,13 +481,13 @@ const REC = {
   },
 };
 window.G = G;
-/* ---------- r30: 아기 동물 도감(mf_zoo)·누적 별(mf_total_stars)·무대 테마(mf_theme) ---------- */
+
 const ZooDB = {
   get() { const z = Store.get('zoo', {}); return z && typeof z === 'object' ? z : {}; },
   add(kinds) { const z = this.get(); for (const k of kinds || []) z[k] = (z[k] || 0) + 1; Store.set('zoo', z); },
 };
 const totalStars = () => +Store.get('total_stars', 0) || 0;
-// 한 판이 끝날 때 구한 동물과 별을 쌓는다(같은 판을 두 번 쌓지 않는다)
+
 function bankPlay() {
   if (G.banked === G.playId) return; G.banked = G.playId;
   ZooDB.add(G.babies); Store.set('total_stars', totalStars() + (G.stars || 0));
@@ -501,7 +506,7 @@ function camTo(pos, look, snap) {
   if (snap) { camera.position.copy(pos); cam.lp.copy(look); camera.lookAt(look); }
 }
 let wipe = null;
-// r27: 장면에 들어갈 때 그 장면에서 쓸 대사만 미리 푼다(HTML의 voicePrep). 나머지는 말할 때 푼다
+
 const VOICE_PREP = {
   Title: /^(title_|who_|partner_)/,
   Partner: /^(partner_|alert|transform_ask|transform_nag)/,
@@ -519,7 +524,8 @@ function setScene(sc) {
   if (G.scene && G.scene.exit) G.scene.exit();
   clearActors(); STARS.clear(); FX.clear(); FXN.clear(); clearFeel();
   grade.uniforms.vig.value = 0.32; bloom.strength = 0.55;
-  for (const o of DYN) scene.remove(o); DYN.length = 0;
+  for (const o of DYN) scene.remove(o);
+  sweep3(DYN.concat(GRAVE)); DYN.length = 0; GRAVE.length = 0;
   UI.hideAll(); UI.prompt();
   G.scene = sc; sc.t = 0; sc._snap = true; HELD_CLEAR(); cam.k = 4;
   const nm = Object.keys(SCENES).find(k => SCENES[k] === sc);
@@ -542,12 +548,32 @@ function updWipe(dt) {
   else if (wipe.t < D * 2 + 0.06) { el.style.clipPath = `circle(${(1 - ease((wipe.t - D - 0.06) / D)) * 75}% at 50% 50%)`; }
   else { wipe = null; el.style.opacity = 0; }
 }
-// 장면에서 만들고 끝나면 지울 3D 물체
-const DYN = [];
-function add3(o) { scene.add(o); DYN.push(o); return o; }
-function del3(o) { scene.remove(o); const i = DYN.indexOf(o); if (i >= 0) DYN.splice(i, 1); }
 
-/* ---------- 무대(고르기 장면용 둥근 받침) ---------- */
+const DYN = [];
+const GRAVE = [];          
+const KEEP = new WeakSet(); 
+function add3(o) { scene.add(o); DYN.push(o); return o; }
+function del3(o) { scene.remove(o); const i = DYN.indexOf(o); if (i >= 0) DYN.splice(i, 1); GRAVE.push(o); }
+
+
+const TEXK = ['map', 'emissiveMap', 'alphaMap', 'normalMap', 'roughnessMap'];
+const matsOf = o => !o.material ? [] : Array.isArray(o.material) ? o.material : [o.material];
+function sweep3(list) {
+  if (!list.length) return;
+  const used = new Set();
+  scene.traverse(o => { if (o.geometry) used.add(o.geometry); for (const m of matsOf(o)) for (const k of TEXK) if (m[k]) used.add(m[k]); });
+  const done = new Set();
+  const walk = o => {
+    if (KEEP.has(o)) return;
+    const g = o.geometry;
+    if (g && !o.isSprite && !used.has(g) && !done.has(g)) { done.add(g); g.dispose(); }
+    for (const m of matsOf(o)) for (const k of TEXK) { const tx = m[k]; if (tx && !KEEP.has(tx) && !used.has(tx) && !done.has(tx)) { done.add(tx); tx.dispose(); } }
+    for (const c of o.children) walk(c);
+  };
+  list.forEach(walk);
+}
+
+
 function platform(x, z, col, r = 0.55) {
   const g = new THREE.Group();
   const top = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.08, 0.16, 40), Wd.toy('#ffffff', { rough: 0.25, coat: 1 }));
@@ -560,9 +586,9 @@ function platform(x, z, col, r = 0.55) {
   return add3(g);
 }
 
-/* ==================================================================== */
-/* 입력: 키보드 반쪽 = 한 아이, 화면 반쪽, 게임패드                              */
-/* ==================================================================== */
+
+
+
 const LEFT_KEYS = new Set(['Backquote', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Tab', 'KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT',
   'CapsLock', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'ShiftLeft', 'KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'ControlLeft', 'AltLeft',
   'Escape', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'IntlBackslash', 'Lang2']);
@@ -570,24 +596,38 @@ const RIGHT_KEYS = new Set(['Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'M
   'KeyP', 'BracketLeft', 'BracketRight', 'Backslash', 'KeyH', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Enter', 'KeyN', 'KeyM',
   'Comma', 'Period', 'Slash', 'ShiftRight', 'AltRight', 'ControlRight', 'ArrowLeft', 'ArrowRight', 'ArrowUp',
   'ArrowDown', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'Delete', 'Home', 'End', 'PageUp', 'PageDown', 'IntlYen', 'IntlRo', 'Lang1']);
-const HELD = [new Set(), new Set(), new Set()];   // 왼쪽, 오른쪽, 어느 쪽도 아님(스페이스 등)
+const HELD = [new Set(), new Set(), new Set()];   
 function HELD_CLEAR() { HELD.forEach(s => s.clear()); }
 const sideOf = code => LEFT_KEYS.has(code) ? 0 : RIGHT_KEYS.has(code) || code.startsWith('Numpad') ? 1 : -1;
 function unlock() {
   audio();
   if (Music.want && !Music.timer) { const w = Music.want; Music.want = null; Music.start(w); }
 }
+
+const inputOff = () => !!PauseUI.on;
+
+const ACT = [-1e9, -1e9];
+const touchAct = side => { if (side === 0 || side === 1) ACT[side] = G.t; };
+const ABSENT = 10;
+
+
+function absent(p, since) {
+  if (G.players.length !== 2 || !p || p.side < 0) return false;
+  return ACT[p.side] < since && G.t - since > ABSENT;
+}
 function press(side) {
-  if (wipe || !G.scene || !G.scene.press) return;
+  if (inputOff() || wipe || !G.scene || !G.scene.press) return;
+  touchAct(side);
   G.scene.press(side);
 }
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey) return;
   if (REC.open) { if (e.code === 'Escape') recClose(); return; }
   e.preventDefault();
-  if (e.repeat) return;
+  if (e.repeat || inputOff()) return;
   unlock();
   const side = sideOf(e.code);
+  touchAct(side);
   HELD[side < 0 ? 2 : side].add(e.code);
   const m = e.code.match(/^(?:Digit|Numpad)([0-9])$/);
   if (m && G.scene && G.scene.num && G.scene.num(+m[1])) return;
@@ -598,17 +638,17 @@ addEventListener('keyup', e => HELD.forEach(s => s.delete(e.code)));
 addEventListener('blur', HELD_CLEAR);
 canvas.addEventListener('pointerdown', e => {
   unlock();
-  if (wipe) return;
+  if (wipe || inputOff()) return;
   if (G.scene && G.scene.click && G.scene.click(e.clientX, e.clientY)) return;
   const side = e.clientX < innerWidth / 2 ? 0 : 1;
   HELD[side].add('P' + e.pointerId);
   press(side);
 });
-// 아이폰은 손을 뗄 때(pointerup)만 소리를 켤 수 있다
+
 const upP = e => { HELD.forEach(s => s.delete('P' + e.pointerId)); if (e.type === 'pointerup') unlock(); };
-// 두 번 톡·두 손가락 확대로 화면이 커지지 않게 한다
+
 for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('#rec, #facePick'))) e.preventDefault(); }, { passive: false });   // r30: 사진 넣기 창도 끌어 넘길 수 있게
+document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('#rec, #facePick'))) e.preventDefault(); }, { passive: false });   
 canvas.addEventListener('pointerup', upP); canvas.addEventListener('pointercancel', upP);
 const padPrev = [false, false];
 function pollPads() {
@@ -625,11 +665,11 @@ function pollPads() {
 const playerOf = side => G.players.length === 1 ? G.players[0] : G.players.find(p => p.side === side);
 const isHeld = p => G.players.length === 1 ? HELD.some(s => s.size > 0) : HELD[p.side].size > 0;
 
-/* ==================================================================== */
-/* 장면: 처음 화면                                                         */
-/* ==================================================================== */
-// r30: 출동 본부(로비). 큰 그림 단추 셋: 출동하기(1~4단계 한 판), 놀이 고르기(한 단계만), 아기 동물(도감·놀이터).
-// 키보드는 예전처럼 아무 키나 누르면 출동하기다. 화면의 빈 곳을 눌러서는 시작하지 않는다(단추만)
+
+
+
+
+
 const FREE_LIST = [['Run', '달리기', 'run'], ['Fly', '하늘 날기', 'fly'], ['house', '집 찾기', 'house'], ['floor', '층 찾기', 'floor'], ['Whack', '두더지 잡기', 'whack'], ['Battle', '제노스', 'xenos']];
 const FREE_KO = Object.fromEntries(FREE_LIST.map(([k, n]) => [k, n]));
 function tapBtn(el, fn) { el.addEventListener('click', e => { e.stopPropagation(); unlock(); if (wipe) return; fn(e); }); }
@@ -652,7 +692,7 @@ function openFreePick(on) {
   fp.classList.add('on'); say('free_ask');
 }
 tapBtn($('freeBack'), () => { SFX.tap(0); openFreePick(false); });
-// 자유 놀이: 팀이 있으면 바로, 없으면 누가 → 짝꿍을 거친다
+
 function startFreeFlow(k) {
   if (Day.left() <= 0) { go(Bye); return; }
   G.freeMode = k;
@@ -666,7 +706,7 @@ function startFree() {
   if (sc !== Run) { REC.begin(); G.playN++; G.playId = REC.cur.at; }
   go(sc);
 }
-// 단계가 끝났을 때 다음 장면: 자유 놀이면 끝 화면으로
+
 const nextOr = sc => G.freeMode ? FreeEnd : sc;
 const Title = {
   enter() {
@@ -694,14 +734,14 @@ const Title = {
   click() { return true; },
 };
 
-/* ---------- 누가 출동할까요 ---------- */
+
 const WAIT = 7;
 const Who = {
   enter() {
     setSky('studio'); prewarm(-20, 20);
     Music.start('fly');
     G.players = []; resetPlay();
-    this.join = [false, false]; this.jt = [-9, -9]; this.firstAt = null; this.doneAt = null;
+    this.join = [false, false]; this.jt = [-9, -9]; this.firstAt = null; this.doneAt = null; this.reAsk = false; this.spaceT = -9;
     this.kids = KIDS.map((k, i) => actor().use(rigOf('casual', k)).at(i ? 1.15 : -1.15, 0.16, 0).set('idle', i ? -0.18 : 0.18));
     this.pads = KIDS.map((k, i) => platform(i ? 1.15 : -1.15, 0, k.outfit));
     UI.header('누가 출동할까요?');
@@ -747,13 +787,18 @@ const Who = {
       if (rem <= 0) { say('who_solo'); this.finish(); }
     }
     if (this.doneAt != null && talkDone(t - this.doneAt, 2.4, 9)) go(Partner);
+    if (this.firstAt == null && !this.reAsk && t > 15 && Voice.idle()) { this.reAsk = true; say('who_ask'); }   
   },
-  press(side) { if (side >= 0) this.joinKid(side); else if (this.firstAt != null) { say('who_solo'); this.finish(); } },
+  press(side) {
+    if (side >= 0) this.joinKid(side);
+    else if (this.firstAt != null) { say('who_solo'); this.finish(); }
+    else { SFX.tap(2); if (this.t - this.spaceT > 5) { this.spaceT = this.t; say('who_ask', {}, { interrupt: false }); } }   
+  },
   click(x) { this.joinKid(x < innerWidth / 2 ? 0 : 1); return true; },
 };
 
 tapBtn($('soloBtn'), () => { if (G.scene === Who && Who.firstAt != null && Who.doneAt == null) { say('who_solo'); Who.finish(); } });
-/* ---------- 짝꿍 고르기 ---------- */
+
 const PX = [-2.55, -0.85, 0.85, 2.55];
 const Partner = {
   enter() {
@@ -769,6 +814,7 @@ const Partner = {
     const p = G.players[this.idx];
     UI.header(`<span class="face sm" style="${faceStyle(p.kid)}"></span>${p.kid.name} 대원의 짝꿍은?`);
     say('partner_ask', { kid: p.kid }, { interrupt });
+    this.askT = this.t; this.reAsk = false;
   },
   digit(i) { this.pick(i); },
   pick(i) {
@@ -795,6 +841,7 @@ const Partner = {
       el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
     });
     if (this.doneAt != null && talkDone(t - this.doneAt, 2.8, 9)) { if (G.freeMode) startFree(); else go(Alert); }
+    if (this.doneAt == null && !this.reAsk && t - this.askT > 15 && Voice.idle()) { this.reAsk = true; say('partner_ask', { kid: G.players[this.idx].kid }); }   
   },
   press() { if (this.doneAt == null && this.t - this.lastNag > 4) { this.lastNag = this.t; say('partner_nag'); } },
   click(x) {
@@ -804,9 +851,9 @@ const Partner = {
   },
 };
 
-/* ---------- 출동 경보 ---------- */
+
 let XEN = null;
-function xenos() { if (!XEN) { XEN = Wd.makeXenos(); slimShadows(XEN); } return XEN; }
+function xenos() { if (!XEN) { XEN = Wd.makeXenos(); slimShadows(XEN); KEEP.add(XEN.root); } return XEN; }
 const Alert = {
   enter() {
     setSky('alert'); prewarm(-20, 80);
@@ -836,7 +883,7 @@ const Alert = {
 };
 function poseXenos2(X, st, t, k) { Wd.poseXenos(X, st, t, k); }
 
-/* ---------- 팀 만들기 ---------- */
+
 function buildTeam(p) {
   p.casual = rigOf('casual', p.kid);
   p.suit = rigOf('suit', p.kid, p.hero);
@@ -844,7 +891,7 @@ function buildTeam(p) {
   p.ranger = rigOf('ranger', p.hero);
 }
 
-/* ---------- 변신 ---------- */
+
 const Transform = {
   enter() {
     setSky('studio'); prewarm(-20, 20);
@@ -852,7 +899,7 @@ const Transform = {
     const n = G.players.length;
     this.slots = G.players.map((p, i) => {
       const cx = n === 2 ? (i ? 1.35 : -1.35) : 0;
-      p.charge = 0; p.tf = null; p.done = false;
+      p.charge = 0; p.tf = null; p.done = false; p.pt = -9;
       const kid = actor().use(p.casual).at(cx - 0.42, 0.16, 0.15).set('idle', 0.2);
       const hero = actor().use(p.animal).at(cx + 0.45, 0.16, -0.1).set('idle', -0.2);
       const pad = platform(cx, 0, p.hero.color, 0.95);
@@ -863,20 +910,20 @@ const Transform = {
     $('labels').innerHTML = G.players.map((p, i) => `<div class="lab meterlab" id="tl${i}"><div class="face" style="${faceStyle(p.kid)}"></div><div class="mbar"><i></i></div></div>`).join('');
     UI.show('labels');
     sayOnce('transform_ask');
-    this.lastPress = 0; this.allAt = null; this.goAt = null;
+    this.lastPress = 0; this.allAt = null; this.goAt = null; this.nagN = 0;
   },
+  
+  fire(p) { p.charge = CONFIG.transformPresses; p.tf = this.t; SFX.transform(); say('transform_call', { kid: p.kid, hero: p.hero }); },
   press(side) {
     const p = playerOf(side);
     if (!p || p.tf != null) return;
-    this.lastPress = this.t;
+    this.lastPress = this.t; this.nagN = 0; p.pt = this.t;
     p.charge++;
     const s = this.slots.find(s => s.p === p), k = p.charge / CONFIG.transformPresses;
     SFX.charge(k);
     sparkle(V(s.cx, 0.3, 0.4), p.hero.glow, 8, { speed: 2.5, lift: 2 });
     s.pad.userData.ring.emissiveIntensity = 0.5 + k * 5;
-    if (p.charge >= CONFIG.transformPresses) {
-      p.tf = this.t; SFX.transform(); say('transform_call', { kid: p.kid, hero: p.hero });
-    }
+    if (p.charge >= CONFIG.transformPresses) this.fire(p);
   },
   update(dt) {
     const t = this.t;
@@ -906,16 +953,23 @@ const Transform = {
       }
       if (k < 1.2 && Math.random() < 0.6) sparkle(V(s.cx + rand(-0.8, 0.8), rand(0, 2.5), rand(-0.5, 0.6)), p.hero.glow, 1, { speed: 0.5, lift: 3 });
     }
+    
+    if (this.allAt == null) {
+      const tfs = G.players.filter(p => p.tf != null).map(p => p.tf);
+      
+      if (tfs.length) for (const p of G.players) { const w = p.pt < 0 ? 15 : 8; if (p.tf == null && t - Math.min(...tfs) > w && t - p.pt > 8) this.fire(p); }
+    }
     if (this.allAt == null && G.players.every(p => p.done)) this.allAt = t;
     if (this.allAt != null && this.goAt == null && t - this.allAt > 1.5) { this.goAt = t; say('transform_go'); confetti(V(0, 2.5, 0), 60); SFX.fanfare(); }
     if (this.goAt != null && talkDone(t - this.goAt, 1.6, 5)) go(Run);
-    if (this.allAt == null && t - this.lastPress > 6 && t > 6) { this.lastPress = t; say('transform_nag'); }
+    
+    if (this.allAt == null && this.nagN < 3 && t - this.lastPress > 6 * 2 ** this.nagN && t > 6) { this.lastPress = t; this.nagN++; say('transform_nag'); }
   },
 };
 
-/* ==================================================================== */
-/* 달리기·날기·전투에 쓰는 팀 배치                                           */
-/* ==================================================================== */
+
+
+
 const LANES2 = [1.5, -1.5];
 function laneZ(i) { return G.players.length === 2 ? LANES2[i] : 0; }
 function setupTeams(suit = true) {
@@ -928,7 +982,7 @@ function setupTeams(suit = true) {
   });
 }
 const RUN_YAW = PI / 2 - 0.75;
-const KID_S = 1.3;   // 게임 장면에서 딸 대원을 키워 잘 보이게 한다   // 앞(+x)을 보되 카메라 쪽으로 돌려 얼굴이 보이게
+const KID_S = 1.3;   
 function jumpStage(vy) { return vy > 2.5 ? 'rise' : vy < -2.5 ? 'fall' : 'apex'; }
 function poseRunner(p, t, mode) {
   const blink = p.inv > 0 && Math.sin(p.inv * 30) > 0.3;
@@ -940,7 +994,7 @@ function poseRunner(p, t, mode) {
   else if (p.atk != null && t - p.atk < 0.35) p.kidA.set('attack', RUN_YAW + 0.2, { atk: (t - p.atk) / 0.35 });
   else p.kidA.set(air ? 'jump' : t - p.land < 0.12 ? 'land' : 'run', RUN_YAW, { jump: jumpStage(p.vy) });
   p.kidA.at(p.x, p.y, p.z);
-  // 발밑 그림자: 높이 뜰수록 작고 옅게
+  
   if (p.blob) {
     const on = mode !== 'fly', hk = k01(p.y / 3.2);
     p.blob.visible = on && !blink; p.blobH.visible = on;
@@ -948,7 +1002,7 @@ function poseRunner(p, t, mode) {
     const hp = p.heroA.g.position, hk2 = k01(hp.y / 3.2);
     p.blobH.position.set(hp.x, 0.035, hp.z); p.blobH.scale.setScalar(1.15 * (1 - 0.5 * hk2)); p.blobH.material.opacity = 0.3 * (1 - 0.6 * hk2);
   }
-  // 짝꿍은 아이의 움직임을 조금 늦게 따라 한다
+  
   p.hist.push(p.y); if (p.hist.length > 8) p.hist.shift();
   const hy = p.hist[0] || 0;
   if (p.skill) return;
@@ -974,7 +1028,7 @@ function addCombo(p) {
     p.comboPop = G.t;
   }
 }
-// 머리 위 콤보 글자(3 이상일 때)
+
 function comboLabels() {
   const box = $('labels');
   G.players.forEach(p => {
@@ -1015,18 +1069,18 @@ function progressFaces() {
 }
 function progressFacesAt(arr) {
   const els = $('progFaces').children;
-  // 둘이 겹치면 위아래로 엇갈려 두 얼굴이 다 보이게(r27). r30 마감: 위 얼굴을 -42% 올리면 화면 위끝에 잘려 -20%/+62%로 내렸다
+  
   const near = arr.length === 2 && Math.abs(k01(arr[0]) - k01(arr[1])) < 0.08;
   arr.forEach((k, i) => { if (els[i]) { els[i].style.left = k01(k) * 100 + '%'; els[i].style.transform = near ? `translate(-50%, ${i ? 62 : -20}%)` : ''; } });
 }
 
-/* ==================================================================== */
-/* 1단계: 도시 달리기                                                      */
-/* ==================================================================== */
+
+
+
 const SPEED = () => CONFIG.runSpeed || 7.4;
-const RAMP = () => CONFIG.runRamp ?? 0.2;       // 결승 무렵 이만큼 더 빨라진다
-const GRAV = 22, JUMP_V = 7.6, JUMP2_V = 6.8;     // JUMP2_V: 공중에서 한 번 더 누르는 2단 점프
-// 2단 점프: 공중에서 한 번 더 누르면 조금 더 높이 뛴다. 땅에 닿으면 다시 쓸 수 있다
+const RAMP = () => CONFIG.runRamp ?? 0.2;       
+const GRAV = 22, JUMP_V = 7.6, JUMP2_V = 6.8;     
+
 function airJump(p) {
   if (p.dj || p.y < 0.12) return false;
   p.dj = true; p.vy = JUMP2_V; SFX.jump();
@@ -1034,7 +1088,7 @@ function airJump(p) {
   p.kidA.bump(3); ring(V(p.x, p.y + 0.1, p.z), p.hero.glow, 0.9, 0.28);
   return true;
 }
-// 쌓은 상자 두 개(2단 점프로 넘는다)
+
 function tallCrate() {
   const g = new THREE.Group(), a = Wd.makeCrate(), b = Wd.makeCrate();
   b.position.y = 0.6; b.rotation.y = 0.25; g.add(a, b);
@@ -1056,8 +1110,8 @@ function rollBall() {
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   return g;
 }
-// 달리기 코스는 손으로 짠 묶음(패턴)을 이어 붙여 만든다(r17, Cave Runner 방식).
-// 앞쪽은 쉬운 묶음(1), 가운데는 1~2, 결승 무렵은 2~3 단계 묶음을 고른다. 같은 묶음은 연달아 나오지 않는다.
+
+
 const PATTERNS = [
   { id: 'warm', tier: 1, seq: [['row'], ['obs', 'cones']] },
   { id: 'hop', tier: 1, seq: [['obs', 'crate'], ['row']] },
@@ -1085,22 +1139,22 @@ function buildCourse(L, lane, seed) {
     m.position.set(x, 0, z); m.rotation.y = r() < 0.5 ? 0 : PI;
     out.push({ type: 'obs', x, z, mesh: m, h: m.userData.h, w: m.userData.w });
   };
-  // 조각 하나를 x에 놓고 다음 조각까지 거리를 돌려준다
+  
   const PIECE = {
     obs(x, kind) { obsAt(x, kind); for (let i = -2; i <= 2; i++) star(x + i * 0.8, 0.7 + Math.cos(i / 2.2 * PI / 2) * 1.15); return 8 + r() * 3; },
-    tall(x) {   // 높은 상자: 2단 점프. 위에 별 무지개
+    tall(x) {   
       const m = add3(tallCrate()); m.position.set(x, 0, z);
       out.push({ type: 'obs', x, z, mesh: m, h: m.userData.h, w: m.userData.w, tall: true });
       for (let i = -2; i <= 2; i++) star(x + i * 0.9, 1.2 + Math.cos(i / 2.2 * PI / 2) * 1.4);
       return 10 + r() * 3;
     },
-    cones2(x) {   // 고깔 두 개 연속: 길게 한 번 또는 두 번 뛴다
+    cones2(x) {   
       for (const dx of [0, 2.4]) obsAt(x + dx, 'cones');
       for (let i = 0; i < 4; i++) star(x - 0.4 + i * 1.05, 1.5);
       return 11 + r() * 3;
     },
-    row(x, hi) { for (let i = 0; i < 6; i++) star(x + i * 1.05, hi ? 2.75 : 0.55); return 8 + r() * 2; },   // 높은 별 줄은 2단 점프
-    minion(x, hop) {   // 통통 뛰는 졸병은 내려올 때를 노려 밟는다
+    row(x, hi) { for (let i = 0; i < 6; i++) star(x + i * 1.05, hi ? 2.75 : 0.55); return 8 + r() * 2; },   
+    minion(x, hop) {   
       const rig = Wd.makeMinion(); slimShadows(rig); add3(rig.root);
       rig.root.position.set(x + 4, 0, z); rig.root.rotation.y = -PI / 2 + 0.6;
       out.push({ type: 'minion', x: x + 4, z, rig, state: 'walk', t0: r() * 5, hop: hop === 'hop', y: 0 });
@@ -1108,7 +1162,7 @@ function buildCourse(L, lane, seed) {
       return 12 + r() * 3;
     },
     bubble(x, hi) { babyBubble(out, x + 2, hi ? 2.3 : 1.25, z, r); star(x, 0.55); star(x + 1, 0.55); return 10 + r() * 3; },
-    tramp(x) {   // 트램펄린: 밟으면 높이 튀어 올라 하늘 별과 아기 동물을 얻는다
+    tramp(x) {   
       const m = add3(Wd.makeTrampoline()); m.position.set(x, 0, z);
       out.push({ type: 'tramp', x, z, mesh: m, bt: -9 });
       const v = SPEED() * (1 + RAMP() * x / L);
@@ -1116,14 +1170,14 @@ function buildCourse(L, lane, seed) {
       const at = TRAMP_V / GRAV; babyBubble(out, x + at * v, 0.4 + TRAMP_V * at - GRAV / 2 * at * at, z, r);
       return 13 + r() * 2;
     },
-    dash(x, jump) {   // 대시 발판: 잠깐 빨라지며 별 줄을 쓸어 담는다. jump면 대시 끝에 상자가 기다린다
+    dash(x, jump) {   
       const m = add3(Wd.makeDashPad(p.hero.glow)); m.position.set(x, 0.02, z);
       out.push({ type: 'dash', x, z, mesh: m });
       for (let i = 0; i < 10; i++) star(x + 1.6 + i * 1.0, 0.55);
       if (jump) { obsAt(x + 15, 'crate'); for (let i = -1; i <= 1; i++) star(x + 15 + i * 1.2, 1.9 - Math.abs(i) * 0.4); return 26 + r() * 2; }
       return 20 + r() * 2;
     },
-    roll(x) {   // 굴러오는 끈적이 공: 다가오면 점프로 넘는다
+    roll(x) {   
       const m = add3(rollBall()); m.position.set(x + 6, 0.32, z);
       out.push({ type: 'obs', roll: true, x: x + 6, z, mesh: m, h: 0.62, w: 0.5 });
       star(x + 6, 1.9);
@@ -1150,7 +1204,7 @@ function buildCourse(L, lane, seed) {
     }
     (out.patterns = out.patterns || []).push(pat.id);
   }
-  // 무지개 별(길마다 하나): 5초 동안 무적, 별을 끌어당기고 장애물을 튕겨 낸다
+  
   let rx = L * (lane ? 0.5 : 0.42);
   while (out.some(o => Math.abs(o.x - rx) < 5)) rx += 3;
   const rm = new THREE.Mesh(Wd.STAR_GEO, new THREE.MeshStandardMaterial({ color: '#ff5fa8', emissive: '#ff5fa8', emissiveIntensity: 1.2, roughness: 0.3, metalness: 0.3 }));
@@ -1166,11 +1220,11 @@ const Run = {
     setupTeams(true);
     REC.begin();
     G.playN++; G.playId = REC.cur.at;
-    // 판마다 다른 코스(두 길은 같은 씨앗에서 출발해 비슷한 어려움)
+    
     const seed = Q.has('seed') ? +Q.get('seed') : Math.floor(Math.random() * 1e6);
     this.objs = G.players.map((p, i) => buildCourse(this.L, i, seed + i * 37));
     const arch = add3(Wd.makeFinishArch()); arch.position.set(this.L, 0, 0); arch.scale.set(1, 1, 1.15);
-    // 내 길 띠: 짝꿍(수트) 색. 둘이 할 때 어느 길이 내 길인지 보인다
+    
     this.strips = G.players.map(p => { const m = add3(Wd.makeLaneStrip(p.hero.color)); m.position.z = p.z; return m; });
     Music.start('run');
     UI.show('hudTop'); UI.setCounts(); progressFaces();
@@ -1183,7 +1237,7 @@ const Run = {
   press(side) {
     const p = playerOf(side);
     if (!p || this.done != null) return;
-    // 관문 신호가 켜져 있으면 짝꿍 기술
+    
     const gate = this.objs[G.players.indexOf(p)].find(o => o.type === 'gate' && o.state === 'active');
     if (gate && gate.x - p.x > 0.8) { openGate(p, gate, true, this.t); return; }
     if (airJump(p)) return;
@@ -1194,37 +1248,37 @@ const Run = {
     let minX = 1e9, sumX = 0;
     const lead = Math.max(...G.players.map(p => p.x));
     G.players.forEach((p, li) => {
-      // 결승 뒤에는 천천히 멈춘다
-      const run = sp * (1 + RAMP() * k01(p.x / this.L));   // 결승 무렵 RAMP만큼 빨라진다
+      
+      const run = sp * (1 + RAMP() * k01(p.x / this.L));   
       let v = this.done != null ? Math.max(0, run * (1 - (t - this.done) / 1.2)) : run;
-      // 따라붙기(r21): 대시로 앞선 아이와 벌어지면 뒤의 아이가 조금(최대 18%) 빨리 달려 몇 초 안에 다시 나란히 선다.
-      // r20까지는 벌어진 채 끝까지 가서 한 아이가 화면 밖에 있었다
+      
+      
       if (this.done == null && p.dash <= 0) v *= 1 + 0.18 * k01((lead - p.x - 0.3) / 3);
       if (p.dash > 0) {
         p.dash -= dt; v *= 1.75; fovKick(7);
         if (Math.random() < 0.8) FX.emit({ pos: V(p.x + rand(-1, 3), rand(0.2, 2), p.z + rand(-0.6, 0.6)), vel: V(-18, 0, 0), life: 0.25, size: 0.1, tile: T.dot, color: '#ffffff', k: 1.5 });
-        // 몸 뒤로 남는 빛 자국(짝꿍 색)
+        
         FX.emit({ pos: V(p.x - 0.35, p.y + rand(0.25, 1.5), p.z + rand(-0.2, 0.2)), vel: V(-5, 0, 0), life: 0.3, size: 0.34, tile: T.spark, color: p.hero.glow, k: 1.8 });
         if (p.dash <= 0) { dust(V(p.x, 0.05, p.z), 8); p.kidA.bump(-2.5); }
       }
       p.x += v * dt;
       p.inv = Math.max(0, p.inv - dt);
-      // 점프(누름을 0.15초 기억, 땅을 떠난 뒤 0.1초까지 허용)
+      
       const grounded = p.y <= 0.0001 && !p.bridge;
       if (grounded || p.bridge) { p.coy = t; p.dj = false; }
       if (t - p.buf < 0.15 && (grounded || t - p.coy < 0.1 || p.bridge) && p.vy <= 0.5) { p.vy = JUMP_V; p.buf = -9; p.coy = -9; p.bridge = false; SFX.jump(); dust(V(p.x, 0.05, p.z), 5); p.kidA.bump(3.5); }
       p.vy -= GRAV * dt; p.y += p.vy * dt;
       p.bridge = false;
-      // 루시 무지개 다리 위
+      
       for (const o of this.objs[li]) if (o.type === 'gate' && o.power === 'magic' && o.state === 'open' && Math.abs(p.x - o.x) < 2.1) {
         const by = Math.sin(PI * (p.x - o.x + 2.1) / 4.2) * 0.88 + 0.05;
         if (p.y <= by && p.vy <= 0) { p.y = by; p.vy = 0; p.bridge = true; }
       }
       if (p.y <= 0) { if (p.vy < -3) { p.land = t; landFx(p, -p.vy); } p.y = 0; p.vy = 0; }
-      // 트램펄린으로 솟는 동안 발밑에 빛줄기
+      
       if (p.vy > 8 && Math.random() < 0.7) FX.emit({ pos: V(p.x + rand(-0.3, 0.3), p.y + rand(0, 0.5), p.z + rand(-0.25, 0.25)), vel: V(-2, -7, 0), life: 0.25, size: 0.14, tile: T.dot, color: '#ffd0e6', k: 1.6 });
       this.collide(p, li, t);
-      // 구한 아기 동물이 짝꿍 뒤를 졸졸 따라온다
+      
       (p.parade || []).forEach((b, i) => {
         const tx = p.x - 2.25 - i * 0.55;
         b.position.x = lerp(b.position.x, tx, Math.min(1, dt * 8)); b.position.z = p.z - 0.15;
@@ -1234,7 +1288,7 @@ const Run = {
       else poseRunner(p, t, v > 0.5 ? 'run' : 'cheer');
       updSkill(p, t, dt);
       if (p.power > 0) {
-        // 끝나기 1.2초 전부터 똑·똑·똑 소리와 옅어지는 빛으로 알린다
+        
         if (p.power < 1.2 && Math.floor(p.power / 0.4) !== Math.floor((p.power + dt) / 0.4)) SFX.tap(Math.max(0, Math.floor(p.power / 0.4)));
         p.power -= dt;
         if (p.power > 1.2 || Math.random() < 0.35) FX.emit({ pos: V(p.x - 0.2, p.y + rand(0.2, 1.2), p.z + rand(-0.3, 0.3)), vel: V(-3, rand(-0.5, 0.5), 0), life: 0.5, size: 0.3, tile: T.spark, color: pickOne(['#ff5252', '#ff9f1c', '#ffe14d', '#7ed957', '#4fc3f7', '#9b6bff']), k: 2.2 });
@@ -1245,7 +1299,7 @@ const Run = {
       if (p.y < 0.01 && this.done == null && (p.dustT = (p.dustT || 0) + dt) > 0.22) { p.dustT = 0; FXN.emit({ pos: V(p.x - 0.2, 0.08, p.z), vel: V(-1.5, 0.6, rand(-0.3, 0.3)), life: 0.45, size: 0.28, tile: T.dot, color: '#efe3d0', grow: 0.9 }); }
       minX = Math.min(minX, p.x); sumX += p.x;
     });
-    // 졸병·아기 동물·관문 움직임
+    
     for (const list of this.objs) for (const o of list) {
       if (o.type === 'minion') {
         if (o.state === 'walk') {
@@ -1275,9 +1329,9 @@ const Run = {
     for (const m of this.strips) m.position.x = Math.round(fx / m.userData.period) * m.userData.period + 30;
     const zMid = 0;
     const two = G.players.length === 2;
-    const hy = Math.max(0, Math.max(...G.players.map(p => p.y)) - 1.2) * 0.55;   // 트램펄린으로 높이 뜨면 카메라도 따라 올린다
+    const hy = Math.max(0, Math.max(...G.players.map(p => p.y)) - 1.2) * 0.55;   
     this.camY = lerp(this.camY || 0, hy, Math.min(1, dt * 3));
-    // 둘이 벌어지면 카메라가 물러나 둘 다 화면에 담는다(r21)
+    
     const gap = two ? Math.min(14, Math.abs(G.players[0].x - G.players[1].x)) : 0;
     this.camGap = lerp(this.camGap || 0, gap, Math.min(1, dt * 2.5));
     camTo(V(fx - 0.9, (two ? 2.9 : 1.75) + this.camY + this.camGap * 0.14, zMid + (two ? 8.8 : 6.3) + this.camY * 0.8 + this.camGap * 0.45), V(fx + 2.8, (two ? 0.85 : 1.0) + this.camY, zMid - 0.3), t === 0);
@@ -1318,7 +1372,7 @@ const Run = {
         FX.burst(V(o.x, o.y, o.z), 40, { tile: T.star, color: ['#ff5252', '#ff9f1c', '#ffe14d', '#7ed957', '#4fc3f7', '#9b6bff'], size: 0.35, speed: 6, life: 0.9, k: 2 });
       }
       if (p.power > 0 && (o.type === 'obs' || (o.type === 'minion' && o.state === 'walk')) && !o.knock && Math.abs(dx) < 0.7) {
-        // 무지개 파워: 부딪힌 장애물은 튕겨 나가고 별이 된다
+        
         if (o.type === 'minion') { o.state = 'ko'; o.vy = 7; } else { o.knock = { vx: 7, vy: 8 }; o.type = 'gone'; }
         if (o.cue) o.cue.visible = false;
         if (o.cue2) o.cue2.visible = false;
@@ -1345,7 +1399,7 @@ const Run = {
     }
   },
 };
-// 장애물·졸병 위 점프 신호: 가까워지면 커지며 통통 튄다. 지나가면 사라진다
+
 function cueFor(o, t) {
   const P = G.players.find(p => p.z === o.z) || G.players[0];
   const dx = o.x - P.x;
@@ -1355,7 +1409,7 @@ function cueFor(o, t) {
   o.cue.position.set(o.x, (o.type === 'minion' ? 1.35 + (o.y || 0) : (o.h || 0.5) + 0.85) + Math.abs(Math.sin(t * 6)) * 0.18, o.z);
   if (o.cue2) { o.cue2.scale.copy(o.cue.scale); o.cue2.position.copy(o.cue.position); o.cue2.position.y += 0.62; o.cue2.visible = o.cue.visible; }
 }
-// 관문 열기: 짝꿍이 앞으로 달려가 기술을 쓴다. bonus면 보물 상자
+
 function openGate(p, g, bonus, t) {
   if (g.state === 'open' || g.state === 'opening') return;
   g.state = 'opening'; g.t0 = t; g.bonus = bonus;
@@ -1370,7 +1424,7 @@ function updSkill(p, t, dt) {
   const g = s.g;
   const tx = g.x - 0.9;
   if (k < 0.3) {
-    // 앞으로 돌진(아이를 앞질러 관문 앞까지)
+    
     const e = ease(k / 0.3);
     p.heroA.at(lerp(s.from.x, Math.max(tx, p.x + 0.6), e), Math.sin(e * PI) * 0.8, p.z + 0.25).set('jump', RUN_YAW, { jump: 'apex' });
   } else if (k < 0.65) {
@@ -1435,13 +1489,13 @@ function updGate(g, t, dt) {
   }
 }
 
-/* ==================================================================== */
-/* 2단계: 하늘 날기                                                        */
-/* ==================================================================== */
-const FLY_LO = 9, FLY_HI = 15.5;   // 앞줄 지붕(7~19) 높이를 난다
+
+
+
+const FLY_LO = 9, FLY_HI = 15.5;   
 const FLY_V = () => CONFIG.flySpeed || 8.2;
-// 숫자 고리(r17, GCompris planegame 방식): 아이 수학 레벨에 맞춰 순서대로 통과한다.
-// 고리 묶음마다 다음 숫자가 반드시 하나 있고, 나머지는 바로 옆 숫자로 헷갈리게 한다.
+
+
 function numSeqFor(lv) {
   const R = a => a[Math.floor(Math.random() * a.length)];
   if (lv <= 1) return { seq: [1, 2, 3, 4, 5, 6], mode: 1 };
@@ -1459,7 +1513,7 @@ function numTex(n, col) {
   g.font = `900 ${n >= 10 ? 128 : 160}px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineWidth = 14; g.strokeStyle = '#ffffff'; g.strokeText(String(n), 128, 140);
   g.fillStyle = '#1b3f8a'; g.fillText(String(n), 128, 140);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; KEEP.add(t);
   return (NUM_TEX[k] = t);
 }
 const NUM_RING_MAT = Wd.toy('#45c8ff', { metal: 0.45, rough: 0.2, emissive: '#1a8fe0', ei: 0.7 });
@@ -1469,7 +1523,7 @@ function numRing() {
   sp.scale.setScalar(1.25); sp.visible = false; m.add(sp); m.userData.badge = sp;
   return m;
 }
-// 다음 숫자에 가까운 헷갈리는 숫자들
+
 function numDecoys(t, d, n) {
   const out = [], ok = v => v >= 1 && v <= 10 && v !== t && !out.includes(v);
   for (const v of shuffle([t + d, t - d]).concat(shuffle([t + 2 * d, t + 1, t - 1, t + 2, t - 2]))) if (out.length < n && ok(v)) out.push(v);
@@ -1506,7 +1560,7 @@ const Fly = {
         const roll = r(), far = x / this.L;
         slot++;
         if (gatesLeft > 0 && x > 22 && slot % 2 === 0) {
-          // 숫자 고리 묶음: 위아래로 2개(레벨 4는 3개). 숫자는 가까이 왔을 때 정한다
+          
           gatesLeft--;
           const k = p.num.lv >= 4 ? 3 : 2, y0 = k === 3 ? FLY_LO + 0.8 + r() * 0.8 : FLY_LO + 0.8 + r() * 3.4;
           const rings = [];
@@ -1515,7 +1569,7 @@ const Fly = {
           continue;
         }
         if (roll < 0.22 && x < this.L - 30) {
-          // 고리 세 개가 물결 모양으로 이어진다. 셋 다 지나면 별 5개 더
+          
           chain++;
           const y0 = clamp(y, FLY_LO + 1.5, FLY_HI - 1.5), up = r() < 0.5 ? 1 : -1;
           for (let i = 0; i < 3; i++) {
@@ -1529,13 +1583,13 @@ const Fly = {
           out.push({ type: 'ring', x, y, z, mesh: m, done: false });
           for (let i = 0; i < 3; i++) STARS.add(x - 0.6 + i * 0.6, y, z);
         } else {
-          // 뒤로 갈수록 위아래로 떠다니는 구름이 많아진다
+          
           const m = add3(Wd.makeSadCloud(Math.floor(r() * 1000))); m.position.set(x, y, z); m.rotation.y = -0.5;
           const amp = r() < 0.3 + far * 0.5 ? 1.0 + r() * 0.8 : 0;
           out.push({ type: 'cloud', x, y, y0: clamp(y, FLY_LO + amp, FLY_HI - amp + 0.6), amp, ph: r() * 6, z, mesh: m, healed: false });
         }
       }
-      // 풍선에 매달린 아기 동물(길마다 둘)
+      
       for (const fx of [0.33, 0.7]) {
         let bx = this.L * fx + li * 6; while (out.some(o => Math.abs(o.x - bx) < 3)) bx += 2;
         const by = FLY_LO + 1 + r() * (FLY_HI - FLY_LO - 2), kind = Wd.BABIES[Math.floor(r() * Wd.BABIES.length)];
@@ -1545,7 +1599,7 @@ const Fly = {
       return out;
     });
     this.hearts = [];
-    // 날아가는 높이 주변 장식 구름(앞뒤로 지나가며 속도감을 준다)
+    
     this.deco = [];
     for (let x = -10; x < this.L + 60; x += 6 + Math.random() * 6) {
       const front = Math.random() < 0.35;
@@ -1563,7 +1617,7 @@ const Fly = {
     this.done = null; this.hinted = 0;
   },
   press() {},
-  // 숫자 고리 묶음: 가까이 오면 숫자를 정하고, 지나가면 맞았는지 본다
+  
   numGate(p, o, dx, t) {
     const N = p.num, doneSeq = N.i >= N.seq.length;
     if (!o.set && dx < 24) {
@@ -1591,7 +1645,7 @@ const Fly = {
         UI.prompt('star', '숫자 고리 완성! 별 +5', 'go'); this.comboT = t; say('num_done');
       } else say('num_w_' + rg.v, {}, { interrupt: true });
     } else {
-      // 틀린 숫자: 벌은 없고 그 고리만 흐려진다. 다음 숫자를 잠깐 보여 준다
+      
       REC.num(p, 'bad'); SFX.bump(); p.ring = 0; rg.m.scale.setScalar(0.7); rg.m.userData.badge.material.opacity = 0.35;
       N.show = true; N.miss = 0; say('num_wrong');
     }
@@ -1611,12 +1665,12 @@ const Fly = {
       else p.vy = Math.max(-4.2, p.vy - 11 * dt);
       p.y += p.vy * dt;
       if (this.done == null) { if (p.y < FLY_LO) { p.y = FLY_LO; p.vy = Math.max(0, p.vy); } if (p.y > FLY_HI) { p.y = FLY_HI; p.vy = Math.min(0, p.vy); } }
-      // 하트 자동 발사
+      
       if (this.done == null && t - p.lastHeart > 0.55) {
         p.lastHeart = t;
         const m = add3(Wd.makeHeartShot()); m.position.set(p.x + 0.4, p.y + 0.55, p.z); this.hearts.push({ m, li, life: 1.4 });
       }
-      // 별·고리·구름
+      
       for (const s of STARS.list) {
         if (!s.alive || s.z !== p.z) continue;
         if (Math.abs(s.x - p.x) < 0.7 && Math.abs(s.y - (p.y + 0.5)) < 0.8) gotStar(p, s);
@@ -1624,7 +1678,7 @@ const Fly = {
       for (const o of this.objs[li]) {
         const dx = o.x - p.x;
         if (o.type === 'ring' && !o.done && dx < 0 && dx > -0.6 && Math.abs(o.y - (p.y + 0.5)) < 1.1) {
-          // 연속으로 통과할수록 별이 늘어난다(최대 5개)
+          
           o.done = true; p.ring = (p.ring || 0) + 1; addCombo(p);
           const n = Math.min(5, 1 + p.ring);
           G.stars += n; UI.setCounts(); SFX.sparkle(); starBurst(V(o.x, o.y, o.z), 14 + n * 6); flyToHud(V(o.x, o.y, o.z), 'star', n);
@@ -1688,9 +1742,9 @@ function healCloud(o) {
   FX.burst(V(o.x, o.y, o.z), 24, { tile: T.heart, color: ['#ff9ce6', '#ffd1ec', '#ffffff'], size: 0.3, speed: 4, life: 0.9, grav: 1, k: 1.8 });
 }
 
-/* ---------- 로봇 합체 퍼즐(r15): 아이별 레벨 1~4, 문제 4개, 답은 모두 한 자리 숫자 ---------- */
-// 레벨은 아이마다 브라우저에 기억한다. 첫 번에 두 번 연속 맞히면 오르고, 한 문제에서 두 번 틀리면 내려간다.
-// 그림·숫자 식·음성 문장이 같은 내용을 말한다. 문제를 바꾸면 HTML 대사 목록(q2_*·q3_*)도 맞춘다.
+
+
+
 const QP = {
   count: { 1: [4, 5, 6, 7] },
   frame: { 2: [5, 6, 7, 8, 9] },
@@ -1708,20 +1762,20 @@ const QP = {
   take: { 4: [[6, 4], [7, 3], [8, 5], [9, 6], [7, 5], [8, 4]] },
   seq: { 2: [[1, 2, 3], [2, 3, 4], [4, 5, 6], [5, 6, 7]], 3: [[6, 5, 4], [9, 8, 7], [7, 6, 5], [3, 4, 5]], 4: [[2, 4, 6], [1, 3, 5], [3, 5, 7], [8, 6, 4]] },
   more: { 3: [[4, 2], [5, 3], [5, 4], [6, 3]], 4: [[7, 4], [8, 5], [6, 2], [9, 6], [7, 3]] },
-  // r17: 주사위 눈 한눈에 세기(GCompris smallnumbers), 마법 모자(magic-hat-plus/minus)
+  
   dice: { 1: [3, 4, 5, 6] },
   dice2: { 2: [[2, 3], [3, 3], [4, 2], [3, 4], [4, 4], [5, 3], [2, 5], [6, 2], [5, 4], [6, 3]] },
   hat: { 3: [[2, 1], [3, 1], [2, 2], [3, 2], [4, 2], [2, 3], [4, 3], [3, 3]], 4: [[4, 3], [5, 2], [5, 3], [4, 4], [6, 2], [5, 4], [6, 3]] },
   hatm: { 4: [[5, 2], [6, 3], [7, 2], [6, 4], [7, 3], [8, 3], [5, 3]] },
 };
-// 레벨마다 나올 문제 종류와 그 종류의 문제 묶음(레벨 번호)
+
 const QLV = {
   1: { count: 1, add: 1, sub: 1, dice: 1 },
   2: { frame: 2, add: 2, sub: 2, seq: 2, dice2: 2 },
   3: { add: 3, sub: 3, miss: 3, seq: 3, more: 3, hat: 3 },
   4: { miss: 4, take: 4, seq: 4, more: 4, sub: 3, hat: 4, hatm: 4 },
 };
-const QN = 4;   // 문제 수 = 로봇 부품 수(다리·몸·팔·머리)
+const QN = 4;   
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 const LVQ = Q.get('lv');
@@ -1732,10 +1786,10 @@ const LV = {
     const v = +Store.get('lv_' + kid.id, 0); if (v) return clamp(v, 1, 4);
     return clamp(CONFIG.quizStartLevel || 2, 1, 4);
   },
-  // 레벨이 바뀌면 풀이 이력을 비우고 새 레벨에서 다시 센다
+  
   set(kid, v) { if (LVQ) return; Store.set('lv_' + kid.id, v); Store.set('qh_' + kid.id, []); },
-  // 레벨 업 판단(r20): 레벨이 바뀐 뒤 푼 최근 다섯 문제 가운데 넷 이상을 첫 번에 맞히고, 그 다섯이 두 판 이상에 걸쳐 있어야 오른다.
-  // r19까지는 두 번 연속 맞히면 올라서 한 판에 두 단계가 올랐다. 내려가는 규칙(한 문제를 두 번 틀림)은 그대로다
+  
+  
   note(kid, first, play) {
     if (LVQ) return false;
     let h = Store.get('qh_' + kid.id, []); if (!Array.isArray(h)) h = [];
@@ -1744,7 +1798,7 @@ const LV = {
     return h.length >= LV_N && h.filter(x => x[0]).length >= LV_OK && new Set(h.map(x => x[1])).size >= 2;
   },
 };
-// 보기 넷: 정답 바로 옆 수(±1)를 먼저 넣고, 문제에 나온 수는 헷갈리지 않게 뺀다
+
 function numChoices(ans, avoid = []) {
   const set = new Set([ans]);
   const ok = v => v >= 1 && v <= 9 && !avoid.includes(v) && !set.has(v);
@@ -1753,7 +1807,7 @@ function numChoices(ans, avoid = []) {
   for (let v = 1; set.size < 4 && v <= 9; v++) if (!set.has(v)) set.add(v);
   return [...set].sort((a, b) => a - b);
 }
-// 한 문제 만들기. kind·item을 주면 그 문제(검증용)
+
 function buildQ(kind, it) {
   switch (kind) {
     case 'count': return { kind, n: it, ans: it, avoid: [], key: 'q_count' };
@@ -1788,7 +1842,7 @@ const COUNT_HINT = ['count', 'frame', 'add', 'sub', 'dice', 'dice2'];
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const DIE = (n, cls = '') => `<span class="die ${cls}">${Array.from({ length: 9 }, (_, k) => PIPS[n].includes(k) ? '<span class="it pip"></span>' : '<i></i>').join('')}</span>`;
 const HAT = '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="88" rx="56" ry="10" fill="#3a2466"/><path d="M28 86L34 22Q60 12 86 22L92 86Z" fill="#5b3a9e" stroke="#2a1850" stroke-width="4" stroke-linejoin="round"/><ellipse cx="60" cy="22" rx="26" ry="6" fill="#2a1850"/><rect x="31" y="62" width="58" height="12" fill="#ff5fa8"/><path d="M60 32l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#ffd23b"/></svg>';
-// 마법 모자: 별이 모자 속으로 떨어져 안 보인다. 더 들어가거나(덧셈) 빠져나온다(뺄셈)
+
 function hatPic(q) {
   const minus = q.kind === 'hatm', gap = 0.5;
   const st = (k, n, d, extra = '') => `<span class="it" style="--x:${(k - (n - 1) / 2) * 6.4}vmin;animation-delay:${d.toFixed(2)}s;${extra}">${SVG.star}</span>`;
@@ -1798,26 +1852,33 @@ function hatPic(q) {
   const inside = Array.from({ length: q.ans }, () => `<span class="it">${SVG.star}</span>`).join('');
   return `<span class="hatbox wait ${minus ? 'm' : ''}"><span class="fall">${g1}</span><span class="${minus ? 'out' : 'fall g2'}">${g2}</span><span class="inside">${inside}</span><span class="hat">${HAT}</span></span>`;
 }
+
+const HARD = {};
+function hardPush(kid, v) { const a = HARD[kid.id] = (HARD[kid.id] || []); a.push(v); if (a.length > 4) a.shift(); return a; }
 const Quiz = {
   start(B) {
     this.B = B; this.i = 0; this.done = false; this.wait = 0; this.used = new Set(); this.lastKind = {};
     this.log = []; this.saidConfirm = {};
-    // r27: 마법 모자 그림은 문제 음성이 실제로 나오기 시작할 때 움직인다(r26은 카드를 그리자마자 움직여, 둘이 할 때 "차례" 대사 뒤 문제를 읽는 동안 별이 이미 다 들어가 있었다)
+    
     if (!this.onVoice) { this.onVoice = e => { if (this.q && !this.done && e.detail === this.q.key) this.playHat(); }; addEventListener('mf-voice', this.onVoice); }
-    G.players.forEach(p => { p.lv = LV.get(p.kid); p.lv0 = p.lv; });
+    G.players.forEach(p => { p.lv = LV.get(p.kid); p.lv0 = p.lv; p.hardN = 0; });
     this.next(); UI.show('quiz');
   },
   who() { return G.players[this.i % G.players.length]; },
-  // 차례 지키기(r20). 둘이 키보드로 할 때: 숫자는 누구나 고를 수 있지만 차례인 아이가 자기 쪽 키를 눌러야 답이 정해진다.
-  // 둘이 터치로 할 때: 답 단추를 차례인 아이 쪽 절반에 띄운다. 혼자 할 때는 누르면 바로 답이다
-  needConfirm() { return G.players.length === 2 && !TOUCH; },
+  
+  
+  
+  
+  needConfirm() { return G.players.length === 2 && !TOUCH && !(this.turnNag != null && G.t - this.turnNag > 8 && absent(this.who(), this.turnG)); },
   select(v) {
-    if (this.lock || this.done || !this.q) return;
+    if (inputOff() || this.lock || this.done || !this.q || this.B.t < this.cool) return;
     const btn = $('quiz').querySelector(`button[data-v="${v}"]`);
-    if (!btn) { this.nag(); return; }                 // 보기에 없는 숫자는 오답으로 세지 않는다
-    if (btn.classList.contains('x')) return;          // 이미 틀린 보기
+    if (!btn) { this.nag(); return; }                 
+    if (btn.classList.contains('x')) return;          
     if (!this.needConfirm()) { this.answer(v); return; }
     const p = this.who();
+    
+    if (this.sel != null && v !== this.sel && this.B.t - this.selAt < 1.5) { const w = $('quiz').querySelector('.who'); if (w) { w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge'); } return; }
     this.sel = v; this.selAt = this.B.t;
     $('quiz').querySelectorAll('.ch button').forEach(b => b.classList.toggle('sel', b === btn));
     SFX.tap(v % 6);
@@ -1826,28 +1887,29 @@ const Quiz = {
     if (!this.saidConfirm[p.kid.id]) { this.saidConfirm[p.kid.id] = true; say('quiz_confirm', {}, { interrupt: false }); }
   },
   confirm(side) {
-    if (this.lock || this.done || !this.q) return;
+    if (inputOff() || this.lock || this.done || !this.q || this.B.t < this.cool) return;
     if (!this.needConfirm() || this.sel == null) { this.nag(); return; }
     const p = this.who();
-    if (side !== p.side) {                             // 차례가 아닌 쪽: 차례 표시만 흔든다
+    if (side !== p.side) {                             
       const w = $('quiz').querySelector('.who'); if (w) { w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge'); }
       SFX.tap(0); return;
     }
-    if (this.B.t - this.selAt < 0.3) return;           // 마구 누르다가 바로 정해지지 않게
+    if (this.B.t - this.selAt < 0.3) return;           
     const v = this.sel; this.sel = null; this.answer(v);
   },
   next() {
     const p = this.who();
     const q = this.q = makeQ(p.lv, this.lastKind[p.kid.id], this.used);
     this.lastKind[p.kid.id] = q.kind; this.used.add(q.id); q.lv = p.lv;
-    this.wrong = 0; this.lock = false; this.askedAt = this.B.t; this.lvUp = false; this.sel = null; this.selAt = 0;
+    this.wrong = 0; this.lock = false; this.askedAt = this.B.t; this.lvUp = false; this.sel = null; this.selAt = 0; this.cool = 0;
+    this.turnG = G.t; this.turnNag = null;
     this.render();
     voicePrep([q.key]);
     if (G.players.length === 2) say('puzzle_turn', { kid: p.kid }, { interrupt: false });
     say(q.key, {}, { interrupt: false });
   },
   playHat() { const box = $('quiz').querySelector('.hatbox.wait'); if (box) box.classList.remove('wait'); },
-  // 다시 보기: 별이 모자에 들어가고 나오는 장면을 처음부터 다시 보여 준다
+  
   replayHat() {
     const box = $('quiz').querySelector('.hatbox'); if (!box || !this.q) return;
     const tmp = document.createElement('span'); tmp.innerHTML = hatPic(this.q);
@@ -1896,9 +1958,9 @@ const Quiz = {
   answer(v) {
     if (this.lock || this.done || !this.q) return;
     const btn = $('quiz').querySelector(`button[data-v="${v}"]`);
-    if (btn && btn.classList.contains('x')) return;   // 이미 틀린 보기
+    if (btn && btn.classList.contains('x')) return;   
     const p = this.who();
-    if (Voice.cur && Voice.cur.key === this.q.key) Voice.stop();   // 답을 정했으면 아직 읽던 문제는 끊는다(r27)
+    if (Voice.cur && Voice.cur.key === this.q.key) Voice.stop();   
     this.playHat();
     $('quiz').querySelectorAll('.ch button.sel').forEach(b => b.classList.remove('sel'));
     $('qTip').classList.remove('go');
@@ -1907,7 +1969,7 @@ const Quiz = {
       if (btn) btn.classList.add('ok');
       const qm = $('quiz').querySelector('.qm'); if (qm) { qm.textContent = v; qm.classList.add('done'); }
       SFX.select(); SFX.sparkle();
-      // 첫 번에 맞히면 별 3개, 두 번째면 1개
+      
       const bonus = this.wrong === 0 ? 3 : this.wrong === 1 ? 1 : 0;
       if (bonus) { G.stars += bonus; UI.setCounts(); flyToHud(V(ROBO_X, 2.2, 0.5), 'star', bonus); }
       $('qTip').textContent = this.wrong === 0 ? '첫 번에 정답! 별 +3' : bonus ? '정답! 별 +1' : '정답!';
@@ -1917,23 +1979,27 @@ const Quiz = {
         const b = $('qLv'); if (b) { b.textContent = `레벨 ${p.lv}`; b.classList.add('up'); }
         say('quiz_levelup', {}, { interrupt: false });
       }
+      if (this.wrong < 2) hardPush(p.kid, false);
       this.log.push({ kid: p.kid.id, kind: this.q.kind, ans: this.q.ans, wrong: this.wrong, lv: p.lv });
       REC.quiz(p, this.q, this.wrong, this.q.lv);
       this.B.attachPart(this.i);
       this.i++;
       this.wait = this.B.t + (this.lvUp ? 3.2 : 2.2);
     } else {
-      this.wrong++; SFX.bump();
+      this.wrong++; SFX.bump(); this.cool = this.B.t + 1.0;   
       if (btn) { btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no', 'x'); }
       if (this.wrong === 1) { say('quiz_retry'); $('qTip').textContent = '다시 생각해 봐요'; }
       else if (this.wrong === 2) {
         say(COUNT_HINT.includes(this.q.kind) ? 'quiz_wrong2' : 'quiz_hint'); this.hint();
         $('qTip').textContent = '힌트를 봐요';
-        if (p.lv > 1) { p.lv--; LV.set(p.kid, p.lv); }
+        
+        
+        const hs = hardPush(p.kid, true);
+        if (hs.filter(Boolean).length >= 2 && p.lv > 1) { p.lv--; LV.set(p.kid, p.lv); HARD[p.kid.id] = []; }
       } else { const b = $('quiz').querySelector(`button[data-v="${this.q.ans}"]`); if (b) b.classList.add('glow'); }
     }
   },
-  // 두 번 틀리면 문제 종류에 맞는 힌트를 보여 준다
+  
   hint() {
     const q = this.q, el = $('quiz');
     const count = items => items.forEach((it, k) => setTimeout(() => { if (this.q !== q) return; it.classList.add('hl'); it.setAttribute('data-n', k + 1); SFX.tap(k % 6); }, 350 + k * 450));
@@ -1949,7 +2015,7 @@ const Quiz = {
     } else if (q.kind === 'seq') {
       el.querySelectorAll('.lk').forEach((lk, k) => setTimeout(() => { if (this.q !== q) return; lk.setAttribute('data-d', (q.d > 0 ? '+' : '−') + Math.abs(q.d)); SFX.tap(k); }, 300 + k * 500));
     } else if (q.kind === 'hat' || q.kind === 'hatm') {
-      // 모자를 투명하게 해서 속에 있는 별을 하나씩 센다
+      
       const box = el.querySelector('.hatbox'); box.classList.add('peek');
       count([...box.querySelectorAll('.inside .it')]);
     } else if (q.kind === 'more') {
@@ -1965,14 +2031,19 @@ const Quiz = {
       if (this.i >= QN) { this.done = true; UI.show('quiz', false); }
       else this.next();
     }
-    // 소리를 껐거나 음성이 없으면 문제 음성을 기다리지 않고 모자 그림을 시작한다
+    
     if (!this.done && this.B.t - this.askedAt > 1.2 && (Voice.idle() || this.B.t - this.askedAt > 15)) this.playHat();
     if (!this.done && !this.lock && this.B.t - this.askedAt > 14) { this.askedAt = this.B.t; say(this.q.key); }
-    // 숫자를 골라 놓고 기다리면 한 번 더 알려 준다
+    
     if (!this.done && !this.lock && this.sel != null && this.B.t - this.selAt > 7) { this.selAt = this.B.t - 0.3; say('quiz_confirm', {}, { interrupt: false }); }
+    
+    if (!this.done && !this.lock && G.players.length === 2 && !TOUCH && this.turnNag == null && G.t - this.turnG > 10 && ACT[this.who().side] < this.turnG) {
+      this.turnNag = G.t; say('puzzle_turn', { kid: this.who().kid }, { interrupt: false });
+      const w = $('quiz').querySelector('.who'); if (w) { w.classList.remove('nudge'); void w.offsetWidth; w.classList.add('nudge'); }
+    }
   },
 };
-// 단계 메달: 부딪힌 횟수(한 사람 평균)로 1~3개
+
 function medalOf(hits, n) { const h = hits / n; return h <= 1 ? 3 : h <= 3 ? 2 : 1; }
 function showMedal(stage, title) {
   const n = G.players.length, hits = G.players.reduce((a, p) => a + (p.hits || 0), 0), m = medalOf(hits, n);
@@ -1986,21 +2057,21 @@ function showMedal(stage, title) {
   return m;
 }
 
-/* ==================================================================== */
-/* 3단계(r23, r24): 졸병 추격. 덧셈·뺄셈으로 졸병이 숨은 집과 층을 찾는다      */
-/* ==================================================================== */
-// 집 찾기(r23): 집 열 채가 1번부터 10번까지 한 줄로 서 있다(옆으로 누운 수직선). 졸병이 S번 집에 들어갔다가 뒷길로 b칸 옮겨 숨는다.
-// 층 찾기(r24): 10층 건물이 서 있다(위로 선 수직선). 졸병이 S층 발코니에 나왔다가 안에서 b층 올라가거나 내려가 숨는다.
-// 한 번 누를 때마다 한 칸(한 층)씩 가며 세고(이어 세기), 맞는 곳에서 문을 두드린다. 틀려도 벌은 없고 처음 자리로 돌아간다.
-// 둘이 할 때는 문제마다 한 아이가 옮기고 다른 아이가 두드린다. 혼자 할 때는 맞는 곳에서 기다리면 두드린다.
-// 한 판에 집 찾기 CONFIG.chaseRounds문제 뒤에 층 찾기 CONFIG.floorRounds문제를 잇는다.
-// 문제를 바꾸면 HTML 대사 목록(ch_*·fl_*)도 맞춘다. "2번 집"은 "이번 집"으로 들려 출발 자리로 쓰지 않는다.
+
+
+
+
+
+
+
+
+
 const CH_N = 10, CH_D = 1.5, CH_Z = -2.0, CH_TZ = 0.8;
 const chX = n => (n - (CH_N + 1) / 2) * CH_D;
-const FL_X = chX(CH_N) + 10, FL_H = 1.0, FL_W = 2.6, FL_D = 1.6, FL_DOOR = -0.62;   // 건물 자리, 층 높이, 발코니 문 위치
-const FL_KX = FL_X + 0.66, FL_KZ = CH_Z + FL_D / 2 + 0.78, FL_BZ = CH_Z + FL_D / 2 + 0.18;   // 리프트(아이들) 자리, 발코니에 서는 자리
+const FL_X = chX(CH_N) + 10, FL_H = 1.0, FL_W = 2.6, FL_D = 1.6, FL_DOOR = -0.62;   
+const FL_KX = FL_X + 0.66, FL_KZ = CH_Z + FL_D / 2 + 0.78, FL_BZ = CH_Z + FL_D / 2 + 0.18;   
 const flY = n => (n - 1) * FL_H;
-// [출발 자리, 칸 수]. 레벨은 아이 수학 레벨(1~4)을 그대로 쓴다. 뺄셈(뒤로·아래로 가기)은 레벨 3부터
+
 const CH_POOL = {
   add: {
     1: [[1, 2], [3, 1], [3, 2], [1, 3], [4, 1], [1, 1]],
@@ -2031,10 +2102,10 @@ function houseTex(n) {
   g.lineWidth = 16; g.strokeStyle = '#1b3f8a'; g.stroke();
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1b3f8a';
   g.font = `900 ${n >= 10 ? 130 : 164}px 'Apple SD Gothic Neo','Malgun Gothic',sans-serif`; g.fillText(String(n), 128, 140);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; KEEP.add(t);
   return (HOUSE_TEX[n] = t);
 }
-// 장난감 집: 벽·지붕·문(경첩으로 열린다)·지붕 위 번호판
+
 function makeHouse(n) {
   const g = new THREE.Group(), col = HOUSE_COL[n - 1];
   const wall = new THREE.Mesh(H_GEO.wall, Wd.toy(col, { rough: 0.55, coat: 0.3 })); wall.position.y = 0.8; wall.castShadow = true; wall.receiveShadow = true;
@@ -2051,7 +2122,7 @@ function makeHouse(n) {
   g.userData = { hinge, sign, open: 0, want: 0, glow: false, s0: 0.95 };
   return g;
 }
-// 10층 장난감 건물(r24): 층마다 색이 다른 블록, 발코니 문(경첩), 왼쪽에 층 번호판
+
 function makeTower() {
   const g = new THREE.Group(), floors = [];
   for (let n = 1; n <= CH_N; n++) {
@@ -2075,7 +2146,7 @@ function makeTower() {
   g.userData.floors = floors;
   return g;
 }
-// 아이들이 타는 리프트(층 찾기): 한 번 누르면 한 층 오르내린다
+
 function makeLift() {
   const g = new THREE.Group();
   const top = new THREE.Mesh(T_GEO.lift, Wd.toy('#ffffff', { rough: 0.3, coat: 1 })); top.position.y = 0.05; top.castShadow = true;
@@ -2083,15 +2154,15 @@ function makeLift() {
   g.add(top, glow);
   return g;
 }
-// 바닥 화살표(r28): 위 단서 띠의 화살표와 같은 모양·색. 한 번 누를 때마다 지나온 칸 사이에 하나씩 놓인다
+
 const STEP_TEX = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
   g.beginPath(); g.moveTo(10, 46); g.lineTo(64, 46); g.lineTo(64, 18); g.lineTo(118, 64); g.lineTo(64, 110); g.lineTo(64, 82); g.lineTo(10, 82); g.closePath();
   g.fillStyle = '#ffd23b'; g.fill(); g.lineWidth = 9; g.lineJoin = 'round'; g.strokeStyle = '#1b3f8a'; g.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; KEEP.add(t); return t;
 })();
 const CH_ARROW = '<svg viewBox="0 0 100 100"><path d="M10 38h44V14l38 36-38 36V62H10z" fill="currentColor" stroke="#1b3f8a" stroke-width="7" stroke-linejoin="round"/></svg>';
-// 이번 판에 할 문제 차례(r27). 기본은 판마다 집 찾기와 층 찾기를 번갈아 한쪽만 한다(한 판을 줄이려고)
+
 function chasePlan(peek) {
   const nh = Math.max(0, CONFIG.chaseRounds | 0), nf = Math.max(0, CONFIG.floorRounds | 0), m = CONFIG.chaseMode || 'alternate';
   const H = Array(nh).fill('house'), F = Array(nf).fill('floor');
@@ -2112,7 +2183,7 @@ const Chase = {
     this.houses = Array.from({ length: CH_N }, (_, i) => { const h = add3(makeHouse(i + 1)); h.position.set(chX(i + 1), 0, CH_Z); return h; });
     this.tower = add3(makeTower()); this.tower.position.set(FL_X, 0, CH_Z);
     this.lift = add3(makeLift()); this.lift.visible = false;
-    // 지금 있는 층을 노랗게 비추는 띠(아이 키가 한 층보다 커서 어느 층인지 헷갈리지 않게)
+    
     this.band = add3(new THREE.Mesh(new THREE.PlaneGeometry(FL_W + 0.16, FL_H), new THREE.MeshBasicMaterial({ color: '#ffe14d', transparent: true, opacity: 0.42, depthWrite: false }))); this.band.visible = false;
     this.min = Wd.makeMinion(); slimShadows(this.min); add3(this.min.root);
     this.M = { x: chX(1) - 5, y: 0, z: -0.55, s: 1.45, st: 'walk', vis: true, yaw: PI / 2, from: 0, to: 0, dur: 1, inside: false };
@@ -2120,7 +2191,7 @@ const Chase = {
     this.peek = Wd.BABIES.map(k => { const b = add3(Wd.makeBaby(k)); b.visible = false; return b; });
     this.freeKind = pickOne(Wd.BABIES); this.freeB = add3(Wd.makeBaby(this.freeKind)); this.freeB.visible = false; this.freeB.scale.setScalar(1.5);
     this.marks = []; this.pk = null;
-    // r29: 하늘 단계 끝에서 고른 쪽(G.stage3)을 한다. 그냥 들어왔으면(시험) 예전처럼 번갈아
+    
     const nh = Math.max(0, CONFIG.chaseRounds | 0) || 2, nf = Math.max(0, CONFIG.floorRounds | 0) || 2;
     this.plan = G.stage3 === 'house' ? Array(nh).fill('house') : G.stage3 === 'floor' ? Array(nf).fill('floor') : chasePlan();
     if (!this.plan.length) this.plan = ['house'];
@@ -2131,12 +2202,13 @@ const Chase = {
     this.pos = 1; this.tx = this.mode === 'floor' ? FL_KX : chX(1); this.ty = 0; this.hop0 = 0; this.mv = null; this.hops = 0; this.lastHop = -9; this.R = null;
     this.trav = false; this.run = false; this.landed = false; this.tx0 = 0;
     this.done = null; this.asked = 0; this.dwell = 0; this.popT = -9; this.nagT = -9; this.cEl = null; this.dEl = null;
+    this.pt = [0, 0]; this.gone = null; this.autoK = false;   
     if (this.mode === 'floor') { this.M.x = FL_X + 6; this.lift.visible = true; }
     $('chase').innerHTML = '';
     Music.start('fly');
     UI.show('hudTop'); UI.setCounts();
     UI.card('3', '졸병을 찾아라', 'xenos');
-    say(this.mode === 'floor' ? 'intro_floor' : 'intro_chase');   // r27: 층 찾기로 시작하면 그 소개만(도입을 7초 안으로)
+    say(this.mode === 'floor' ? 'intro_floor' : 'intro_chase');   
     this.howto();
     this.set('wait');
   },
@@ -2145,7 +2217,7 @@ const Chase = {
   line(id) { return (this.fl ? 'floor_' : 'chase_') + id; },
   howto() { sayOnce(this.line(G.players.length === 2 ? 'howto2' : 'howto1'), {}, { interrupt: false }); },
   set(st) { this.st = st; this.st0 = this.t; },
-  // 집 찾기는 옆으로 통통 뛰어 한 칸, 층 찾기는 리프트가 한 층 오르내린다
+  
   moveTo(n, dur = 0.26, h = 0.45) {
     const fl = this.fl;
     this.mv = { a0: fl ? this.ty : this.tx, a1: fl ? flY(n) : chX(n), t0: this.t, dur: fl ? Math.max(0.3, dur) : dur, h: fl ? 0 : h, fl };
@@ -2153,22 +2225,22 @@ const Chase = {
   },
   clearMarks() { for (const m of this.marks) del3(m); this.marks.length = 0; },
   clearSteps() { for (const m of this.steps || []) del3(m); this.steps = []; },
-  // 한 칸(한 층) 갈 때마다 지나온 사이에 화살표를 놓는다(r28). 위 단서 띠의 화살표와 하나씩 짝이 된다
+  
   addStep(from, to) {
     const m = add3(new THREE.Sprite(new THREE.SpriteMaterial({ map: STEP_TEX, transparent: true, depthWrite: false })));
     m.material.rotation = this.fl ? (to > from ? PI / 2 : -PI / 2) : to > from ? 0 : PI;
     if (this.fl) m.position.set(FL_X + FL_W / 2 + 0.45, (flY(from) + flY(to)) / 2 + 0.5, CH_Z + FL_D / 2 + 0.3);
-    else m.position.set((chX(from) + chX(to)) / 2, 0.5, CH_TZ + 1.6);   // 아이들 발 앞쪽 보도에
+    else m.position.set((chX(from) + chX(to)) / 2, 0.5, CH_TZ + 1.6);   
     m.scale.setScalar(this.fl ? 0.7 : 1.0); m.userData.t0 = this.t;
     (this.steps = this.steps || []).push(m);
   },
-  // 레벨 1(r28): 졸병이 옮겨 가는 칸마다 그 집(층)에서 먼지가 일고 번호판이 통 튄다
+  
   puffAt(n) {
     const u = this.slots()[n - 1].userData; u.bump = this.t;
     const at = this.fl ? V(FL_X + FL_DOOR, flY(n) + 0.5, FL_BZ) : V(chX(n), 1.1, CH_Z + 0.75);
     dust(at, 10); sparkle(at, '#ffffff', 6, { speed: 1.5 });
   },
-  // 두 번 틀리면 처음 자리부터 칸마다 숫자 표를 놓아 준다
+  
   showMarks() {
     const R = this.R; if (this.marks.length) return;
     for (let i = 1; i <= R.b; i++) {
@@ -2178,10 +2250,13 @@ const Chase = {
       s.userData.y0 = s.position.y; this.marks.push(s);
     }
   },
-  // 다음 문제로. 집 찾기에서 층 찾기로 바뀌면 먼저 건물로 옮겨 간다
+  
   next() { if (this.plan[this.round] !== this.mode) this.set('travel'); else this.startRound(); },
   startRound() {
-    const two = G.players.length === 2, mover = G.players[this.round % G.players.length], knocker = two ? G.players[(this.round + 1) % 2] : mover;
+    const two = G.players.length === 2;
+    let mover = G.players[this.round % G.players.length], knocker = two ? G.players[(this.round + 1) % 2] : mover;
+    
+    if (two && this.gone != null) { const me = G.players.find(p => p.side !== this.gone); if (me) mover = knocker = me; }
     const lv = LV.get(mover.kid), tag = this.fl ? 'fl' : 'ch';
     let kinds = Object.keys(CH_POOL).filter(k => CH_POOL[k][lv]);
     if (kinds.length > 1 && this.lastKind) kinds = kinds.filter(k => k !== this.lastKind);
@@ -2192,7 +2267,7 @@ const Chase = {
     this.hops = 0; this.clearMarks(); this.clearSteps(); for (const h of this.slots()) h.userData.glow = false;
     const M = this.M; M.st = 'walk'; M.y = 0; M.s = 1.45;
     if (this.fl) {
-      // 층 찾기: 건물 1층 문으로 뛰어 들어간 뒤 S층 발코니에 잠깐 나온다
+      
       M.z = -0.3; M.vis = !M.inside; M.x = clamp(M.x, FL_X - 8, FL_X + 8);
       M.from = M.x; M.to = FL_X + FL_DOOR; M.dur = M.inside ? 0.1 : Math.max(0.6, Math.abs(M.to - M.from) / 10);
     } else {
@@ -2201,16 +2276,24 @@ const Chase = {
     }
     this.set('show'); this.renderHud(); UI.show('chase');
     voicePrep([this.R.key]);
-    if (two) say(this.line('turn'), { kid: mover.kid }, { interrupt: false });
+    if (two && mover !== knocker) say(this.line('turn'), { kid: mover.kid }, { interrupt: false });
   },
   hopSound(i) { if (this.fl) tone(784 + i * 40, 0.14, { type: 'sine', vol: 0.2 }); else tone(170, 0.1, { type: 'sine', to: 90, vol: 0.3 }); SFX.tap(i % 6); },
   press(side) {
+    if (side === 0 || side === 1) this.pt[side] = this.t;
     if (this.st !== 'ask') return;
-    if (G.players.length === 2) { const p = playerOf(side); if (!p) return; if (p === this.R.mover) this.hop(); else this.knock(); }
-    else if (side === -1) this.knock();   // 혼자 할 때 스페이스바는 바로 똑똑(r27)
+    if (G.players.length === 2) {
+      const p = playerOf(side), R = this.R;
+      if (p && p === R.mover) R.mNag = null;
+      if (this.gone != null && p && p.side === this.gone) this.gone = null;   
+      if (R.mover === R.knocker) { if (!p) this.knock(); else if (p === R.mover) this.hop(); return; }   
+      if (!p) return;
+      if (p === R.mover) this.hop(); else this.knock();
+    }
+    else if (side === -1) this.knock();   
     else this.hop();
   },
-  // 혼자 할 때 화면 오른쪽 아래 "똑똑" 단추(r27). 기다리면 저절로 두드리는 것은 그대로 둔다
+  
   knockBtn(on) {
     if (on && !this.kb) {
       const b = this.kb = document.createElement('button'); b.id = 'knockBtn'; b.innerHTML = `<i>${SVG.tap}</i><span>똑똑</span>`;
@@ -2220,25 +2303,25 @@ const Chase = {
     if (this.kb) { this.kb.classList.toggle('on', on); this.kb.classList.toggle('ready', on && this.hops > 0 && !this.mv); }
   },
   exit() { if (this.kb) { this.kb.remove(); this.kb = null; } },
-  // 한 칸(한 층) 가기. 끝을 넘어가면 처음 자리로 돌아온다
+  
   hop() {
     const R = this.R, t = this.t;
     if (this.mv || t - this.lastHop < 0.22) return;
     const n = this.pos + R.dir;
     this.lastHop = t;
     if (n < 1 || n > CH_N) { this.clearSteps(); (this.fl ? this.statF : this.stat).over++; this.hops = 0; this.moveTo(R.S, 0.55, 0.9); SFX.bump(); say(this.line('over')); this.renderHud(); return; }
-    if (Voice.cur && Voice.cur.key === R.key) Voice.stop();   // 움직이기 시작했으면 아직 읽던 문제는 끊고 세기를 들려준다(r27)
+    if (Voice.cur && Voice.cur.key === R.key) Voice.stop();   
     this.addStep(this.pos, n);
     this.hops++; this.moveTo(n); if (this.fl) SFX.charge(Math.min(1, this.hops / 7)); else SFX.jump(); this.popT = t;
     say('num_w_' + Math.min(10, this.hops), {}, { interrupt: true });
     this.renderHud();
   },
-  knock() {
-    if (this.st !== 'ask' || this.mv) return;
+  knock(auto) {
+    if (this.st !== 'ask' || this.mv || (!auto && inputOff())) return;
     if (this.hops === 0) { if (this.t - this.nagT > 3) { this.nagT = this.t; SFX.tap(0); } return; }
-    this.dwell = 0; this.kn = 0; this.set('knock');
+    this.dwell = 0; this.kn = 0; this.autoK = !!auto; this.set('knock');
   },
-  // 문 앞(안쪽)과 문 밖에 서는 자리
+  
   doorAt(n) { return this.fl ? V(FL_X + FL_DOOR, flY(n) + 0.07, FL_BZ) : V(chX(n), 0, -0.4); },
   right() {
     const R = this.R, M = this.M, at = this.doorAt(R.T), st = this.fl ? this.statF : this.stat;
@@ -2255,8 +2338,11 @@ const Chase = {
   },
   wrong() {
     const R = this.R;
-    R.wrong++; (this.fl ? this.statF : this.stat).bad++; this.slots()[this.pos - 1].userData.want = 1;
-    this.pk = { b: this.peek[(this.stat.bad + this.statF.bad - 1) % this.peek.length], n: this.pos, back: false };
+    
+    R.wrong++; if (!this.autoK) (this.fl ? this.statF : this.stat).bad++; this.slots()[this.pos - 1].userData.want = 1;
+    
+    this.peekN = (this.peekN || 0) + 1;
+    this.pk = { b: this.peek[(this.peekN - 1) % this.peek.length], n: this.pos, back: false };
     SFX.bump(); say('baby_nothere');
     this.set('wrong'); UI.prompt();
   },
@@ -2264,7 +2350,7 @@ const Chase = {
     this.done = this.t; SFX.fanfare(); confetti(V(this.free.x, 3.2, 0.4), 70);
     G.stars += 5; G.saved++; UI.setCounts(); (G.babies = G.babies || []).push(this.freeKind);
     flyToHud(V(this.free.x, 1, this.free.z), 'star', 5); flyToHud(V(this.free.x, 1, this.free.z), 'baby', 1);
-    G.players.forEach(p => { p.hits = this.stat.bad + this.statF.bad; });   // 메달: 틀리게 두드린 횟수로 정한다
+    G.players.forEach(p => { p.hits = this.stat.bad + this.statF.bad; });   
     showMedal('chase', '3단계 메달'); say('chase_end', {}, { interrupt: false });
     $('chase').innerHTML = ''; UI.show('chase', false);
     this.set('end');
@@ -2273,7 +2359,7 @@ const Chase = {
     const R = this.R, el = $('chase'); if (!R) { el.innerHTML = ''; return; }
     const two = G.players.length === 2, unit = this.fl ? '층' : '번';
     const tile = (v, cls = '') => `<span class="hs ${cls}">${v}<small>${unit}</small></span>`;
-    // 화살표는 칸 수만큼 보여 주고, 한 번 누를 때마다 하나씩 노랗게 켠다(r28: r27은 틀린 뒤에만 켜서 "화살표 하나 = 한 칸"이 안 보였다)
+    
     const nAr = this.st === 'show' ? R.shown : R.b, onN = R.solved ? R.b : this.st === 'show' ? 0 : Math.min(this.hops, R.b);
     const ars = Array.from({ length: nAr }, (_, i) => `<i class="ar${i < onN ? ' on' : ''}">${CH_ARROW}</i>`).join('');
     const q = R.solved ? tile(R.T, 'ok') : '<span class="hs q">?</span>';
@@ -2282,7 +2368,7 @@ const Chase = {
     el.classList.toggle('sub', R.dir < 0); el.classList.toggle('floor', this.fl);
     el.innerHTML = `${turn}<div class="clue">${tile(R.S)}${ars}${q}</div>${eq}`;
   },
-  // 머리 위 숫자(지금까지 간 칸 수)와 혼자 할 때의 기다림 고리
+  
   labels() {
     const box = $('labels');
     if (!this.cEl || !this.cEl.isConnected) {
@@ -2304,7 +2390,7 @@ const Chase = {
     }
     UI.show('labels');
   },
-  // 졸병이 집에 들어가거나(집 찾기) 건물에 들어가 S층 발코니에 나왔다가 들어가는(층 찾기) 장면. 끝나면 묻는다
+  
   show(k, t) {
     const R = this.R, M = this.M, d = M.dur;
     let th;
@@ -2325,7 +2411,7 @@ const Chase = {
         if (j >= 1) { M.inside = true; SFX.pop(); }
         return;
       }
-      // 여기부터는 건물 안. d0: 안에 들어간 때부터 센 시간
+      
       if (R.d0 == null) R.d0 = k;
       const q = k - R.d0, at = this.doorAt(R.S), u = F[R.S - 1].userData;
       u.want = q > 0.3 && q < 1.75 ? 1 : 0;
@@ -2341,9 +2427,9 @@ const Chase = {
   update(dt) {
     const t = this.t, k = t - this.st0, R = this.R, M = this.M, two = G.players.length === 2;
     let fl = this.fl;
-    if (this.st === 'wait') { if ((k > 1.4 && Voice.idle()) || k > 12) this.startRound(); }   // 안내가 끝난 뒤 첫 문제(r27)
+    if (this.st === 'wait') { if ((k > 1.4 && Voice.idle()) || k > 12) this.startRound(); }   
     else if (this.st === 'travel') {
-      // 집 찾기가 끝나고 층 찾기 건물로 옮겨 간다: 졸병이 먼저 달려가 1층 문으로 들어가고 아이들이 따라간다
+      
       const D = 2.4, j = k01(k / D);
       if (!this.trav) { this.trav = true; this.tx0 = this.tx; M.vis = true; M.st = 'walk'; M.yaw = PI / 2; M.y = 0; M.z = -0.3; M.s = 1.45; M.x = clamp(M.x, chX(1), FL_X - 9); M.from = M.x; say('intro_floor'); $('chase').innerHTML = ''; }
       const mj = k01(k / 1.5), ej = k01((k - 1.5) / 0.35);
@@ -2355,13 +2441,27 @@ const Chase = {
     else if (this.st === 'show') this.show(k, t);
     else if (this.st === 'ask') {
       if (Voice.idle() && t - this.asked > 12 && t - this.lastHop > 5) { this.asked = t; say(R.key, {}, { interrupt: false }); }
-      if (!two && this.hops > 0 && !this.mv) { this.dwell = k01((t - this.lastHop - 1.2) / 2.0); if (this.dwell >= 1) this.knock(); }
+      
+      if (two && R.mover !== R.knocker) {
+        const pm = this.pt[R.mover.side], pk = this.pt[R.knocker.side];
+        
+        
+        if (this.hops === 0 && !this.mv && pm < this.asked && t - this.asked > 12) {
+          if (R.mNag == null) { R.mNag = t; say(this.line('turn'), { kid: R.mover.kid }, { interrupt: false }); }
+          else if (t - R.mNag > 8) { this.gone = R.mover.side; R.mover = R.knocker; this.renderHud(); SFX.select(); }
+        }
+        
+        else if ((this.hops > 0 && !this.mv && t - this.lastHop > 12 && t - pk > 12) || (pk < this.asked && t - this.asked > 25)) { this.gone = R.knocker.side; R.knocker = R.mover; this.renderHud(); SFX.select(); }
+      }
+      const solo = !two || R.mover === R.knocker;
+      
+      if (solo && this.hops > 0 && !this.mv) { this.dwell = k01((t - this.lastHop - 3) / 5); if (this.dwell >= 1) this.knock(true); }
       else this.dwell = 0;
-      if (two && this.hops > 0 && t - this.lastHop > 7 && t - this.nagT > 9) { this.nagT = t; say(this.line('nag')); }
+      if (!solo && this.hops > 0 && t - this.lastHop > 7 && t - this.nagT > 9) { this.nagT = t; say(this.line('nag')); }
       const u = fl ? '층' : '칸', w = fl ? '층' : '집';
       const side = fl ? ' side' : '';
-      this.knockBtn(!two);
-      if (two) UI.prompt(this.hops ? 'tap' : 'jump', this.hops ? `맞는 ${w}이면 ${R.knocker.kid.name} 대원이 똑똑!` : `${R.mover.kid.name} 대원, 한 ${u}씩 가요!`, (this.hops ? 'go' : '') + side);
+      this.knockBtn(solo);
+      if (!solo) UI.prompt(this.hops ? 'tap' : 'jump', this.hops ? `맞는 ${w}이면 ${R.knocker.kid.name} 대원이 똑똑!` : `${R.mover.kid.name} 대원, 한 ${u}씩 가요!`, (this.hops ? 'go' : '') + side);
       else UI.prompt(this.hops ? 'tap' : 'jump', this.hops ? `맞으면 ${TOUCH ? '똑똑 단추' : '스페이스로 똑똑'}, 기다려도 돼요` : `${TOUCH ? '화면을 ' : ''}한 번 누르면 한 ${u}!`, side + (this.kb ? ' kb' : ''));
     } else if (this.st === 'knock') {
       this.knockBtn(false);
@@ -2370,7 +2470,7 @@ const Chase = {
       if (k > 0.6) { if (this.pos === R.T) this.right(); else this.wrong(); }
     } else if (this.st === 'right') {
       this.knockBtn(false);
-      // 문이 열리고 졸병이 깜짝 놀라 튀어나온다. 층 찾기에서는 발코니에서 뛰어내려 달아난다
+      
       const at = this.doorAt(R.T), runTo = (fl ? FL_X : chX(CH_N)) + 7;
       if (k < 1.3) { M.st = 'ko'; if (!fl) { const j = k01(k / 0.35); M.z = lerp(CH_Z + 0.2, -0.4, j); M.y = Math.sin(PI * j) * 0.7; } }
       else {
@@ -2389,7 +2489,7 @@ const Chase = {
       if (this.last && k > (fl ? 2.3 : 1.7) && this.free) this.finish();
       else if (!this.last && k > 2.6) { this.round++; this.next(); }
     } else if (this.st === 'wrong') {
-      // 빈집·빈 층: 아기 동물이 얼굴을 내밀고 "여기 아니에요"
+      
       const P = this.pk, at = this.doorAt(P.n);
       if (k < 1.5) {
         P.b.visible = true; P.b.rotation.y = Math.sin(k * 5) * 0.4;
@@ -2403,15 +2503,15 @@ const Chase = {
       }
       if (k > 2.1) { this.set('ask'); this.lastHop = t; this.asked = t; }
     } else if (this.st === 'end') {
-      // 되찾은 상자가 열리고 아기 동물이 나온다. 졸병은 제노스에게 달아난다
+      
       M.st = 'walk'; M.yaw = PI / 2; M.x += 9 * dt; M.vis = M.x < (fl ? FL_X : chX(CH_N)) + 7;
       this.chest.userData.lid.rotation.x = -1.9 * ease((k - 0.3) / 0.5);
       const b = this.freeB; b.visible = k > 0.55;
       if (b.visible) { b.position.set(this.free.x, 0.5 + Math.abs(Math.sin((k - 0.55) * 5)) * 0.5, this.free.z + 0.25); b.rotation.y = Math.sin(t * 3) * 0.5; }
       if (talkDone(t - this.done, 3.8, 10)) go(nextOr(Battle));
     }
-    fl = this.fl;   // 옮겨 가기가 방금 끝났으면 여기서부터 층 찾기 자리로 그린다
-    // 팀 옮기기
+    fl = this.fl;   
+    
     if (this.mv) {
       const m = this.mv, j = k01((t - m.t0) / m.dur), v = lerp(m.a0, m.a1, easeInOut(j));
       if (m.fl) this.ty = v; else this.tx = v;
@@ -2422,10 +2522,10 @@ const Chase = {
     G.players.forEach((p, i) => {
       let x, y, z;
       if (fl) { x = FL_KX + (two ? (i ? 0.36 : -0.36) : 0); y = this.ty + 0.1; z = FL_KZ; }
-      else { x = this.tx + (two ? (i ? 0.5 : -0.5) : -0.48); y = this.hop0; z = CH_TZ; }   // 문을 가리지 않게 문 옆에 선다
+      else { x = this.tx + (two ? (i ? 0.5 : -0.5) : -0.48); y = this.hop0; z = CH_TZ; }   
       if (this.st === 'travel') z = lerp(CH_TZ, FL_KZ, cm);
       p.x = x; p.y = y; p.z = z; p.kidA.at(x, y, z); p.kidA.g.visible = true;
-      if (!p.kidA.sv && !p.kidA.sq) p.kidA.g.scale.setScalar(lerp(KID_S, 1.05, cm));   // 층 찾기에서는 조금 작게(한 층 높이에 가깝게)
+      if (!p.kidA.sv && !p.kidA.sq) p.kidA.g.scale.setScalar(lerp(KID_S, 1.05, cm));   
       if (this.st === 'knock') p.kidA.set('attack', fl ? -PI / 2 - 0.55 : PI + (i ? 0.3 : -0.3), { atk: k01(k / 0.5) });
       else if (joy) p.kidA.set('cheer', i ? -0.15 : 0.15);
       else if (this.st === 'travel' && this.run) p.kidA.set('run', RUN_YAW);
@@ -2433,7 +2533,7 @@ const Chase = {
       else p.kidA.set('hero', fl ? -0.45 : face * 0.5);
       const low = y < 0.4;
       p.blob.visible = low; p.blob.position.set(x, 0.035, z); p.blob.scale.setScalar(1.25 * (1 - 0.3 * k01(y)));
-      // 짝꿍은 집 줄 양 끝(집 찾기), 건물 양옆(층 찾기)에서 응원한다
+      
       const hx = lerp(i ? chX(CH_N) + 1.3 : chX(1) - 1.3, FL_X + (i ? 3.1 : -3.1), cm), hz = lerp(CH_TZ - 0.2, 0.4, cm);
       p.heroA.at(hx, 0, hz).set(joy ? 'cheer' : this.st === 'travel' && this.run ? 'run' : 'idle', this.st === 'travel' && this.run ? RUN_YAW : i ? -0.55 : 0.55);
       p.blobH.visible = true; p.blobH.position.set(hx, 0.035, hz); p.blobH.scale.setScalar(1.15);
@@ -2442,10 +2542,10 @@ const Chase = {
     this.band.visible = this.lift.visible && (this.st === 'ask' || this.st === 'knock' || this.st === 'show' && R && R.in);
     this.band.position.set(FL_X, this.ty + FL_H / 2, CH_Z + FL_D / 2 + 0.012);
     const mr = this.min.root; mr.visible = M.vis; mr.scale.setScalar(M.s); mr.position.set(M.x, M.y, M.z); mr.rotation.y = M.st === 'ko' ? k * 11 : M.yaw; Wd.poseMinion(this.min, M.st, t);
-    // 별 상자: 졸병이 머리 위로 들고 다닌다. 마지막에 떨어뜨린다
+    
     if (this.free) { this.chest.visible = true; this.chest.scale.setScalar(0.85); this.chest.position.set(this.free.x, 0, this.free.z); this.chest.rotation.y = 0; }
     else { this.chest.visible = M.vis; this.chest.scale.setScalar(0.55 * M.s / 1.45); this.chest.position.set(M.x, M.y + 1.22 * M.s / 1.45, M.z); this.chest.rotation.y = mr.rotation.y; }
-    const cur = (this.st === 'ask' || this.st === 'knock') && !this.mv ? this.slots()[this.pos - 1] : null;   // 지금 서 있는 집·층은 번호판을 키운다
+    const cur = (this.st === 'ask' || this.st === 'knock') && !this.mv ? this.slots()[this.pos - 1] : null;   
     for (const h of this.houses.concat(this.tower.userData.floors)) {
       const u = h.userData; u.open = lerp(u.open, u.want, Math.min(1, dt * 12)); u.hinge.rotation.y = -u.open * 2.0;
       const bump = u.bump != null && t - u.bump < 0.35 ? 1 + 0.35 * Math.sin(PI * (t - u.bump) / 0.35) : 1;
@@ -2453,27 +2553,27 @@ const Chase = {
     }
     (this.steps || []).forEach(m => { const a = k01((t - m.userData.t0) / 0.2); m.material.opacity = a; });
     this.marks.forEach((m, i) => { m.position.y = m.userData.y0 + Math.abs(Math.sin(t * 4 - i * 0.6)) * 0.12; });
-    // 카메라: 집 찾기는 집 열 채와 양 끝 짝꿍이, 층 찾기는 1층부터 지붕까지 다 보이는 거리
+    
     const tanH = Math.tan(BASE_FOV * PI / 360);
     const hx = this.st === 'travel' ? this.tx0 * 0.1 : fl ? 0 : this.tx * 0.1;
-    // r27: 양 끝 짝꿍(집 줄 밖 1.3칸, 집보다 2.6 앞)까지 몸 전체가 들어오는 거리. r26은 집 줄만 맞춰 짝꿍이 가장자리에서 잘렸다
+    
     const distH = Math.max(11.5, (chX(CH_N) + 3.0) / (tanH * camera.aspect), (chX(CH_N) + 2.3 + Math.abs(hx)) / (tanH * camera.aspect) + 2.6), distF = Math.max(6.2 / tanH, 4.6 / (tanH * camera.aspect));
-    // 층 찾기(r27): 조금 물러나 낮게 보아 건물 양옆 짝꿍의 발까지 들어오게 한다
+    
     camTo(V(lerp(hx, FL_X + 0.1, cm), lerp(3.5, 5.0, cm), CH_Z + lerp(distH, distF * 1.1, cm)), V(lerp(hx, FL_X + 0.1, cm), lerp(1.3, 4.85, cm), CH_Z + 0.6), t === 0);
     cam.k = 4;
     this.labels();
   },
 };
 
-/* ==================================================================== */
-/* 3단계(r29): 졸병을 잡아라. 구멍에서 튀어나오는 졸병을 직접 눌러 잡는다(두더지 잡기)  */
-/* ==================================================================== */
-// 구멍 여섯 개가 한 줄로 있다. 폰·마우스는 튀어나온 졸병을 직접 누르고, 키보드는 자기 쪽 키를 누르면 자기 쪽에 나온 졸병을 잡는다.
-// 둘이 할 때는 왼쪽 구멍 셋이 첫째, 오른쪽 셋이 둘째 아이 몫이다. 놓쳐도 벌은 없다. 가끔 금빛 졸병(별 3개)이 나온다.
-// 판마다 집 찾기 → 층 찾기 → 졸병 잡기를 돌아가며 한다(stage3Pick, CONFIG.stage3).
-// r30: 구멍 여섯을 앞줄 셋·뒷줄 셋으로 엇갈려 놓는다(폰에서 누를 자리가 넓다). 둘이 하면 왼쪽 셋·오른쪽 셋이 각자 짝꿍 색 테두리
+
+
+
+
+
+
+
 const WH_Z = 0.4, WH_UP = 0.05, WH_DOWN = -1.15;
-const WH_POS = [[-3.5, -0.8], [-2.1, 0.8], [-0.7, -0.8], [0.7, 0.8], [2.1, -0.8], [3.5, 0.8]];   // [x, z 차이] 뒷줄(-)·앞줄(+)
+const WH_POS = [[-3.5, -0.8], [-2.1, 0.8], [-0.7, -0.8], [0.7, 0.8], [2.1, -0.8], [3.5, 0.8]];   
 const WH_GEO = { hole: new THREE.CircleGeometry(0.62, 40), rim: new THREE.TorusGeometry(0.64, 0.08, 10, 40), hit: new THREE.SphereGeometry(0.92, 12, 8) };
 const WH_HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
 const WH_RAY = new THREE.Raycaster();
@@ -2484,7 +2584,7 @@ function makeHole(col) {
   g.add(hole, rim);
   return g;
 }
-// 3단계 고르기(r29): 판마다 집 찾기 → 층 찾기 → 졸병 잡기 차례로. CONFIG.stage3: 'rotate'(기본), 'chase'(찾기만), 'whack'(잡기만)
+
 function stage3Pick() {
   const m = CONFIG.stage3 || 'rotate';
   if (m === 'whack') { G.stage3 = 'whack'; return Whack; }
@@ -2527,7 +2627,7 @@ const Whack = {
     UI.header(`${who}<small class="whT">${this.done == null ? left : ''}</small>`);
     this._hud = this.score.join(',') + '|' + left;
   },
-  // 폰·마우스: 누른 자리에 튀어나온 졸병이 있으면 잡는다. 이 장면에서는 화면 반쪽 누르기를 쓰지 않는다
+  
   click(x, y) {
     if (this.startAt == null || this.done != null) return true;
     camera.updateMatrixWorld();
@@ -2539,8 +2639,8 @@ const Whack = {
     else SFX.tap(0);
     return true;
   },
-  // 키보드: 자기 쪽(혼자면 아무 쪽)에 다 올라온 졸병 가운데 가장 먼저 나온 것을 잡는다.
-  // r30: 올라오는 순간(rise)은 잡히지 않고, 헛누름 뒤 0.45초는 누름을 받지 않는다(마구 두드리기로 다 잡히지 않게)
+  
+  
   press(side) {
     if (this.startAt == null || this.done != null) return;
     const two = G.players.length === 2, s = two ? Math.max(0, side) : 0, t = this.t;
@@ -2559,23 +2659,23 @@ const Whack = {
     flyToHud(pos, 'star', n); starBurst(pos, h.gold ? 24 : 12, { speed: 4 });
     SFX.pop(); SFX.hit(); hitStop(0.04); shake(0.1); ring(V(h.x, 0.06, h.z), h.gold ? '#ffe14d' : '#ffffff', 1.6, 0.35);
     this.atk[pi] = t; p.kidA.bump(3);
-    // 아이 손에서 하트(금 졸병이면 별빛)가 날아가 맞힌다
+    
     const m = add3(Wd.makeHeartShot(h.gold ? '#ffd23b' : p.hero.glow || '#ff5fa8', 0.3));
     this.shots.push({ m, t0: t, from: V(p.x + (p.x < 0 ? 0.4 : -0.4), 1.1, p.z), to: V(h.x, 0.95, h.z + 0.2), gold: h.gold });
     if (Math.random() < 0.35) say('whack_yay' + (1 + Math.floor(Math.random() * 3)));
     this.renderHud();
   },
-  screenOf(h) { camera.updateMatrixWorld(); return toScreen(V(h.x, 0.7, h.z + 0.2)); },   // 시험용(봇)
+  screenOf(h) { camera.updateMatrixWorld(); return toScreen(V(h.x, 0.7, h.z + 0.2)); },   
   spawn() {
     const two = G.players.length === 2, t = this.t;
-    // 둘이 할 때는 양쪽에 번갈아 낸다(공평하게)
+    
     let side = two ? 1 - this.lastSide : 0;
     let free = this.holes.filter(h => h.st === 'down' && (!two || h.side === side));
     if (!free.length && two) { side = 1 - side; free = this.holes.filter(h => h.st === 'down' && h.side === side); }
     if (!free.length) return;
     this.lastSide = side;
     const h = pickOne(free);
-    const k = k01((t - this.startAt) / this.T);   // 뒤로 갈수록 조금 빨리 들어간다
+    const k = k01((t - this.startAt) / this.T);   
     h.st = 'rise'; h.t0 = t; h.upFor = rand(1.5, 2.0) - 0.4 * k; h.gold = Math.random() < 0.12;
     h.rig.root.traverse(o => { if (o.isMesh) { if (!o.userData.mat0) o.userData.mat0 = o.material; o.material = h.gold && o.userData.mat0 !== WH_HIT_MAT && o.userData.mat0.color && o.userData.mat0.color.getHex() === 0x6cc957 ? this.goldMat : o.userData.mat0; } });
     this.spawned++; this.stat.n++;
@@ -2583,7 +2683,7 @@ const Whack = {
   },
   update(dt) {
     const t = this.t, two = G.players.length === 2;
-    // 안내가 끝나면(길어도 6초) 시작
+    
     if (this.startAt == null && t > 1.2 && (Voice.idle() || t > 6)) { this.startAt = t; this.next = t + 0.4; }
     const playing = this.startAt != null && this.done == null && t - this.startAt < this.T;
     if (playing && t >= this.next) {
@@ -2602,7 +2702,7 @@ const Whack = {
       Wd.poseMinion(h.rig, h.st === 'ko' ? 'ko' : 'walk', t + h.i);
       if (h.st === 'up' && h.gold && Math.random() < 0.15) sparkle(V(h.x, 1.0, h.z), '#fff2a8', 1, { speed: 1 });
     }
-    // 날아가는 하트: 0.16초에 걸쳐 살짝 포물선으로 날아가 맞힌 자리에서 터진다
+    
     this.shots = this.shots.filter(s => {
       const k = (t - s.t0) / 0.16;
       if (k >= 1) { del3(s.m); FX.burst(s.to, 10, { tile: s.gold ? T.star : T.heart, color: s.gold ? ['#ffe14d', '#fff6b0'] : ['#ff9ce6', '#ffd1ec', '#ffffff'], size: 0.28, speed: 3.2, life: 0.5, k: 1.6 }); return false; }
@@ -2611,7 +2711,7 @@ const Whack = {
       if (Math.random() < 0.7) FX.emit({ pos: s.m.position.clone(), vel: V(0, 0.3, 0), life: 0.3, size: 0.16, tile: T.spark, color: s.gold ? '#fff2a8' : '#ffd1ec', k: 1.5 });
       return true;
     });
-    // 아이들은 양 끝에서 지켜보다가 잡을 때 팔을 휘두른다. r30: 카메라 쪽으로 더 돌려 얼굴이 보이게
+    
     G.players.forEach((p, i) => {
       const x = two ? (i ? 5.0 : -5.0) : -5.0, yaw = (two && i) ? -(PI / 2 - 0.75) : PI / 2 - 0.75, kz = WH_Z + 1.9;
       p.x = x; p.y = 0; p.z = kz; p.kidA.at(x, 0, kz); p.kidA.g.visible = true;
@@ -2625,24 +2725,24 @@ const Whack = {
     const left = this.startAt == null ? this.T : Math.max(0, Math.ceil(this.T - (t - this.startAt)));
     if (this._hud !== this.score.join(',') + '|' + left) this.renderHud();
     if (playing) UI.prompt('tap', TOUCH ? '튀어나온 졸병을 톡!' : two ? '내 쪽에 나오면 내 키를 콩!' : '나오면 콩! 마우스로 눌러도 돼요', 'go');
-    // 끝: 시간이 다 되고 구멍이 다 비면
+    
     if (this.done == null && this.startAt != null && t - this.startAt >= this.T && this.holes.every(h => h.st === 'down')) {
       this.done = t; UI.prompt(); SFX.fanfare(); confetti(V(0, 3.2, 0.5), 60);
-      // 메달: 한 사람이 잡은 수로(10마리 이상 3개, 6마리 이상 2개)
+      
       G.players.forEach((p, i) => { const s = this.score[i]; p.hits = s >= 10 ? 0 : s >= 6 ? 2 : 5; });
       showMedal('whack', '3단계 메달'); say('whack_end', {}, { interrupt: false });
       this.renderHud();
     }
     if (this.done != null && talkDone(t - this.done, 3.6, 9)) go(nextOr(Battle));
-    const tanH = Math.tan(BASE_FOV * PI / 360), dz = Math.max(10.6, 6.6 / (tanH * camera.aspect) + 1.9);   // 양 끝 아이들(±5.0)까지 들어오는 거리
+    const tanH = Math.tan(BASE_FOV * PI / 360), dz = Math.max(10.6, 6.6 / (tanH * camera.aspect) + 1.9);   
     camTo(V(0, 3.6, WH_Z + dz), V(0, 0.6, 0), t === 0);
     cam.k = 4;
   },
 };
 
-/* ==================================================================== */
-/* r30: 자유 놀이 끝 화면                                                   */
-/* ==================================================================== */
+
+
+
 const FreeEnd = {
   enter() {
     REC.finish('win'); bankPlay();
@@ -2673,11 +2773,11 @@ const FreeEnd = {
   press() { if (this.t < 1.5 || wipe) return; if (Day.left() <= 0) { go(Bye); return; } SFX.select(); startFree(); },
 };
 
-/* ==================================================================== */
-/* r30: 아기 동물 도감과 놀이터                                              */
-/* ==================================================================== */
+
+
+
 const ZOO_RAY = new THREE.Raycaster();
-// 도감 카메라(z 10.6)에서 깊이 z의 아기 동물이 몸째 보이는 x 반폭(r30 마감)
+
 const zooHalfW = z => Math.min(3, Math.max(0.8, (10.6 - z) * Math.tan(camera.fov * Math.PI / 360) * camera.aspect - 0.75));
 const Zoo = {
   enter() {
@@ -2727,7 +2827,7 @@ const Zoo = {
     for (const o of this.babies) {
       if (t > o.nextT) {
         o.nextT = t + rand(1.5, 3.5); o.tz = clamp(o.z + rand(-0.8, 0.8), 3.8, 6.6);
-        // r30 마감: 화면 가장자리에서 몸이 잘리지 않게 그 깊이에서 보이는 폭 안에서만 걷는다(좁은 화면일수록 좁게)
+        
         const hw = zooHalfW(o.tz);
         o.tx = clamp(o.x + rand(-1.4, 1.4), -hw, hw);
       }
@@ -2743,9 +2843,9 @@ const Zoo = {
 };
 tapBtn($('zooBack'), () => { SFX.tap(0); go(Title); });
 
-/* ==================================================================== */
-/* 마지막 단계: 제노스                                                     */
-/* ==================================================================== */
+
+
+
 const XPOS = V(8.6, 0, -0.6);
 const ROBO_X = 4.4;
 const ghostMat = new THREE.MeshBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0.3, depthWrite: false });
@@ -2758,15 +2858,15 @@ function gooBall() {
   return g;
 }
 const THREAT = ['windup', 'aim', 'summon', 'attack'];
-const JUMP_NOW = 0.6;    // 공격이 도착하기 이 시간 안에 뛰면 피한다(점프 체공 약 0.69초). 이때 신호가 초록으로 바뀐다
-// 공격 순서(r16): 쿵 → 끈적이 공 → 졸병 돌격 → 쿵쿵 두 번 → 공 두 개씩 → 빠른 쿵 → 졸병 돌격(빠르게) → 공 세 개씩, 그다음은 4번째부터 되풀이
+const JUMP_NOW = 0.6;    
+
 const PATTERN = ['wave', 'goo', 'rush', 'wave2', 'goo2', 'fast', 'rush', 'goo3'];
 const PAT_LOOP = 3;
 const GOO_GAPS = { goo: [0], goo2: [0, 0.85], goo3: [0, 0.75, 1.3] };
 const ATK_VOICE = { wave: 'battle_watch', goo: 'goo_warn', rush: 'minion_warn2', wave2: 'double_warn', goo2: 'goo_many', fast: 'fast_warn', goo3: 'goo_many' };
-const RUSH_V = 4.4;       // 돌격 졸병 빠르기
-const DIZZY_CAP = 0.25;   // 한 번 어지러울 때 깎을 수 있는 체력 비율(네 번쯤 공격을 피하면 끝난다. r26까지 0.17로 여섯 번)
-// 합체 박자(r25): 판정 앞뒤 시간(초), 시작 전에 세는 박 수, 악보(L 왼쪽 아이, R 오른쪽 아이, B 큰 구슬, X 혼자 할 때, . 쉼)
+const RUSH_V = 4.4;       
+const DIZZY_CAP = 0.25;   
+
 const RH_WIN = 0.28, RH_LEAD = 4;
 const RH_CHART = { 1: 'X.X.XX.XX.X.XXXB', 2: 'L.L.R.R.LRLRB.BB' };
 const Battle = {
@@ -2779,7 +2879,7 @@ const Battle = {
     const X = xenos(); add3(X.root); X.root.position.copy(XPOS); X.root.scale.setScalar(2.0); X.root.rotation.y = -PI / 2 + 0.5; X.root.position.y = 0;
     this.hp = this.max = G.players.length === 2 ? CONFIG.battleHits2P : CONFIG.battleHits1P;
     this.st = 'intro'; this.st0 = 0; this.cycle = 0; this.hurt = -9; this.waves = []; this.shots = []; this.balls = []; this.stompQ = []; this.saidAtk = {};
-    // 머리 위 신호: 빨강 '!'(기다려요) → 초록 '!'(지금 점프)
+    
     this.signs = G.players.map(() => { const s = add3(Wd.makeSign('!', '#ff4f6a')); s.scale.setScalar(0.001); return s; });
     this.signsGo = G.players.map(() => { const s = add3(Wd.makeSign('!', '#2fbf4f')); s.scale.setScalar(0.001); return s; });
     Music.start('battle');
@@ -2788,11 +2888,11 @@ const Battle = {
     UI.card(chasePlan(true).length ? '4' : '3', '제노스를 막아라', 'xenos');
     say('intro_boss'); say('xenos_intro', {}, { interrupt: false }); sayOnce('battle_howto3', {}, { interrupt: false });
     this.robot = null; this.ghost = null; this.merged = false; this.beam = null; this.boomed = false; this.gooSaid = false; this.rushers = [];
-    // 제노스 발밑 보라 마법진과 빛
+    
     this.circle = add3(Wd.makeMagicCircle()); this.circle.position.set(XPOS.x, 0.03, XPOS.z); this.circle.scale.setScalar(6.5);
-    this.plight = add3(new THREE.PointLight('#b06cff', 40, 14, 1.6)); this.plight.position.set(XPOS.x - 1.4, 2.4, XPOS.z + 2.8);   // r27: 배에서 조금 떨어뜨려 몸통이 하얗게 타지 않게
-    grade.uniforms.vig.value = 0.46; bloom.strength = 0.5;   // 무대 느낌: 가장자리를 조금 더 어둡게, 빛 번짐을 조금 더
-    // 구한 아기 동물들이 뒤에서 응원한다
+    this.plight = add3(new THREE.PointLight('#b06cff', 40, 14, 1.6)); this.plight.position.set(XPOS.x - 1.4, 2.4, XPOS.z + 2.8);   
+    grade.uniforms.vig.value = 0.46; bloom.strength = 0.5;   
+    
     this.fans = (G.babies || []).slice(0, 6).map((k, i) => { const b = add3(Wd.makeBaby(k)); b.position.set(-0.6 - (i % 3) * 0.6, 0, (i < 3 ? 0.45 : -0.45)); b.rotation.y = PI / 2 - 0.4; return b; });
   },
   set(st) { this.st = st; this.st0 = this.t; },
@@ -2809,7 +2909,7 @@ const Battle = {
       this.shoot(p);
       return;
     }
-    // 그 밖에는 점프: 땅이면 점프, 공중이면 2단 점프, 2단 점프까지 썼으면 착지하자마자 뛴다
+    
     if (p.y <= 0.001) this.jump(p);
     else if (!airJump(p)) p.buf = this.t;
   },
@@ -2821,7 +2921,7 @@ const Battle = {
     this.shots.push({ m: a, from: a.position.clone(), t0: this.t }, { m: b, from: b.position.clone(), t0: this.t, power: true, hero: p.hero });
     p.heroAtk = this.t;
   },
-  // 아이마다 가장 먼저 도착할 공격까지 남은 시간
+  
   etaOf(p) {
     let e = Infinity;
     for (const w of this.waves) if (!w.hit.has(p)) e = Math.min(e, (Math.hypot(p.x - XPOS.x, p.z - XPOS.z) - w.r) / w.v);
@@ -2844,14 +2944,14 @@ const Battle = {
     });
     return anyNow;
   },
-  // 도착 순간 판정: 공중에 있으면 피한다
+  
   resolve(p) {
     if (p.y > 0.05) this.dodged(p); else hitPlayer(p, 'battle');
   },
   dodged(p) {
     REC.boss(p, 'dodge');
     G.stars++; UI.setCounts(); starTone(p); starBurst(V(p.x, p.y + 0.8, p.z), 12); flyToHud(V(p.x, 1, p.z), 'star', 1);
-    // 피한 순간(r21): 아주 잠깐 느려지고 발밑에 짝꿍 색 고리, 휙 소리
+    
     hitStop(0.1, 0.3); ring(V(p.x, 0.06, p.z), p.hero.glow, 2.0, 0.45); ring(V(p.x, p.y + 0.6, p.z), '#ffffff', 1.2, 0.3, true);
     tone(600, 0.16, { type: 'sine', to: 1500, vol: 0.12 }); p.kidA.bump(2.5);
     addCombo(p);
@@ -2862,22 +2962,28 @@ const Battle = {
     this.dmg = 0; this.set('dizzy'); say('battle_now'); setTimeout(() => say('xenos_dizzy'), 900);
     hitStop(0.06); UI.flash(0.18); ring(V(XPOS.x - 0.4, 2.4, XPOS.z + 0.6), '#fff2a8', 3.2, 0.5, true);
   },
-  // 다음 공격 고르기
+  
   nextAttack() {
     const c = this.cycle, kind = PATTERN[c < PATTERN.length ? c : PAT_LOOP + (c - PAT_LOOP) % (PATTERN.length - PAT_LOOP)];
     this.atk = kind;
     if (!this.saidAtk[kind]) { this.saidAtk[kind] = true; say(ATK_VOICE[kind]); }
     this.set(kind.startsWith('goo') ? 'aim' : kind === 'rush' ? 'summon' : 'windup');
   },
-  // 체력이 다 닳으면: 로봇 합체 퍼즐
+  
   startPuzzle() {
     this.set('puzzle'); UI.prompt(); UI.show('boss', false); REC.mark('quiz');
     G.medals = G.medals || {}; G.medals.battle = medalOf(G.players.reduce((a, p) => a + (p.hits || 0), 0), G.players.length);
     const A = G.players[0].hero, B = (G.players[1] || G.players[0]).hero;
-    const rig = makeRobot(A, B);
+    
+    const rkey = A.id + ':' + B.id;
+    if (!ROBOTS[rkey]) {
+      const ghost = makeRobot(A, B);
+      ghost.root.traverse(o => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; } });
+      ROBOTS[rkey] = { rig: makeRobot(A, B), ghost };
+    }
+    const { rig, ghost } = ROBOTS[rkey];
+    for (const j of [rig.legL.hp, rig.legR.hp, rig.spine, rig.armL.sh, rig.armR.sh, rig.head]) j.scale.setScalar(1);
     this.robot = actor().use(rig).at(ROBO_X, 0, 0.3).set('hero', 0.35);
-    const ghost = makeRobot(A, B);
-    ghost.root.traverse(o => { if (o.isMesh) { o.material = ghostMat; o.castShadow = false; } });
     this.ghost = actor().use(ghost).at(ROBO_X, 0, 0.3).set('hero', 0.35); this.ghost.phase = this.robot.phase;
     rig.root.traverse(o => { if (o.isMesh) o.visible = false; });
     const meshesOf = js => js.flatMap(j => j.children.filter(c => c.isMesh));
@@ -2900,7 +3006,7 @@ const Battle = {
   },
   update(dt) {
     const t = this.t, X = xenos(), st = this.st, k = t - this.st0;
-    // 무대 빛(r21): 힘을 모으면 밝아지고, 맞으면 번쩍, 어지러우면 깜빡인다
+    
     if (this.plight) {
       const charge = st === 'windup' || st === 'aim' || st === 'summon' ? ease(k / 1.0) : 0;
       const hurt = k01(1 - (t - this.hurt) / 0.18);
@@ -2909,13 +3015,13 @@ const Battle = {
       this.plight.color.set(hurt > 0.01 ? '#ffd9f4' : '#b06cff');
       if (st === 'dizzy' || st === 'idle') X.root.scale.setScalar(2.0 * (1 + 0.035 * Math.sin(hurt * PI)));
     }
-    // 제노스 상태
+    
     if (st === 'intro') { Wd.poseXenos(X, 'idle', t); if (talkDone(t, 4, 14)) this.set('idle'); }
     else if (st === 'idle') {
       Wd.poseXenos(X, t - this.hurt < 0.25 ? 'hurt' : 'idle', t);
       if (k > (this.cycle ? 1.2 : 0.6)) { SFX.charge(0.2); this.nextAttack(); }
     } else if (st === 'windup') {
-      // 몸을 부풀린다(뒤로 갈수록 짧아진다)
+      
       const W = this.cycle >= 4 ? 0.85 : 1.1;
       Wd.poseXenos(X, 'windup', t, ease(k / W));
       if (k > W) {
@@ -2924,7 +3030,7 @@ const Battle = {
         this.waveV = this.atk === 'fast' ? 12 : 8.5;
       }
     } else if (st === 'aim') {
-      // 끈적이 공: 팔을 들어 올렸다가 아이마다 정한 간격으로 던진다
+      
       Wd.poseXenos(X, 'windup', t, ease(k / 0.9) * 0.7);
       if (k > 0.95) {
         const gaps = GOO_GAPS[this.atk] || [0];
@@ -2936,7 +3042,7 @@ const Battle = {
         this.set('attack'); SFX.whoosh();
       }
     } else if (st === 'attack') {
-      // 쿵: 정한 시각마다 발을 굴러 충격파를 보낸다
+      
       const sq = this.stompQ, si = this.stompI;
       if (si < sq.length && k >= sq[si] - 0.05) {
         const e = (k - sq[si]) / 0.35;
@@ -2953,7 +3059,7 @@ const Battle = {
         this.toDizzy();
       }
     } else if (st === 'summon') {
-      // 졸병 돌격: 아이마다 졸병 둘이 차례로 달려온다. 가까이 왔을 때 점프하면 밟고 넘는다
+      
       Wd.poseXenos(X, 'windup', t, ease(k / 0.9) * 0.6);
       if (k > 0.95) {
         const gap = this.cycle >= 5 ? 1.0 : 1.35;
@@ -2992,7 +3098,7 @@ const Battle = {
       X.root.scale.setScalar(Math.max(0.6, 2.0 - k * 0.7));
       if (talkDone(k, 3, 8)) go(nextOr(Win));
     }
-    // 충격파
+    
     for (let i = this.waves.length - 1; i >= 0; i--) {
       const w = this.waves[i];
       w.r += w.v * dt; w.m.scale.set(w.r, w.r, w.v > 10 ? 2.2 : 1.6); w.m.material.opacity = 0.9 * (1 - k01((w.r - 10) / 4));
@@ -3003,12 +3109,12 @@ const Battle = {
       }
       if (w.r > far + 1.2) { del3(w.m); this.waves.splice(i, 1); }
     }
-    // 위험 신호와 안내
+    
     if (THREAT.includes(this.st)) {
       const now = this.showSigns(t, true);
       UI.prompt('jump', now ? '지금 점프!' : '잘 보고 기다려요!', now ? 'go' : 'warn');
     }
-    // 돌격 졸병: 도착 순간 공중이면 밟고(다시 튀어 오른다), 땅이면 부딪힌다
+    
     for (const m of this.rushers) {
       if (t < m.t0 || m.st === 'done') continue;
       const R0 = m.rig.root; R0.visible = true;
@@ -3025,7 +3131,7 @@ const Battle = {
         if (R0.position.y < -1.5) { m.st = 'done'; R0.visible = false; }
       }
     }
-    // 마법진·빛·응원
+    
     if (this.circle) {
       this.circle.rotation.z = t * 0.4;
       const calm = this.st === 'puzzle' || this.st === 'rhythm' || this.st === 'final' || this.st === 'flee';
@@ -3034,7 +3140,7 @@ const Battle = {
       if (!calm && Math.random() < 0.5) FX.emit({ pos: V(XPOS.x + rand(-3, 3), 0.1, XPOS.z + rand(-2.5, 2.5)), vel: V(0, rand(1, 2.5), 0), life: 1.2, size: 0.18, tile: T.spark, color: '#c48cff', k: 2 });
       this.fans.forEach((b, i) => { b.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.25; });
     }
-    // 끈적이 공
+    
     for (let i = this.balls.length - 1; i >= 0; i--) {
       const b = this.balls[i], e = (t - b.t0) / 1.05;
       if (e < 0) continue;
@@ -3049,7 +3155,7 @@ const Battle = {
         del3(b.m); this.balls.splice(i, 1);
       }
     }
-    // 탄
+    
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i], e = (t - s.t0) / 0.38, to = V(XPOS.x - 0.6, 2.4, XPOS.z + 0.4);
       s.m.position.lerpVectors(s.from, to, ease(e)); s.m.position.y += Math.sin(k01(e) * PI) * 0.8; s.m.rotation.z += dt * 10;
@@ -3062,12 +3168,12 @@ const Battle = {
           if (Math.random() < 0.3) say('xenos_hit' + (1 + Math.floor(Math.random() * 5)));
           $('bossFill').style.width = (this.hp / this.max) * 100 + '%';
           if (this.hp <= 0 && this.st !== 'puzzle' && this.st !== 'rhythm') this.startPuzzle();
-          // 한 번 어지러울 때 체력의 DIZZY_CAP만큼만 깎인다
+          
           else if (this.st === 'dizzy' && (this.dmg = (this.dmg || 0) + 0.5) >= this.max * DIZZY_CAP) { this.set('idle'); UI.prompt(); G.shake = 0.2; }
         }
       }
     }
-    // 아이들
+    
     G.players.forEach(p => {
       p.inv = Math.max(0, p.inv - dt);
       p.vy -= GRAV * dt; p.y += p.vy * dt; if (p.y <= 0) { if (p.vy < -3) { p.land = t; landFx(p, -p.vy); } p.y = 0; p.vy = 0; p.dj = false; }
@@ -3087,10 +3193,10 @@ const Battle = {
     else if (this.st !== 'final' && this.st !== 'flee') camTo(V(4.4, two ? 2.3 : 2.1, two ? 10.4 : 9.4), V(4.9, 1.6, -0.3), t === 0);
     cam.k = 3;
   },
-  /* ---------- 합체 박자(r25): 완성된 로봇에 박자에 맞춰 힘을 모은다 ---------- */
-  // 구슬이 박자에 맞춰 내려와 아래 동그라미에 닿을 때 누른다. 왼쪽 줄은 첫째, 오른쪽 줄은 둘째 아이의 줄이고
-  // 두 줄에 걸친 큰 구슬은 둘이 같이 누른다. 박자마다만 구슬이 오고(엇박 없음) 놓쳐도 감점이 없다.
-  // 시각은 게임 시간으로 세고, 북소리는 다음 박이 0.1초 안으로 오면 그 시각에 맞춰 예약한다.
+  
+  
+  
+  
   startRhythm() {
     const two = G.players.length === 2, spb = 60 / (CONFIG.rhythmBpm || 84), chart = RH_CHART[two ? 2 : 1], el = $('rhythm');
     el.classList.toggle('n2', two); el.classList.toggle('n1', !two);
@@ -3112,14 +3218,14 @@ const Battle = {
     const now = this.rhNow() + (CONFIG.rhythmOffset || 0);
     let best = null, bd = RH_WIN;
     for (const n of rh.notes) { if ((n.lane === li || n.lane === -1) && !n.hit[li]) { const d = Math.abs(n.t - now); if (d <= bd) { bd = d; best = n; } } }
-    if (!best) { SFX.tap(0); return; }   // 구슬이 없을 때 누른 것은 벌 없이 넘어간다
+    if (!best) { SFX.tap(0); return; }   
     best.hit[li] = true; rh.got++; rh.flash[li] = this.t; G.stars++; UI.setCounts();
     const p = G.players[li]; p.rhT = this.t; p.kidA.bump(2.5);
     const f = 523 * Math.pow(2, STAR_STEPS[(rh.got - 1) % STAR_STEPS.length] / 12);
     tone(f, 0.16, { type: 'triangle', vol: 0.2 }); tone(f * 2, 0.22, { type: 'sine', vol: 0.08, delay: 0.03 });
     this.robot.bump(2); sparkle(V(ROBO_X + rand(-0.9, 0.9), rand(0.8, 3.6), 0.7), p.hero.glow, 6, { speed: 2.5 });
     if (best.lane === -1 && (!two || (best.hit[0] && best.hit[1]))) {
-      // 큰 구슬을 둘이 함께 맞혔다
+      
       rh.both++; G.stars++; UI.setCounts(); SFX.sparkle(); shake(0.1); this.robot.bump(4);
       ring(V(ROBO_X, 2.3, 0.9), '#ffe14d', 3.2, 0.45, true); starBurst(V(ROBO_X, 2.4, 0.8), 18, { speed: 5 });
     }
@@ -3128,14 +3234,14 @@ const Battle = {
     const rh = this.rh;
     Wd.poseXenos(xenos(), 'tired', t);
     this.parts.forEach(P => P.lead.forEach(j => j.scale.setScalar(1)));
-    // 안내 음성이 다 끝난 뒤(소리를 끈 경우에는 1초 뒤, 길어도 12초 뒤) 0.5초 쉬고 첫 박을 센다(r27. r25는 7초에 끊고 시작해 안내와 겹쳤다)
+    
     if (rh.t0 == null) { if ((k > 1.0 && Voice.idle()) || k > 12) rh.t0 = t + 0.5; this.rhDraw(-99); return; }
     const now = t - rh.t0, nb = Math.floor((now + 0.1) / rh.spb);
     if (nb > rh.beat && nb >= 0 && now < rh.end - 0.7) {
       rh.beat = nb; const dly = Math.max(0, nb * rh.spb - now);
       tone(150, 0.14, { type: 'sine', to: 55, vol: 0.32, delay: dly });
       if (nb % 2) noise(0.05, { ftype: 'highpass', freq: 6500, vol: 0.06, delay: dly });
-      if (nb < RH_LEAD) say('num_w_' + (nb + 1), {}, { interrupt: true, short: true, delay: dly });   // 하나, 둘, 셋, 넷: 북소리와 같은 때에, 가장 짧게 읽은 것으로
+      if (nb < RH_LEAD) say('num_w_' + (nb + 1), {}, { interrupt: true, short: true, delay: dly });   
       rh.pulse = t + dly;
     }
     for (const n of rh.notes) if (!n.done && now > n.t + RH_WIN) { n.done = true; n.miss = !(n.hit[0] || n.hit[1]); }
@@ -3172,7 +3278,7 @@ const Battle = {
     say(r >= 0.7 ? 'rhythm_end1' : 'rhythm_end2'); say('final_merge', {}, { interrupt: false });
     this.set('final');
   },
-  // 완성된 로봇에 두 팀(혼자면 한 팀)이 빛이 되어 타고, 빔을 쏜다
+  
   finale(k, dt) {
     const X = xenos(), mid = V(ROBO_X, 0, 0.3);
     camTo(V(2.2, 2.8, 12.5), V(5.4, 2.4, -0.3));
@@ -3194,7 +3300,7 @@ const Battle = {
     if (this.beam) {
       const e = k01((k - fireAt) / 0.5);
       const x0 = mid.x + 0.8, x1 = XPOS.x - 0.4, len = (x1 - x0) * e;
-      const pw = 0.75 + 0.6 * (this.pow ?? 0.6);   // 합체 박자에서 모은 힘만큼 빔이 굵다
+      const pw = 0.75 + 0.6 * (this.pow ?? 0.6);   
       this.beam.position.set(x0 + len / 2, 2.9, 0); this.beam.scale.set((1 + Math.sin(k * 40) * 0.1) * pw, Math.max(0.01, len), (1 + Math.sin(k * 40) * 0.1) * pw);
       this.beam.material.opacity = 0.9 * (1 - k01((k - 3.6) / 0.4));
       if (Math.random() < 0.9) FX.emit({ pos: V(x0 + len, 2.9, 0), vel: V(rand(-2, 2), rand(-2, 2), rand(-2, 2)), life: 0.4, size: 0.5, tile: T.spark, color: '#fff2a8', k: 3 });
@@ -3209,9 +3315,9 @@ const Battle = {
   },
 };
 
-/* ==================================================================== */
-/* 기념사진                                                               */
-/* ==================================================================== */
+
+
+
 const Win = {
   enter() {
     REC.finish('win'); Day.add(); bankPlay();
@@ -3223,12 +3329,12 @@ const Win = {
       actor().use(p.suit).at(xs[i * 2 + (i ? 1 : 0)] ?? xs[0], 0, 0.5).set('cheer', i ? -0.15 : 0.15).g.scale.setScalar(KID_S);
       actor().use(p.ranger).at(xs[i * 2 + (i ? 0 : 1)] ?? xs[1], 0, -0.2).set('cheer', i ? -0.2 : 0.2);
     });
-    // 구한 아기 동물(최대 6)
+    
     this.babies = (G.babies || []).slice(0, 6).map((k, i) => {
       const b = add3(Wd.makeBaby(k)); b.position.set((i - ((G.babies || []).slice(0, 6).length - 1) / 2) * 0.62, 0.17, 1.6); b.scale.setScalar(0.85); return b;
     });
     const d = new Date();
-    // 최고 기록(같은 대원 구성끼리 별 수를 비교한다)
+    
     const bk = 'best_' + G.players.map(p => p.kid.id).join('_');
     const best = +Store.get(bk, 0) || 0;
     const isNew = G.stars > best;
@@ -3249,7 +3355,7 @@ const Win = {
     camTo(V(0, 1.25, G.players.length === 2 ? 6.0 : 4.6), V(0, 0.95, 0), t === 0);
     this.babies.forEach((b, i) => { b.position.y = 0.17 + Math.abs(Math.sin(t * 5 + i)) * 0.25; b.rotation.y = Math.sin(t * 2 + i) * 0.5; });
     if (t - this.lastConf > 1.6) { this.lastConf = t; confetti(V(rand(-2, 2), 3.2, 0.5), 40); }
-    // 5초 뒤부터 다시 하기 안내를 띄운다. 오늘 판을 다 했으면 끝인사로 간다
+    
     if (t > 5 && !this.shown) {
       this.shown = true;
       $('winAgain').textContent = this.last ? '오늘 출동 끝!' : TOUCH ? '한 번 더! 화면을 톡' : '한 번 더! 아무 키나';
@@ -3258,25 +3364,25 @@ const Win = {
     }
     if (this.last && t > 25) go(Bye);
   },
-  // 같은 팀으로 바로 달리기부터 다시(r20). 누가·짝꿍·경보·변신을 건너뛴다
+  
   press() {
     if (this.t <= 5) return;
     if (this.last) { go(Bye); return; }
     say('win_again'); resetPlay(); go(Run);
   },
-  // 짝꿍만 다시 고른다(같은 아이들)
+  
   swap() { if (this.t <= 5 || this.last || wipe) return; SFX.select(); resetPlay(); go(Partner); },
 };
 
-/* ==================================================================== */
-/* 끝인사(r20): 오늘 정한 판 수를 다 했을 때. 눌러도 넘어가지 않는다          */
-/* ==================================================================== */
+
+
+
 const Bye = {
   enter() {
     setSky('sunset'); prewarm(-20, 20);
     Music.start('win');
     const kids = G.players.length ? G.players.map(p => p.kid) : KIDS;
-    // 동물 넷은 양옆으로 벌리고 아이들은 가운데 앞에 세운다(서로 가리지 않게)
+    
     const AX = [-3.0, -1.85, 1.85, 3.0];
     this.an = HEROES.map((h, i) => actor().use(rigOf('animal', h)).at(AX[i], 0, -0.3).set('cheer', -AX[i] * 0.1));
     this.kids = kids.map((k, i) => { const a = actor().use(rigOf('casual', k)).at(kids.length === 2 ? (i ? 0.62 : -0.62) : 0, 0, 0.5).set('cheer', i ? -0.15 : 0.15); a.g.scale.setScalar(KID_S); return a; });
@@ -3293,9 +3399,9 @@ const Bye = {
   press() { if (this.t - this.tap > 0.4) { this.tap = this.t; SFX.tap(Math.floor(Math.random() * 6)); starBurst(V(rand(-2, 2), 1.6, 0.6), 8); } },
 };
 
-/* ==================================================================== */
-/* 실행                                                                   */
-/* ==================================================================== */
+
+
+
 const SCENES = { Title, Who, Partner, Alert, Transform, Run, Fly, Chase, Whack, Battle, Win, Bye, FreeEnd, Zoo };
 let last = performance.now(), acc = 0, accN = 0, warm = 0, fpsT = 0, fpsN = 0, fps = 60, worst = 0;
 function tick(dt) {
@@ -3308,11 +3414,11 @@ function tick(dt) {
   const sc = G.scene;
   if (sc) { sc.t += dt; sc.update && sc.update(dt); if (sc._snap) { sc._snap = false; camera.position.copy(cam.pos); cam.lp.copy(cam.look); } }
   for (const a of ACTORS) a.update(G.t);
-  // 카메라
+  
   const kk = 1 - Math.exp(-cam.k * dt);
   camera.position.lerp(cam.pos, kk); cam.lp.lerp(cam.look, kk);
   camera.lookAt(cam.lp);
-  // 흔들림(r21): 세기의 제곱으로 줄어들고, 부드러운 물결로 흔든다(위치와 살짝 기울기)
+  
   if (G.shake > 0) {
     G.shake = Math.max(0, G.shake - real * 1.6);
     const a = G.shake * G.shake * 1.6, c = FEEL.clk;
@@ -3320,7 +3426,7 @@ function tick(dt) {
     camera.position.y += a * 0.5 * (Math.sin(c * 73 + 1.3) + Math.sin(c * 29 + 0.4) * 0.5);
     camera.rotateZ(a * 0.035 * Math.sin(c * 47 + 2.1));
   }
-  // 카메라 눌림(세게 내려앉을 때)과 시야 튐(대시·무지개 별)
+  
   if (FEEL.punch !== 0 || FEEL.pv !== 0) {
     FEEL.pv += (-FEEL.punch * 120 - FEEL.pv * 14) * real; FEEL.punch += FEEL.pv * real;
     if (Math.abs(FEEL.punch) < 0.0008 && Math.abs(FEEL.pv) < 0.01) { FEEL.punch = 0; FEEL.pv = 0; }
@@ -3337,12 +3443,12 @@ function tick(dt) {
   ground.userData.follow(camera.position.x);
   far.position.x = camera.position.x * 0.85;
   clouds.position.x = camera.position.x * 0.92 + G.t * 0.6;
-  // 가만히 보는 장면(추격·기념사진·끝인사)에서는 배경의 자동차·새 떼를 감추고 관람차·풍선을 멈춘다(r27: 산만함과 폰 부하를 줄인다)
-  const calm = G.scene === Chase || G.scene === Win || G.scene === Bye || G.scene === Whack || G.scene === Zoo || G.scene === FreeEnd;   // r30: 졸병 잡기·도감도
-  const sky2 = G.scene === Fly;   // 하늘 단계는 도시를 감추고 구름 바다 위를 난다(r27)
+  
+  const calm = G.scene === Chase || G.scene === Win || G.scene === Bye || G.scene === Whack || G.scene === Zoo || G.scene === FreeEnd;   
+  const sky2 = G.scene === Fly;   
   city.visible = !sky2; CLOUDSEA.visible = sky2;
-  ground.visible = !sky2;   // r30: 구름 바다 틈으로 찻길이 보이지 않게
-  // r30 무대 테마 입자: 겨울은 눈송이, 바닷가는 먼 바다 반짝임
+  ground.visible = !sky2;   
+  
   if (!sky2 && G.theme === 'winter' && Math.random() < real * 45) FXN.emit({ pos: V(camera.position.x + rand(-14, 14), rand(5, 9), camera.position.z - rand(2, 16)), vel: V(rand(-0.3, 0.3), -rand(0.9, 1.5), 0), life: 6, size: rand(0.12, 0.22), tile: T.dot, color: '#ffffff' });
   if (!sky2 && G.theme === 'beach' && Math.random() < real * 10) FX.emit({ pos: V(camera.position.x + rand(-50, 50), 0.3, rand(-90, -40)), vel: V(0, 0, 0), life: 0.7, size: rand(0.5, 1.1), tile: T.spark, color: '#ffffff', k: 1.3 });
   if (sky2) CLOUDSEA.userData.follow(camera.position.x, G.t * 1.5);
@@ -3358,8 +3464,8 @@ function tick(dt) {
   FX.update(dt); FXN.update(dt);
 }
 function render() { renderer.info.reset(); composer.render(); }
-// 느리면 화질을 한 단계씩 낮춘다. 낮췄는데도 빨라지지 않으면(브라우저가 30프레임으로 묶은 경우. 아이폰 저전력 모드가 그렇다)
-// 그리기가 느린 것이 아니므로 되돌리고 더 낮추지 않는다(r21)
+
+
 let aqPrev = 0, aqOff = false;
 function autoQuality(raw) {
   warm += raw; if (warm < 2.5 || QFIX !== null || wipe || aqOff) return;
@@ -3373,12 +3479,15 @@ function autoQuality(raw) {
     if (avg > 0.022 && quality < 3) { aqPrev = avg; quality++; resize(); warm = 0; }
   }
 }
+let FRAME_ERR = 0;
 function frame(now) {
-  if (window.__pause) { last = now; requestAnimationFrame(frame); return; }   // 디버그: 화면 멈춤
+  if (window.__pause) { last = now; requestAnimationFrame(frame); return; }   
   const raw = (now - last) / 1000; last = now;
   const dt = Math.min(0.05, raw);
   const t0 = performance.now();
-  tick(dt); render();
+  
+  try { tick(dt); render(); }
+  catch (e) { FRAME_ERR++; if (FRAME_ERR <= 3) console.error('frame', e); }
   const ms = performance.now() - t0;
   autoQuality(raw);
   if (DEBUG) {
@@ -3390,7 +3499,7 @@ function frame(now) {
   }
   requestAnimationFrame(frame);
 }
-// 디버그: 원하는 장면부터, 화면 없이 시간 돌리기
+
 window.dbg = {
   G, SCENES, go, setScene, press, renderer, camera, scene, Quiz, QP, QLV, buildQ, makeQ, numChoices, LV, REC, recText, Day, Store, HEARD,
   applyTheme, startFreeFlow, gamePause, gameResume, bankPlay, ZooDB,
@@ -3410,18 +3519,20 @@ function goHome() {
   go(Title);
 }
 document.getElementById('bHome').addEventListener('click', e => { e.currentTarget.blur(); goHome(); });
-/* ---------- r30: 멈춤. 화면이 숨으면(홈 단추·다른 앱) 저절로 멈추고, 돌아오면 "계속하기"를 눌러 소리와 게임을 함께 잇는다 ---------- */
+
 const PauseUI = { on: null };
 function gamePause(kind) {
   if (PauseUI.on || !G.scene) return;
-  if (kind === 'hidden' && Q.has('nopause')) return;   // 시험용: 미리 보기 창이 가려져도 멈추지 않게
+  if (kind === 'hidden' && Q.has('nopause')) return;   
   if (kind === 'menu' && (REC.open || (typeof FacePick !== 'undefined' && FacePick && FacePick.isOpen()))) return;
   PauseUI.on = kind; window.__pause = true; HELD_CLEAR(); Voice.stop();
   try { if (AC && AC.state === 'running') AC.suspend(); } catch (e) {}
   $(kind === 'menu' ? 'pauseOv' : 'resumeOv').classList.add('on');
 }
+const PORTRAIT = matchMedia('(orientation: portrait) and (pointer: coarse)');
 function gameResume() {
   if (!PauseUI.on) return;
+  if (PORTRAIT.matches) return;   
   $('pauseOv').classList.remove('on'); $('resumeOv').classList.remove('on');
   PauseUI.on = null; HELD_CLEAR();
   if (!REC.open && !(typeof FacePick !== 'undefined' && FacePick && FacePick.isOpen())) window.__pause = false;
@@ -3429,11 +3540,16 @@ function gameResume() {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) gamePause('hidden'); });
 addEventListener('pagehide', () => gamePause('hidden'));
+
+{
+  const mq = PORTRAIT;
+  const onRot = () => { if (mq.matches) gamePause('rotate'); };
+  if (mq.addEventListener) mq.addEventListener('change', onRot); else if (mq.addListener) mq.addListener(onRot);
+}
 for (const id of ['rvGo', 'pvGo']) tapBtn($(id), () => { SFX.select(); gameResume(); });
 tapBtn($('pvHome'), () => { gameResume(); goHome(); });
-tapBtn($('pvBgm'), () => bgmCycle());
 for (const id of ['pauseOv', 'resumeOv']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
-// 멈춤 단추: 0.3초 꾹 눌러야 멈춘다(스치는 손에 멈추지 않게)
+
 {
   const pb = $('pauseBtn'); let ht = 0;
   pb.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pb.classList.add('hold'); clearTimeout(ht); ht = setTimeout(() => { pb.classList.remove('hold'); unlock(); gamePause('menu'); }, 300); });
@@ -3441,7 +3557,7 @@ for (const id of ['pauseOv', 'resumeOv']) $(id).addEventListener('pointerdown', 
   pb.addEventListener('contextmenu', e => e.preventDefault());
 }
 addEventListener('keydown', e => { if (PauseUI.on && (e.code === 'Space' || e.code === 'Enter')) { e.stopImmediatePropagation(); gameResume(); } }, true);
-/* ---- 아빠 화면: 판별 기록 ---------------------------------------------- */
+
 const KIND_KO = { count: '별 세기', frame: '10칸 틀', add: '덧셈', sub: '뺄셈', take: '풍선 빼기', seq: '숫자 기차', miss: '빈칸 셈', more: '몇 개 더', dice: '주사위', dice2: '주사위 더하기', hat: '마법 모자', hatm: '마법 모자 빼기' };
 const STAGE_KO = { Title: '처음', Who: '누가', Partner: '짝꿍', Alert: '경보', Transform: '변신', Run: '달리기', Fly: '하늘', Chase: '추격', Whack: '졸병 잡기', Battle: '제노스', Win: '사진', Bye: '끝인사', FreeEnd: '놀이 끝', Zoo: '아기 동물' };
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
@@ -3449,10 +3565,10 @@ const avg = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length) : null;
 const f1 = v => v == null ? '-' : (Math.round(v * 10) / 10).toString();
 function endKo(e) { return e === 'win' ? '끝까지' : '중단(' + (STAGE_KO[(e || '').split(':')[1]] || '?') + ')'; }
 function dateKo(t) { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
-// 아이별 최근 10판 요약과 조정 후보
+
 function recSummary(list) {
   return KIDS.map(kid => {
-    const rows = list.filter(r => !r.free && r.kids && r.kids.some(k => k.id === kid.id)).slice(-10);   // r30: 자유 놀이 판은 요약에 넣지 않는다
+    const rows = list.filter(r => !r.free && r.kids && r.kids.some(k => k.id === kid.id)).slice(-10);   
     const ks = rows.map(r => r.kids.find(k => k.id === kid.id));
     const done = rows.filter(r => r.end === 'win');
     const run = avg(ks.filter(k => k.run != null).map(k => k.run)), fly = avg(ks.filter(k => k.fly != null).map(k => k.fly));

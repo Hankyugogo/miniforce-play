@@ -1,9 +1,9 @@
-// 미니특공대 3D 세계 r8(r30): 무대 테마 3종(도시·바닷가·겨울 마을, setTheme), 아기 동물 6종(토끼·판다·아기공룡 추가), 평상복 아이 바지·짧은 머리(kid.style = 'pants').
-// r7(r27): 도시 색 한 단계 차분하게, 구름 바다.
-// 미니특공대 3D 세계 r6(r21): 창문 유리 재질(거칠기·금속 지도), 하늘색 반사 장면, 발밑 그림자, 충격 고리, 입자 색 캐시.
-// r5(r17): 바닥 블록·잔디·아스팔트 무늬, 건물 밑동 그늘·몰딩·옥상, 축제 거리 소품, 구름 바다.
-// r4: 하늘·도시·길·소품, 장애물과 관문, 제노스·졸병·아기 동물·평상복 딸, 효과(입자).
-// 모든 모델은 기본 도형을 조합한 장난감 모델이다. 공식 모델을 본뜨지 않는다.
+
+
+
+
+
+
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -15,9 +15,9 @@ export function rng(seed) {
   return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
 
-/* ---------- 재질 ---------- */
+
 const MC = new Map();
-// 장난감 플라스틱
+
 export function toy(color, o = {}) {
   const key = color + '|' + JSON.stringify(o);
   let m = MC.get(key);
@@ -46,12 +46,12 @@ const sphere = (r, w = 28, h = 20) => new THREE.SphereGeometry(r, w, h);
 const rbox = (w, h, d, r, seg = 3) => new RoundedBoxGeometry(w, h, d, seg, Math.min(r, w / 2 - 1e-4, h / 2 - 1e-4, d / 2 - 1e-4));
 function joint(parent, pos) { const g = new THREE.Group(); g.position.copy(pos); parent.add(g); return g; }
 
-/* ---------- 정점 색으로 합치는 도구(도시·소품: 그리기 호출 줄이기) ---------- */
+
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _c = new THREE.Color();
-// r27: 도시 건물·가게·소품의 색을 한 단계 차분하게(채도 0.68배, 밝기 0.92배) 해서 대원·별·장애물이 배경 위로 뜨게 한다.
-// makeChunk가 짓는 동안만 켠다(구름·놀이 요소 색은 그대로)
+
+
 let CALM = false;
-// r30 무대 테마: 'city'(기본), 'beach'(파스텔 바닷가), 'winter'(눈 덮인 마을). 도시 조각을 지을 때 색을 바꾸고 지붕에 눈을 얹는다
+
 let THEME = 'city';
 export const THEMES = ['city', 'beach', 'winter'];
 export function theme() { return THEME; }
@@ -74,7 +74,7 @@ class Builder {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     const uv = g.attributes.uv;
     if (uvMode === 'wall') {
-      // 창문 무늬: 세계 좌표로 UV를 깐다(창 칸 2.2 × 3, 무늬 한 장에 4×4칸)
+      
       const p = g.attributes.position, nn = g.attributes.normal;
       for (let i = 0; i < n; i++) {
         const nx = nn.getX(i), ny = nn.getY(i), nz = nn.getZ(i);
@@ -97,7 +97,7 @@ class Builder {
   }
 }
 
-/* ---------- 텍스처 ---------- */
+
 function canvasTex(w, h, paint, srgb = true) {
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   paint(cv.getContext('2d'), w, h);
@@ -106,12 +106,12 @@ function canvasTex(w, h, paint, srgb = true) {
   t.anisotropy = 8;
   return t;
 }
-// 창문 무늬 4×4칸. 흰 벽(정점 색으로 물든다), 들어간 창(위·왼쪽 그늘), 창틀, 창턱, 커튼·블라인드·화분
-// 창 자리(유리 사각형)는 밤 빛 지도(WIN_EM)와 같아야 한다
+
+
 const WIN = canvasTex(512, 512, (x, w, h) => {
   x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
   const r = rng(7), cw = w / 4, ch = h / 4;
-  // 벽 잔무늬(아주 옅게)와 층마다 가는 띠
+  
   for (let i = 0; i < 1400; i++) { x.fillStyle = r() < 0.5 ? 'rgba(0,0,0,.025)' : 'rgba(255,255,255,.5)'; x.fillRect(r() * w, r() * h, 2, 2); }
   for (let j = 0; j < 4; j++) {
     const Y = j * ch + ch * 0.93;
@@ -122,18 +122,18 @@ const WIN = canvasTex(512, 512, (x, w, h) => {
   for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
     const X = i * cw, Y = j * ch;
     const gx = X + cw * 0.18, gy = Y + ch * 0.2, gw = cw * 0.64, gh = ch * 0.54;
-    // 바깥 창틀 + 창 둘레 그림자
+    
     x.fillStyle = 'rgba(40,40,60,.10)'; x.fillRect(gx - 6, gy - 4, gw + 14, gh + 12);
     x.fillStyle = '#e4e6ee'; x.fillRect(gx - 6, gy - 6, gw + 12, gh + 12);
     const g = x.createLinearGradient(gx, gy, gx + gw, gy + gh);
     const lit = r() < 0.5;
     g.addColorStop(0, lit ? '#a9d0f4' : '#86abd4'); g.addColorStop(0.55, '#5f84b3'); g.addColorStop(1, '#3f5a86');
     x.fillStyle = g; x.fillRect(gx, gy, gw, gh);
-    // 안쪽(방) 느낌: 아래쪽이 조금 밝은 방 벽
+    
     x.fillStyle = 'rgba(255,240,220,.10)'; x.fillRect(gx, gy + gh * 0.62, gw, gh * 0.38);
     const kind = r();
     if (kind < 0.32) {
-      // 양쪽 커튼
+      
       const c = CUR[Math.floor(r() * CUR.length)];
       x.fillStyle = c;
       for (const sd of [0, 1]) {
@@ -144,22 +144,22 @@ const WIN = canvasTex(512, 512, (x, w, h) => {
       }
       x.fillStyle = 'rgba(0,0,0,.12)'; for (const sd of [0, 1]) for (let k = 1; k < 4; k++) x.fillRect((sd ? gx + gw * 0.78 : gx) + k * gw * 0.055, gy, 2, gh * 0.8);
     } else if (kind < 0.5) {
-      // 반쯤 내린 블라인드
+      
       const bh = gh * (0.25 + r() * 0.35);
       x.fillStyle = '#f4efe4'; x.fillRect(gx, gy, gw, bh);
       x.fillStyle = 'rgba(0,0,0,.08)'; for (let k = 6; k < bh; k += 7) x.fillRect(gx, gy + k, gw, 2);
     }
-    // 들어간 창: 위·왼쪽 안쪽 그늘
+    
     x.fillStyle = 'rgba(20,30,60,.28)'; x.fillRect(gx, gy, gw, 7); x.fillRect(gx, gy, 6, gh);
-    // 반사 줄
+    
     x.fillStyle = 'rgba(255,255,255,.40)';
     x.beginPath(); x.moveTo(gx + gw * 0.06, gy + gh * 0.92); x.lineTo(gx + gw * 0.25, gy + gh * 0.07); x.lineTo(gx + gw * 0.37, gy + gh * 0.07); x.lineTo(gx + gw * 0.18, gy + gh * 0.92); x.fill();
-    // 가운데 창살
+    
     x.fillStyle = '#e4e6ee'; x.fillRect(X + cw * 0.495, gy, 5, gh);
-    // 창턱(밝은 윗면 + 그림자)
+    
     x.fillStyle = '#ffffff'; x.fillRect(gx - 10, gy + gh + 4, gw + 20, 7);
     x.fillStyle = 'rgba(40,40,60,.22)'; x.fillRect(gx - 8, gy + gh + 11, gw + 16, 4);
-    // 창턱 화분(꽃)
+    
     if (r() < 0.28) {
       x.fillStyle = '#c9714a'; x.fillRect(gx + 4, gy + gh - 8, gw - 8, 12);
       x.fillStyle = '#5cbf4a'; for (let k = 0; k < 9; k++) { x.beginPath(); x.arc(gx + 8 + k * (gw - 16) / 8, gy + gh - 10, 6, 0, PI * 2); x.fill(); }
@@ -168,7 +168,7 @@ const WIN = canvasTex(512, 512, (x, w, h) => {
     }
   }
 });
-// 벽 요철: 창은 들어가고 창턱·층 띠는 나온다(빛을 받아 입체감)
+
 const WIN_BUMP = canvasTex(256, 256, (x, w, h) => {
   x.fillStyle = '#9a9a9a'; x.fillRect(0, 0, w, h);
   const cw = w / 4, ch = h / 4;
@@ -182,7 +182,7 @@ const WIN_BUMP = canvasTex(256, 256, (x, w, h) => {
 }, false);
 WIN_BUMP.wrapS = WIN_BUMP.wrapT = THREE.RepeatWrapping;
 WIN.wrapS = WIN.wrapT = THREE.RepeatWrapping;
-// 밤에 켜지는 창(빛 지도)
+
 const WIN_EM = canvasTex(512, 512, (x, w, h) => {
   x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
   const r = rng(11), cw = w / 4, ch = h / 4;
@@ -193,8 +193,8 @@ const WIN_EM = canvasTex(512, 512, (x, w, h) => {
   }
 });
 WIN_EM.wrapS = WIN_EM.wrapT = THREE.RepeatWrapping;
-// 재질 지도(r21): 벽은 거칠고(0.8) 유리는 매끈해(0.12) 하늘이 비친다. 초록 = 거칠기, 파랑 = 금속.
-// 유리 자리는 WIN 그림에서 푸른 점을 골라 만든다(커튼·블라인드·화분은 벽처럼 거칠게 남는다)
+
+
 const WIN_RM = canvasTex(256, 256, (x, w, h) => {
   const src = document.createElement('canvas'); src.width = w; src.height = h;
   const sx = src.getContext('2d'); sx.drawImage(WIN.image, 0, 0, w, h);
@@ -209,9 +209,9 @@ const WIN_RM = canvasTex(256, 256, (x, w, h) => {
   x.putImageData(out, 0, 0);
 }, false);
 WIN_RM.wrapS = WIN_RM.wrapT = THREE.RepeatWrapping;
-// 바닥: 산책로 타일, 연석, 잔디, 찻길, 건너편 보도. x 방향 8단위 반복, z는 -16 ~ +10
+
 export const GROUND_Z0 = -16, GROUND_Z1 = 10, GROUND_PERIOD = 8;
-// 가로로 이어 붙여도 이음매가 안 보이게 x를 감아서 그린다
+
 function wrapDraw(w, x0, ww, fn) { fn(x0); if (x0 + ww > w) fn(x0 - w); if (x0 < 0) fn(x0 + w); }
 function blotches(x, w, y0, y1, n, cols, r, rmin, rmax) {
   for (let i = 0; i < n; i++) {
@@ -224,12 +224,12 @@ function blotches(x, w, y0, y1, n, cols, r, rmin, rmax) {
   }
 }
 const GROUND = canvasTex(512, 1664, (x, w, h) => {
-  const ppu = h / (GROUND_Z1 - GROUND_Z0);   // 1단위 = 64px
-  const Z = z => (z - GROUND_Z0) * ppu;      // 위가 z0(먼 쪽)
+  const ppu = h / (GROUND_Z1 - GROUND_Z0);   
+  const Z = z => (z - GROUND_Z0) * ppu;      
   const band = (z0, z1, col) => { x.fillStyle = col; x.fillRect(0, Z(z0), w, Z(z1) - Z(z0)); };
   const r = rng(321);
   const shadeBand = (z0, z1, from, to) => { const g = x.createLinearGradient(0, Z(z0), 0, Z(z1)); g.addColorStop(0, from); g.addColorStop(1, to); x.fillStyle = g; x.fillRect(0, Z(z0), w, Z(z1) - Z(z0)); };
-  // 블록 깔기: 행마다 반 칸씩 엇갈린 직사각형 블록. 블록마다 색을 조금씩 다르게, 윗변 밝게·아랫변 어둡게
+  
   function pavers(z0, z1, tw, th, base, grout, alt, altP) {
     band(z0, z1, grout);
     const rows = Math.round((z1 - z0) / th), pw = tw * ppu, ph = (Z(z1) - Z(z0)) / rows, cb = new THREE.Color();
@@ -244,7 +244,7 @@ const GROUND = canvasTex(512, 1664, (x, w, h) => {
           x.fillStyle = 'rgba(255,255,255,.16)'; x.fillRect(XX + 1.5, y + 1.5, 2, ph - 3);
           x.fillStyle = 'rgba(90,60,30,.16)'; x.fillRect(XX + 1.5, y + ph - 4, pw - 3, 2.5);
         });
-        // 닳은 점
+        
         if (r() < 0.35) { x.fillStyle = 'rgba(120,90,60,.10)'; const sx = X + 4 + r() * (pw - 12), sy = y + 3 + r() * (ph - 8); wrapDraw(w, sx, 8, XX => x.fillRect(XX, sy, 3 + r() * 5, 2 + r() * 3)); }
       }
     }
@@ -258,13 +258,13 @@ const GROUND = canvasTex(512, 1664, (x, w, h) => {
       const gx = r() * w, gy = Z(z0) + 4 + r() * (Z(z1) - Z(z0) - 8);
       x.strokeStyle = G[i % 4]; x.lineWidth = 1.6; x.beginPath(); x.moveTo(gx, gy); x.lineTo(gx + (r() - 0.5) * 4, gy - 4 - r() * 5); x.stroke();
     }
-    // 토끼풀·작은 꽃 점
+    
     for (let i = 0; i < 10 * (z1 - z0); i++) { x.fillStyle = r() < 0.7 ? 'rgba(255,255,255,.75)' : 'rgba(255,220,80,.8)'; x.beginPath(); x.arc(r() * w, Z(z0) + 4 + r() * (Z(z1) - Z(z0) - 8), 1.6, 0, PI * 2); x.fill(); }
   }
-  // 건너편 보도(회색 네모 블록)
+  
   pavers(-16, -13.2, 0.8, 0.7, '#ddd4c8', '#bdb3a6', '#e8d4c4', 0.15);
   band(-13.2, -12.9, '#ecebe6'); shadeBand(-12.98, -12.9, 'rgba(0,0,0,0)', 'rgba(0,0,0,.18)');
-  // 찻길: 아스팔트 알갱이, 바퀴 자국, 덧댄 자리
+  
   band(-12.9, -5.4, '#5d6270');
   blotches(x, w, Z(-12.9), Z(-5.4), 26, ['rgba(40,44,56,.22)', 'rgba(120,126,140,.16)'], r, 20, 70);
   for (const zc of [-7.3, -10.9]) for (const dz of [-0.45, 0.45]) {
@@ -280,21 +280,21 @@ const GROUND = canvasTex(512, 1664, (x, w, h) => {
   for (let i = 0; i < 600; i++) { x.fillStyle = 'rgba(93,98,112,.35)'; x.fillRect(r() * w, r() < 0.5 ? Z(-12.5) + r() * 6 : Z(-5.85) + r() * 6, 2, 2); }
   for (let i = 0; i < 400; i++) { x.fillStyle = 'rgba(93,98,112,.30)'; x.fillRect(r() * w, Z(-9.25) + r() * 14, 2, 2); }
   band(-5.4, -5.1, '#ecebe6');
-  grass(-5.1, -3.3, '#74bf58', 900);          // 나무 심은 잔디
+  grass(-5.1, -3.3, '#74bf58', 900);          
   shadeBand(-5.1, -4.85, 'rgba(30,60,20,.30)', 'rgba(30,60,20,0)'); shadeBand(-3.55, -3.3, 'rgba(30,60,20,0)', 'rgba(30,60,20,.30)');
-  band(-3.3, -3.0, '#d3ccc2');                 // 연석(입체 연석이 덮는다)
-  // 산책로 블록(따뜻한 베이지, 가끔 분홍 블록)
+  band(-3.3, -3.0, '#d3ccc2');                 
+  
   pavers(-3.0, 3.0, 1.0, 0.5, '#efe0c8', '#cdb99c', '#f4d3c4', 0.08);
   shadeBand(-3.0, -2.7, 'rgba(90,60,30,.20)', 'rgba(90,60,30,0)'); shadeBand(2.7, 3.0, 'rgba(90,60,30,0)', 'rgba(90,60,30,.16)');
   x.fillStyle = 'rgba(255,120,160,.38)'; x.fillRect(0, Z(-0.08), w, Z(0.08) - Z(-0.08));
   x.fillStyle = 'rgba(255,255,255,.45)'; for (let i = 0; i < 8; i++) x.fillRect(i * 64 + 10, Z(-1.9), 44, 4), x.fillRect(i * 64 + 10, Z(1.9), 44, 4);
   band(3.0, 3.3, '#d3ccc2');
-  grass(3.3, 10, '#7fc65c', 2600);            // 앞쪽 잔디
+  grass(3.3, 10, '#7fc65c', 2600);            
   shadeBand(3.3, 3.65, 'rgba(30,60,20,.30)', 'rgba(30,60,20,0)');
-  shadeBand(9.2, 10, 'rgba(127,196,94,0)', 'rgba(127,196,94,1)');   // 먼 바닥 판 색으로 이어진다
+  shadeBand(9.2, 10, 'rgba(127,196,94,0)', 'rgba(127,196,94,1)');   
 });
 GROUND.wrapS = THREE.RepeatWrapping;
-// r30: 테마 바닥. 도시 바닥 그림 위에 덧칠한다(바닷가: 찻길 → 잔잔한 바다, 잔디 → 모래 / 겨울: 눈 덮개)
+
 const GROUND_T = { city: GROUND };
 function themedGround(name) {
   if (GROUND_T[name]) return GROUND_T[name];
@@ -309,10 +309,10 @@ function themedGround(name) {
       x.fillStyle = g; x.fillRect(0, Z(-12.9), w, Z(-5.4) - Z(-12.9));
       x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3;
       for (let j = 0; j < 9; j++) { const y = Z(-12.5 + j * 0.8); x.beginPath(); for (let X = 0; X <= w; X += 8) x.lineTo(X, y + Math.sin(X / w * PI * 8 + j) * 4); x.stroke(); }
-      fill(-5.9, -5.4, 'rgba(255,255,255,.7)');                        // 물가 거품
+      fill(-5.9, -5.4, 'rgba(255,255,255,.7)');                        
       for (const [z0, z1] of [[-5.4, -3.0], [3.0, 10]]) { fill(z0, z1, 'rgba(244,222,176,.93)'); dots(z0, z1, 3000 * (z1 - z0) / 6, ['rgba(200,160,110,.35)', 'rgba(255,255,255,.5)']); }
       fill(-16, -13.0, 'rgba(250,236,210,.55)');
-      for (let i = 0; i < 30; i++) { x.fillStyle = ['#ff9eb5', '#ffffff', '#ffd166'][i % 3]; x.beginPath(); x.arc(r() * w, Z(3.6) + r() * (Z(9.5) - Z(3.6)), 3, 0, PI * 2); x.fill(); }   // 조개 점
+      for (let i = 0; i < 30; i++) { x.fillStyle = ['#ff9eb5', '#ffffff', '#ffd166'][i % 3]; x.beginPath(); x.arc(r() * w, Z(3.6) + r() * (Z(9.5) - Z(3.6)), 3, 0, PI * 2); x.fill(); }   
     } else if (name === 'winter') {
       for (const [z0, z1] of [[-5.1, -3.3], [3.3, 10]]) { fill(z0, z1, 'rgba(250,252,255,.86)'); dots(z0, z1, 2500 * (z1 - z0) / 6, ['rgba(170,190,220,.35)', 'rgba(255,255,255,.9)']); }
       fill(-12.9, -5.4, 'rgba(228,235,247,.62)');
@@ -324,12 +324,12 @@ function themedGround(name) {
   t.wrapS = THREE.RepeatWrapping;
   return (GROUND_T[name] = t);
 }
-// 바닥·먼 바닥 색(테마별)
+
 const GROUND_COL = { city: { far: '#b9c7a8', near: '#7fc45e', curb: '#e9e4dc' }, beach: { far: '#6fcbe4', near: '#f2dcae', curb: '#fff6e6' }, winter: { far: '#eef3f9', near: '#f6f9fd', curb: '#ffffff' } };
 
-/* ==================================================================== */
-/* 하늘                                                                  */
-/* ==================================================================== */
+
+
+
 export const SKIES = {
   morning: { top: '#2f7fe8', mid: '#86c4ff', hor: '#fff0d9', sun: '#fff3c4', sunDir: [0.45, 0.42, -0.79], fog: '#cfe3f7', fogNear: 60, fogFar: 300,
     hemi: ['#dbeaff', '#8a7a62', 0.7], key: ['#fff1dc', 2.2], rim: ['#bfe1ff', 1.1], winEm: 0, env: 0.5, exposure: 0.95 },
@@ -367,14 +367,14 @@ export function makeSky() {
   return m;
 }
 
-// 반사용 장면(r21): 하늘 그대로와 땅 색. 장난감 재질의 반사와 그늘진 면이 하늘색을 띤다
+
 export function makeEnvScene(p) {
   const sc = new THREE.Scene();
   const dome = makeSky(); dome.userData.set(p); sc.add(dome);
   const gc = new THREE.Color(p.hemi[1]).lerp(new THREE.Color(p.hor), 0.35);
   const gnd = new THREE.Mesh(new THREE.CircleGeometry(480, 24), new THREE.MeshBasicMaterial({ color: gc, fog: false }));
   gnd.rotation.x = -PI / 2; gnd.position.y = -6; sc.add(gnd);
-  // 넓은 빛판 둘: 맑은 코팅 재질에 부드러운 하이라이트를 만든다(해 쪽은 따뜻하게, 반대쪽은 하늘색)
+  
   const d = new THREE.Vector3(...p.sunDir).normalize();
   const card = (dir, col, k, s) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(s, s), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide, fog: false })); m.position.copy(dir).multiplyScalar(60); m.lookAt(0, 0, 0); sc.add(m); };
   card(new THREE.Vector3(d.x, Math.max(0.55, d.y + 0.45), d.z).normalize(), p.key[0], 9, 46);
@@ -382,7 +382,7 @@ export function makeEnvScene(p) {
   return sc;
 }
 
-/* ---------- 구름 ---------- */
+
 function cloudGeo(seed, n = 7) {
   const r = rng(seed), b = new Builder();
   for (let i = 0; i < n; i++) {
@@ -402,31 +402,31 @@ export function makeCloud(seed, s = 1) {
   return m;
 }
 
-// 구름 바다: 하늘 단계에서 발아래 깔리는 넓은 구름층. 한 타일(period)을 세 장 이어 붙여 카메라를 따라 붙인다(그리기 3번)
-// opts: { period 길이(기본 60), z0·z1 깊이 범위, n 타일당 덩어리 수, scale 덩어리 크기 }
+
+
 export const cloudSeaMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.22 });
 export function makeCloudSea(opts = {}) {
   const period = opts.period ?? 60, z0 = opts.z0 ?? -95, z1 = opts.z1 ?? -19, n = opts.n ?? 40, sc = opts.scale ?? 1;
   const r = rng(opts.seed ?? 77), B = new Builder();
   for (let i = 0; i < n; i++) {
     const cx = (i + r() * 0.8) / n * period, cz = z0 + r() * (z1 - z0), s = (2.4 + r() * 2.4 + (z1 - cz) * 0.06) * sc;
-    // 한 덩어리 = 큰 공 하나 + 작은 공 두셋. 아래쪽은 살짝 푸른 그늘
+    
     B.add(sphere(1, 14, 7), '#ffffff', V(cx, 0, cz), null, [s * 1.6, s * 0.55, s * 1.1]);
     for (let k = 0; k < 2 + (i % 2); k++) B.add(sphere(1, 10, 6), '#ffffff', V(cx + (r() - 0.5) * s * 2, s * 0.25, cz + (r() - 0.5) * s), null, [s * 0.75, s * 0.5, s * 0.7]);
   }
   const geo = B.build(null).geometry;
-  // 아래로 갈수록 그늘색(정점 색)
+  
   const pos = geo.attributes.position, col = geo.attributes.color, shade = new THREE.Color('#c9d9f2'), wht = new THREE.Color('#ffffff');
   let ymin = 1e9, ymax = -1e9; for (let i = 0; i < pos.count; i++) { ymin = Math.min(ymin, pos.getY(i)); ymax = Math.max(ymax, pos.getY(i)); }
   for (let i = 0; i < pos.count; i++) { _c.copy(shade).lerp(wht, Math.min(1, (pos.getY(i) - ymin) / ((ymax - ymin) * 0.6))); col.setXYZ(i, _c.r, _c.g, _c.b); }
   const g = new THREE.Group(), tiles = [];
   for (let k = -1; k <= 1; k++) { const m = new THREE.Mesh(geo, cloudSeaMat); m.position.x = k * period; m.receiveShadow = false; g.add(m); tiles.push(m); }
-  // camX를 넘기면 타일이 주기에 맞춰 따라온다(구름이 미끄러지지 않는다). drift는 바람에 흘러가는 거리
+  
   g.userData.follow = (camX, drift = 0) => { const base = Math.floor((camX - drift) / period) * period + drift; tiles.forEach((m, i) => { m.position.x = base + (i - 1) * period; }); };
   g.userData.period = period;
   return g;
 }
-// 해 빛살: 해 쪽에 두는 큰 빛 판(가산 혼합, 안개 무시). 화면 쪽을 늘 바라보는 Sprite
+
 export function makeSunRays(col = '#fff4c8', size = 90) {
   const tex = canvasTex(512, 512, (x, w, h) => {
     x.clearRect(0, 0, w, h);
@@ -448,14 +448,14 @@ export function makeSunRays(col = '#fff4c8', size = 90) {
   return m;
 }
 
-/* ==================================================================== */
-/* 도시 덩어리: x 방향 40단위씩 만들고 버린다                                */
-/* ==================================================================== */
+
+
+
 export const CHUNK = 40;
 const PALETTE = ['#ff9eb5', '#ffd166', '#8fd3ff', '#a8e6a1', '#c7a8ff', '#ffb38a', '#9ee6e0', '#fff0a8', '#f7a8d8', '#b5d0ff'];
 const PALETTE2 = ['#c9d7ea', '#d6cbe8', '#cfe3df', '#e8d6cc', '#d9dfe9', '#bfcfe4'];
 export const cityMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: WIN, emissiveMap: WIN_EM, emissive: '#ffd27a', emissiveIntensity: 0, roughness: 1, metalness: 1, roughnessMap: WIN_RM, metalnessMap: WIN_RM, bumpMap: WIN_BUMP, bumpScale: 2.5 });
-// 건물 밑동은 어둡게(땅 가까이 빛이 덜 든다), 위로 갈수록 아주 조금 밝게. 세계 높이로 셰이더에서 계산해 그리기 비용이 거의 없다
+
 function groundAO(mat, lo = 0.62, h = 3.5) {
   mat.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vWY;')
@@ -475,15 +475,15 @@ function building(B, P, x, z, w, d, h, col, r) {
   B.add(new THREE.BoxGeometry(w, h, d), col, V(x, h / 2, z), null, null, 'wall');
   const dark = '#' + _c.set(col).multiplyScalar(0.78).getHexString();
   const light = '#' + _c.set(col).lerp(new THREE.Color('#ffffff'), 0.55).getHexString();
-  P.add(new THREE.BoxGeometry(w + 0.3, 0.35, d + 0.3), dark, V(x, h + 0.17, z));            // 옥상 난간
-  P.add(new THREE.BoxGeometry(w + 0.42, 0.12, d + 0.42), light, V(x, h + 0.4, z));         // 난간 위 갓돌
-  if (THEME === 'winter') P.add(rbox(w + 0.5, 0.42, d + 0.5, 0.18), '#ffffff', V(x, h + 0.62, z));   // r30: 지붕에 쌓인 눈
-  P.add(new THREE.BoxGeometry(w + 0.16, 0.2, d + 0.16), light, V(x, h - 0.2, z));          // 처마 몰딩
-  P.add(new THREE.BoxGeometry(w + 0.12, 0.25, d + 0.12), '#ffffff', V(x, 1.1, z));        // 1층 띠
-  P.add(new THREE.BoxGeometry(w + 0.08, 0.3, d + 0.08), dark, V(x, 0.15, z));              // 걸레받이
-  // 모서리 기둥(앞쪽 두 모서리): 벽면이 한 장의 판처럼 보이지 않게
+  P.add(new THREE.BoxGeometry(w + 0.3, 0.35, d + 0.3), dark, V(x, h + 0.17, z));            
+  P.add(new THREE.BoxGeometry(w + 0.42, 0.12, d + 0.42), light, V(x, h + 0.4, z));         
+  if (THEME === 'winter') P.add(rbox(w + 0.5, 0.42, d + 0.5, 0.18), '#ffffff', V(x, h + 0.62, z));   
+  P.add(new THREE.BoxGeometry(w + 0.16, 0.2, d + 0.16), light, V(x, h - 0.2, z));          
+  P.add(new THREE.BoxGeometry(w + 0.12, 0.25, d + 0.12), '#ffffff', V(x, 1.1, z));        
+  P.add(new THREE.BoxGeometry(w + 0.08, 0.3, d + 0.08), dark, V(x, 0.15, z));              
+  
   for (const s of [-1, 1]) P.add(new THREE.BoxGeometry(0.32, h - 0.4, 0.32), light, V(x + s * (w / 2 - 0.06), (h - 0.4) / 2 + 0.05, z + d / 2 - 0.06));
-  // 옥상: 물탱크, 실외기, 계단실, 안테나, 옥상 정원 중 몇 개
+  
   if (r() < 0.5) {
     P.add(new THREE.CylinderGeometry(0.6, 0.6, 1.2, 12), '#d8dde6', V(x - w * 0.2, h + 1.05, z - d * 0.1));
     P.add(new THREE.CylinderGeometry(0.64, 0.64, 0.1, 14), '#b9c0cc', V(x - w * 0.2, h + 1.68, z - d * 0.1));
@@ -506,7 +506,7 @@ function building(B, P, x, z, w, d, h, col, r) {
   }
 }
 function shopFront(P, G, x, z, w, col, r) {
-  // 줄무늬 차양과 큰 유리창
+  
   const n = Math.max(3, Math.round(w / 0.7));
   const c2 = ['#ff6b8b', '#4fa3ff', '#ffb02e', '#58c472', '#b07cff'][Math.floor(r() * 5)];
   for (let i = 0; i < n; i++) {
@@ -531,7 +531,7 @@ function lamp(P, L, x, z) {
   P.add(new THREE.TorusGeometry(0.3, 0.05, 8, 16, PI), '#3d4660', V(x + 0.3, 3.2, z), [0, 0, 0]);
   L.add(sphere(0.2, 14, 10), '#ffffff', V(x + 0.6, 3.05, z));
 }
-// 가로등 사이 삼각 깃발 줄(늘어진 줄 + 색 깃발)
+
 function bunting(P, x0, x1, z, y, r) {
   const pts = [];
   for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push(V(lerp(x0, x1, t), y - Math.sin(t * PI) * 0.7, z)); }
@@ -575,7 +575,7 @@ function hydrant(P, x, z) {
   P.add(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 8), '#ffd23b', V(x, 0.36, z), [0, 0, PI / 2]);
   P.add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 12), '#d94040', V(x, 0.03, z));
 }
-// 건너편 보도 노천 카페: 줄무늬 파라솔, 둥근 탁자, 의자 둘
+
 function cafe(P, x, z, r) {
   const c = ['#ff6b8b', '#4fa3ff', '#ffb02e', '#58c472', '#b07cff'][Math.floor(r() * 5)];
   P.add(new THREE.CylinderGeometry(0.035, 0.035, 2.2, 6), '#eeeeee', V(x, 1.1, z));
@@ -614,7 +614,7 @@ function makeChunk0(i, opts = {}) {
   const r = rng(i * 7919 + 17);
   const x0 = i * CHUNK;
   const B = new Builder(), P = new Builder(), Gl = new Builder(), L = new Builder();
-  // 앞줄 가게 건물
+  
   let x = x0 + r() * 2;
   while (x < x0 + CHUNK) {
     const w = 5 + r() * 4, h = 7 + Math.floor(r() * 4) * 3, d = 5;
@@ -623,21 +623,21 @@ function makeChunk0(i, opts = {}) {
     shopFront(P, Gl, x + w / 2, -16.5 + 0.06, w * 0.9, col, r);
     x += w + 0.4 + r() * 1.4;
   }
-  // 둘째 줄(높다)
+  
   x = x0 + r() * 4;
   while (x < x0 + CHUNK) {
     const w = 6 + r() * 5, h = 14 + Math.floor(r() * 5) * 3, d = 7;
     building(B, P, x + w / 2, -26 - d / 2, w, d, h, PALETTE2[Math.floor(r() * PALETTE2.length)], r);
     x += w + 1 + r() * 2;
   }
-  // 셋째 줄(높은 빌딩)
+  
   x = x0 + r() * 6;
   while (x < x0 + CHUNK) {
     const w = 7 + r() * 5, h = 24 + Math.floor(r() * 6) * 4, d = 8;
     building(B, P, x + w / 2, -40 - d / 2, w, d, h, PALETTE2[Math.floor(r() * PALETTE2.length)], r);
     x += w + 2 + r() * 4;
   }
-  // 길가 소품
+  
   for (let tx = x0 + 2 + r() * 3; tx < x0 + CHUNK; tx += 5.5 + r() * 2) tree(P, tx, -4.2, 0.9 + r() * 0.3, r);
   for (let lx = x0 + 5; lx < x0 + CHUNK; lx += 13) {
     lamp(P, L, lx, -3.6);
@@ -645,31 +645,31 @@ function makeChunk0(i, opts = {}) {
     bunting(P, lx, nx, -3.6, 3.15, r);
   }
   for (let bx = x0 + 3 + r() * 8; bx < x0 + CHUNK; bx += 12 + r() * 10) balloonBunch(P, bx, -15.7, r);
-  // 풀 다발(뒤 잔디, 앞 잔디는 무대 근처를 비운다)
+  
   for (let k = 0; k < 70; k++) grassTuft(P, x0 + r() * CHUNK, -5 + r() * 1.6, r);
   if (i > 0) for (let k = 0; k < 120; k++) grassTuft(P, x0 + r() * CHUNK, 3.45 + r() * 3.5, r);
   if (r() < 0.7) bench(P, x0 + 9 + r() * 20, -3.85);
-  // 뒤 잔디 꽃밭과 소화전, 건너편 보도 노천 카페와 화분
+  
   for (let fx = x0 + 4 + r() * 6; fx < x0 + CHUNK - 2; fx += 11 + r() * 8) flowerBed(P, fx, -4.55, r);
   for (let hx = x0 + 8 + r() * 10; hx < x0 + CHUNK; hx += 22 + r() * 10) hydrant(P, hx, -3.55);
   for (let cx = x0 + 3 + r() * 6; cx < x0 + CHUNK - 2; cx += 9 + r() * 8) {
     if (r() < 0.55) cafe(P, cx, -14.6, r); else { planter(P, cx - 0.6, -15.4, r); planter(P, cx + 0.6, -15.4, r); }
   }
-  // 앞쪽(카메라 쪽) 잔디에는 낮은 꽃만 심는다(캐릭터를 가리지 않게)
+  
   const fl = ['#ff6b8b', '#ffd23b', '#ffffff', '#b07cff', '#ff9e3b'];
-  // x 0 근처는 고르기·변신·기념사진 무대라 카메라가 가까워 비워 둔다
+  
   for (let fx = x0 + r() * 2; i > 0 && fx < x0 + CHUNK; fx += 0.9 + r() * 1.6) {
     const fz = 3.6 + r() * 1.2;
     P.add(new THREE.CylinderGeometry(0.015, 0.015, 0.18, 4), '#4f9f45', V(fx, 0.09, fz));
     P.add(sphere(0.07, 8, 6), fl[Math.floor(r() * 5)], V(fx, 0.2, fz));
   }
-  for (let cx = x0 + r() * 10; cx < x0 + CHUNK; cx += 9 + r() * 12) { const cz = r() < 0.5 ? -7.3 : -10.9; if (THEME !== 'beach') car(P, Gl, cx, cz, r); else r(); }   // 바닷가에는 찻길 대신 바다
+  for (let cx = x0 + r() * 10; cx < x0 + CHUNK; cx += 9 + r() * 12) { const cz = r() < 0.5 ? -7.3 : -10.9; if (THEME !== 'beach') car(P, Gl, cx, cz, r); else r(); }   
   const g = new THREE.Group();
   for (const m of [B.build(cityMat), P.build(propMat, true), Gl.build(propGlossMat, true), L.build(lampMat)]) if (m) g.add(m);
   g.userData.i = i;
   return g;
 }
-// 바닥: 카메라를 따라 움직이되 무늬 주기에 맞춰 붙여 무늬가 미끄러지지 않게 한다
+
 export function makeGround() {
   const len = 480;
   const geo = new THREE.PlaneGeometry(len, GROUND_Z1 - GROUND_Z0);
@@ -677,12 +677,12 @@ export function makeGround() {
   const tex = GROUND.clone(); tex.needsUpdate = true; tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(len / GROUND_PERIOD, 1);
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
   m.position.z = (GROUND_Z0 + GROUND_Z1) / 2; m.receiveShadow = true;
-  // 바깥쪽(먼 바닥)
+  
   const far = new THREE.Mesh(new THREE.PlaneGeometry(1200, 900), new THREE.MeshStandardMaterial({ color: '#b9c7a8', roughness: 1 }));
   far.rotation.x = -PI / 2; far.position.set(0, -0.02, -200);
   const near = new THREE.Mesh(new THREE.PlaneGeometry(1200, 80), new THREE.MeshStandardMaterial({ color: '#7fc45e', roughness: 1 }));
   near.rotation.x = -PI / 2; near.position.set(0, -0.02, GROUND_Z1 + 40);
-  // 입체 연석 네 줄(낮은 둥근 턱, 한 번에 그린다)
+  
   const C = new Builder();
   for (const [z0, z1, hh] of [[-13.2, -12.9, 0.12], [-5.4, -5.1, 0.1], [-3.3, -3.0, 0.09], [3.0, 3.3, 0.09]]) {
     C.add(rbox(len, hh * 2, z1 - z0, 0.04, 2), '#e9e4dc', V(0, 0, (z0 + z1) / 2));
@@ -690,7 +690,7 @@ export function makeGround() {
   const curb = C.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
   curb.receiveShadow = true;
   const g = new THREE.Group(); g.add(m, far, near, curb);
-  // r30: 테마를 바꾸면 바닥 그림과 먼 바닥 색을 바꾼다
+  
   g.userData.setTheme = name => {
     const src = themedGround(name), tex = src.clone(); tex.needsUpdate = true; tex.wrapS = THREE.RepeatWrapping; tex.repeat.set(len / GROUND_PERIOD, 1);
     if (m.material.map) m.material.map.dispose();
@@ -703,7 +703,7 @@ export function makeGround() {
   g.userData.follow = camX => { const s = Math.round(camX / GROUND_PERIOD) * GROUND_PERIOD; m.position.x = s; curb.position.x = s; far.position.x = camX; near.position.x = camX; };
   return g;
 }
-// 먼 산과 도시 실루엣(카메라를 느리게 따라 움직여 끝이 보이지 않는다)
+
 export function makeFar() {
   const g = new THREE.Group(), P = new Builder(), r = rng(99);
   for (let i = 0; i < 14; i++) {
@@ -718,7 +718,7 @@ export function makeFar() {
   const m = P.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   const mb = Pb.build(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
   g.add(m, mb);
-  // r30 테마: 바닷가는 먼 도시를 감추고(산은 섬처럼 남긴다) 바다가 보이게, 겨울은 하얗게
+  
   g.userData.setTheme = name => {
     mb.visible = name !== 'beach';
     for (const o of [m, mb]) { o.material.emissive = new THREE.Color(name === 'winter' ? '#ffffff' : '#000000'); o.material.emissiveIntensity = name === 'winter' ? 0.42 : 0; }
@@ -726,9 +726,9 @@ export function makeFar() {
   return g;
 }
 
-/* ==================================================================== */
-/* 줍는 것: 별, 아기 동물 비눗방울                                            */
-/* ==================================================================== */
+
+
+
 function starShape(r1 = 1, r2 = 0.48) {
   const s = new THREE.Shape();
   for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, r = i % 2 ? r2 : r1; i ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
@@ -769,19 +769,19 @@ export function makeBaby(kind) {
       body.add(mesh(new THREE.CapsuleGeometry(0.035, 0.16, 4, 10), fur, V(s * 0.06, 0.36, -0.01), [0, 0, s * -0.18]));
       body.add(mesh(new THREE.CapsuleGeometry(0.018, 0.12, 4, 8), toy('#ffb3c8', { rough: 0.6 }), V(s * 0.06, 0.36, 0.022), [0, 0, s * -0.18]));
     }
-    body.add(mesh(sphere(0.05), light, V(0, -0.12, -0.17)));                  // 동그란 꼬리
+    body.add(mesh(sphere(0.05), light, V(0, -0.12, -0.17)));                  
   } else if (kind === 'panda') {
     const blk = toy('#2a2630', { rough: 0.6, coat: 0.2 });
     body.add(mesh(sphere(0.022), blk, V(0, 0.12, 0.17)));
     for (const s of [-1, 1]) {
-      body.add(mesh(sphere(0.05), blk, V(s * 0.12, 0.27, -0.01)));                                  // 귀
-      body.add(mesh(sphere(0.045), blk, V(s * 0.06, 0.165, 0.13), [0, 0, s * 0.5], [1, 1.3, 0.5]));    // 눈 둘레
-      body.add(mesh(sphere(0.06), blk, V(s * 0.15, -0.06, 0.02), null, [0.7, 1, 0.8]));              // 팔
+      body.add(mesh(sphere(0.05), blk, V(s * 0.12, 0.27, -0.01)));                                  
+      body.add(mesh(sphere(0.045), blk, V(s * 0.06, 0.165, 0.13), [0, 0, s * 0.5], [1, 1.3, 0.5]));    
+      body.add(mesh(sphere(0.06), blk, V(s * 0.15, -0.06, 0.02), null, [0.7, 1, 0.8]));              
     }
   } else if (kind === 'dino') {
     body.add(mesh(sphere(0.06), light, V(0, 0.09, 0.14), null, [1.3, 0.8, 0.8]));
-    for (let k = 0; k < 4; k++) body.add(mesh(new THREE.ConeGeometry(0.035, 0.07, 6), toy('#ffb347', { rough: 0.5 }), V(0, 0.3 - k * 0.1, -0.13 - k * 0.03), [-0.6 - k * 0.25, 0, 0]));   // 등 뿔
-    body.add(mesh(new THREE.ConeGeometry(0.07, 0.2, 10), fur, V(0, -0.14, -0.2), [-PI / 2 - 0.3, 0, 0]));   // 꼬리
+    for (let k = 0; k < 4; k++) body.add(mesh(new THREE.ConeGeometry(0.035, 0.07, 6), toy('#ffb347', { rough: 0.5 }), V(0, 0.3 - k * 0.1, -0.13 - k * 0.03), [-0.6 - k * 0.25, 0, 0]));   
+    body.add(mesh(new THREE.ConeGeometry(0.07, 0.2, 10), fur, V(0, -0.14, -0.2), [-PI / 2 - 0.3, 0, 0]));   
   } else {
     body.add(mesh(sphere(0.022), toy('#ff8fb0'), V(0, 0.12, 0.17)));
     for (const s of [-1, 1]) body.add(mesh(new THREE.ConeGeometry(0.06, 0.12, 4), fur, V(s * 0.09, 0.27, 0), [0, PI / 4, s * -0.3]));
@@ -797,9 +797,9 @@ export function makeBubble() {
   return g;
 }
 
-/* ==================================================================== */
-/* 장애물                                                                 */
-/* ==================================================================== */
+
+
+
 export function makeCones() {
   const g = new THREE.Group();
   const or = toy('#ff7a2a'), wh = toy('#ffffff');
@@ -830,9 +830,9 @@ export function makeGoo() {
   return g;
 }
 
-/* ==================================================================== */
-/* 관문: 대원마다 하나. 볼트 상자 벽, 세미 가시 울타리, 맥스 바위, 루시 보라 늪     */
-/* ==================================================================== */
+
+
+
 export function makeGate(power) {
   const g = new THREE.Group(), parts = [];
   if (power === 'bolt') {
@@ -867,7 +867,7 @@ export function makeGate(power) {
   g.userData.parts = parts;
   return g;
 }
-// 무지개 다리(루시)
+
 export function makeRainbowBridge(len = 4.2) {
   const g = new THREE.Group();
   const cols = ['#ff5252', '#ff9f1c', '#ffe14d', '#7ed957', '#4fc3f7', '#9b6bff'];
@@ -877,7 +877,7 @@ export function makeRainbowBridge(len = 4.2) {
   });
   return g;
 }
-// 보물 상자
+
 export function makeChest() {
   const g = new THREE.Group();
   const red = toy('#e8424f'), gold = toy('#ffcf3a', { metal: 0.6, rough: 0.25 });
@@ -889,7 +889,7 @@ export function makeChest() {
   g.userData.lid = lid;
   return g;
 }
-// 결승 풍선 문
+
 export function makeFinishArch() {
   const g = new THREE.Group();
   const cols = ['#ff5b7f', '#ffd23b', '#4fa3ff', '#58c472', '#b07cff'];
@@ -915,7 +915,7 @@ export function makeRing() {
   }
   return g;
 }
-// 슬픔 구름: 맞히면 무지개 구름이 된다
+
 export function makeSadCloud(seed) {
   const g = new THREE.Group();
   const sad = toy('#6f7894', { rough: 0.9, coat: 0 }), happy = toy('#ffffff', { rough: 0.8, coat: 0, emissive: '#ffe6f4', ei: 0.35 });
@@ -941,9 +941,9 @@ export function makeSadCloud(seed) {
   return g;
 }
 
-/* ==================================================================== */
-/* 제노스                                                                 */
-/* ==================================================================== */
+
+
+
 export function makeXenos() {
   const root = new THREE.Group();
   const rig = { root };
@@ -959,18 +959,18 @@ export function makeXenos() {
   body.add(mesh(sphere(1, 40, 30), green, V(0, 0.32, 0), null, [0.6, 0.66, 0.52]));
   body.add(mesh(sphere(1, 32, 24), belly, V(0, 0.26, 0.2), null, [0.45, 0.52, 0.36]));
   for (let i = 0; i < 4; i++) body.add(mesh(new THREE.TorusGeometry(0.3 - Math.abs(i - 1.5) * 0.05, 0.012, 6, 30, PI * 0.7), toy('#b9d77a'), V(0, 0.05 + i * 0.14, 0.52 - Math.abs(i - 1.5) * 0.03), [0, 0, PI * 0.15 + PI]));
-  // 가슴 기계와 보석
+  
   body.add(mesh(rbox(0.36, 0.24, 0.08, 0.04), silver, V(0, 0.62, 0.48), [-0.25, 0, 0]));
   rig.gem = mesh(new THREE.OctahedronGeometry(0.075, 0), rig.glow, V(0, 0.63, 0.53));
   body.add(rig.gem);
-  // 등 가시
+  
   for (let i = 0; i < 5; i++) body.add(mesh(new THREE.ConeGeometry(0.09 - i * 0.008, 0.26, 10), purple, V(0, 0.85 - i * 0.2, -0.38 - Math.sin(i * 0.5) * 0.1), [-0.9 - i * 0.12, 0, 0]));
-  // 망토
+  
   const capeG = joint(body, V(0, 0.82, -0.05)); rig.cape = capeG;
   capeG.add(mesh(new THREE.CylinderGeometry(0.42, 0.78, 1.25, 28, 4, true, PI * 0.62, PI * 0.76), cape, V(0, -0.62, -0.02)));
   capeG.add(mesh(new THREE.CylinderGeometry(0.415, 0.775, 1.24, 28, 4, true, PI * 0.62, PI * 0.76), capeIn, V(0, -0.62, -0.02)));
   capeG.add(mesh(new THREE.TorusGeometry(0.4, 0.06, 10, 32), purple, V(0, 0.02, 0), [PI / 2, 0, 0]));
-  // 머리
+  
   const head = joint(body, V(0, 0.95, 0.05)); rig.head = head;
   head.add(mesh(sphere(1, 40, 30), green, V(0, 0.22, 0), null, [0.5, 0.42, 0.46]));
   head.add(mesh(sphere(1, 32, 24), green, V(0, 0.12, 0.3), null, [0.36, 0.24, 0.3]));
@@ -980,7 +980,7 @@ export function makeXenos() {
   head.add(rig.mouth);
   for (const s of [-1, 1]) head.add(mesh(new THREE.ConeGeometry(0.03, 0.07, 8), toy('#ffffff'), V(s * 0.09, 0.0, 0.57), [PI, 0, 0]));
   for (let i = 0; i < 3; i++) head.add(mesh(new THREE.ConeGeometry(0.08 - i * 0.01, 0.24, 10), purple, V(0, 0.6 - i * 0.04, -0.05 - i * 0.18), [-0.5 - i * 0.35, 0, 0]));
-  // 눈과 눈썹
+  
   rig.eyes = [];
   const white = toy('#ffffff', { rough: 0.1, coat: 1 }), pupil = toy('#20122e', { rough: 0.05 }), shine = new THREE.MeshBasicMaterial({ color: '#ffffff' });
   rig.irisMat = toy('#e0a020', { rough: 0.1, coat: 1 });
@@ -999,14 +999,14 @@ export function makeXenos() {
     tear.visible = false; head.add(tear);
     rig.eyes.push({ e, iris, lid, brow, s, tear });
   }
-  // 어지러운 별
+  
   rig.dizzy = joint(head, V(0, 0.78, 0));
   for (let i = 0; i < 5; i++) {
     const m = mesh(STAR_GEO, STAR_MAT, V(Math.cos(i / 5 * PI * 2) * 0.55, 0, Math.sin(i / 5 * PI * 2) * 0.55), null, [0.6, 0.6, 0.6], false);
     rig.dizzy.add(m);
   }
   rig.dizzy.visible = false;
-  // 팔(기계 장갑)
+  
   for (const s of [-1, 1]) {
     const sh = joint(body, V(s * 0.5, 0.6, 0.05));
     sh.add(mesh(new THREE.CapsuleGeometry(0.11, 0.24, 6, 14), green, V(0, -0.17, 0)));
@@ -1016,7 +1016,7 @@ export function makeXenos() {
     for (let k = -1; k <= 1; k++) el.add(mesh(new THREE.ConeGeometry(0.035, 0.14, 8), silver, V(k * 0.06, -0.28, 0.04), [PI, 0, 0]));
     rig[s < 0 ? 'armR' : 'armL'] = { sh, el };
   }
-  // 다리
+  
   for (const s of [-1, 1]) {
     const hp = joint(hips, V(s * 0.28, 0.05, 0));
     hp.add(mesh(sphere(1, 24, 18), green, V(0, -0.15, 0), null, [0.22, 0.26, 0.22]));
@@ -1024,7 +1024,7 @@ export function makeXenos() {
     hp.add(mesh(rbox(0.32, 0.06, 0.42, 0.03), silver, V(0, -0.6, 0.05)));
     rig[s < 0 ? 'legR' : 'legL'] = { hp };
   }
-  // 꼬리
+  
   const tail = joint(hips, V(0, 0.15, -0.4)); rig.tail = tail;
   let prev = tail;
   for (let i = 0; i < 6; i++) {
@@ -1037,7 +1037,7 @@ export function makeXenos() {
   rig.expr = 'angry';
   return rig;
 }
-// 제노스 자세와 표정. st: idle | windup | stomp | dizzy | hurt | tired | flee | cheer(놀림)
+
 export function poseXenos(rig, st, t, k = 0) {
   const r = rig;
   r.hips.position.y = 0.62; r.hips.rotation.set(0, 0, 0); r.body.rotation.set(0, 0, 0); r.body.scale.set(1, 1, 1);
@@ -1109,7 +1109,7 @@ function setXenosExpr(rig, ex, t) {
   rig.glow.emissiveIntensity = ex === 'mad' ? 6 + Math.sin(t * 20) * 3 : 3;
 }
 
-/* ---------- 졸병 ---------- */
+
 export function makeMinion() {
   const root = new THREE.Group(), rig = { root };
   const green = toy('#6cc957', { rough: 0.45 }), belly = toy('#e5f5b5'), silver = new THREE.MeshStandardMaterial({ color: '#dfe4ee', metalness: 0.75, roughness: 0.25 });
@@ -1129,7 +1129,7 @@ export function makeMinion() {
     head.add(p); rig.eyes.push(p);
     head.add(mesh(new THREE.CapsuleGeometry(0.015, 0.07, 3, 6), dark, V(s * 0.09, 0.13, 0.2), [0, 0, PI / 2 + s * 0.4]));
   }
-  // X 눈(기절)
+  
   rig.xeyes = new THREE.Group(); head.add(rig.xeyes);
   for (const s of [-1, 1]) for (const a of [-1, 1]) rig.xeyes.add(mesh(new THREE.BoxGeometry(0.1, 0.022, 0.02), dark, V(s * 0.09, 0.04, 0.245), [0, 0, a * PI / 4]));
   rig.xeyes.visible = false;
@@ -1156,9 +1156,9 @@ export function poseMinion(rig, st, t) {
   rig.tail.rotation.y = Math.sin(t * 6) * 0.4;
 }
 
-/* ==================================================================== */
-/* 평상복 딸(변신 전): 얼굴 사진을 둥근 머리 앞에 붙이고 머리카락을 씌운다          */
-/* ==================================================================== */
+
+
+
 export function faceCanvas(img, kid, size = 256) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const x = cv.getContext('2d');
@@ -1168,7 +1168,7 @@ export function faceCanvas(img, kid, size = 256) {
   x.beginPath(); x.ellipse(size / 2, size / 2, size * 0.47, size * 0.49, 0, 0, PI * 2); x.clip();
   x.drawImage(img, kid.fx * img.naturalWidth - half, kid.fy * img.naturalHeight - half * 1.02, half * 2, half * 2, 0, 0, size, size);
   x.restore();
-  // 가장자리를 부드럽게
+  
   x.globalCompositeOperation = 'destination-in';
   const g = x.createRadialGradient(size / 2, size / 2, size * 0.36, size / 2, size / 2, size * 0.5);
   g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1182,9 +1182,9 @@ export function makeCasualKid(kid, faceCv) {
   const skin = toy('#ffd9c4', { rough: 0.55, coat: 0.1 }), hair = toy(kid.hair, { rough: 0.45, coat: 0.5 });
   const white = toy('#ffffff', { rough: 0.5 }), shoe = toy('#ffffff', { rough: 0.35, coat: 0.6 });
   const hips = joint(root, V(0, 0.36, 0)); rig.hips = hips;
-  const pants = kid.style === 'pants';   // r30: 바지 차림(짧은 머리). 기본은 치마·양갈래
+  const pants = kid.style === 'pants';   
   if (pants) hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.1, 24), outfitDark, V(0, -0.01, 0)));
-  else hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.16, 24), outfitDark, V(0, -0.02, 0)));    // 치마
+  else hips.add(mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.16, 24), outfitDark, V(0, -0.02, 0)));    
   const spine = joint(hips, V(0, 0.06, 0)); rig.spine = spine;
   spine.add(mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.22, 24), outfit, V(0, 0.1, 0), null, [1, 1, 0.85]));
   spine.add(mesh(sphere(1, 20, 12), outfit, V(0, 0.21, 0), null, [0.11, 0.05, 0.095]));
@@ -1195,13 +1195,13 @@ export function makeCasualKid(kid, faceCv) {
   const H = joint(head, hc);
   H.add(mesh(sphere(R, 40, 30), skin));
   if (faceCv) {
-    // 사진을 앞에서 비추듯 평면 투영한다(공 모양에 감싸면 가장자리가 늘어난다)
+    
     const tex = new THREE.CanvasTexture(faceCv); tex.colorSpace = THREE.SRGBColorSpace;
     const fg = new THREE.SphereGeometry(R * 1.006, 40, 30, PI / 2 - 0.95, 1.9, PI / 2 - 0.95, 1.9);
     planarUV(fg, -0.012, R * 0.74);
     H.add(mesh(fg, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, transparent: true }), null, null, null, false));
   }
-  // 머리카락: 뒤통수와 정수리, 양갈래
+  
   H.add(mesh(new THREE.SphereGeometry(R * 1.08, 40, 24, PI * 0.95, PI * 1.1, 0, PI * (pants ? 0.62 : 0.78)), hair));
   H.add(mesh(new THREE.SphereGeometry(R * 1.085, 40, 16, 0, PI * 2, 0, PI * (pants ? 0.26 : 0.2)), hair));
   for (const s of pants ? [] : [-1, 1]) {
@@ -1210,7 +1210,7 @@ export function makeCasualKid(kid, faceCv) {
     tail.add(mesh(new THREE.TorusGeometry(0.03, 0.013, 8, 16), toy('#ff5f9e'), V(s * 0.01, 0.02, 0), [0, PI / 2, s * 0.5]));
     rig[s < 0 ? 'tailR' : 'tailL'] = tail;
   }
-  // 팔
+  
   for (const side of [-1, 1]) {
     const sh = joint(spine, V(side * 0.12, 0.19, 0));
     sh.add(mesh(sphere(1, 16, 12), outfit, V(side * 0.01, -0.02, 0), null, [0.05, 0.055, 0.05]));
@@ -1221,7 +1221,7 @@ export function makeCasualKid(kid, faceCv) {
     hand.add(mesh(sphere(0.032, 14, 10), skin));
     rig[side < 0 ? 'armR' : 'armL'] = { sh, el, hand };
   }
-  // 다리
+  
   for (const side of [-1, 1]) {
     const hp = joint(hips, V(side * 0.055, -0.06, 0));
     hp.add(mesh(new THREE.CapsuleGeometry(pants ? 0.04 : 0.034, 0.08, 4, 10), pants ? outfitDark : skin, V(0, -0.06, 0)));
@@ -1236,11 +1236,11 @@ export function makeCasualKid(kid, faceCv) {
   return rig;
 }
 
-/* ==================================================================== */
-/* 효과: 점 입자(별·하트·반짝이·동그라미)                                      */
-/* ==================================================================== */
+
+
+
 const ATLAS = canvasTex(256, 64, (x) => {
-  // 0 부드러운 점, 1 별, 2 하트, 3 반짝이
+  
   let g = x.createRadialGradient(32, 32, 0, 32, 32, 30);
   g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
@@ -1278,7 +1278,7 @@ export class Particles {
     this.points.frustumCulled = false; this.points.renderOrder = 5;
     this.geo = g;
   }
-  // o: pos(Vector3), vel(Vector3), life, size, tile, color, grav, drag, k(밝기 배수), grow
+  
   emit(o) {
     if (this.p.length >= this.max) this.p.shift();
     const c = pcol(o.color || '#ffffff');
@@ -1317,7 +1317,7 @@ export class Particles {
   }
   clear() { this.p.length = 0; this.geo.setDrawRange(0, 0); }
 }
-// 발밑 그림자(r21): 뛰어오르면 작고 옅어져 높이와 내려앉을 자리가 보인다
+
 const BLOB_TEX = canvasTex(64, 64, (x, w, h) => {
   const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
   g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1329,7 +1329,7 @@ export function makeBlob() {
   m.renderOrder = 1;
   return m;
 }
-// 충격 고리(r21): 바닥이나 화면을 향해 퍼지는 빛 고리
+
 const RING_TEX = canvasTex(128, 128, (x, w, h) => {
   const g = x.createRadialGradient(w / 2, h / 2, w * 0.3, w / 2, h / 2, w / 2);
   g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, 'rgba(255,255,255,.9)'); g.addColorStop(0.86, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -1341,7 +1341,7 @@ export function makeRingFx() {
   m.renderOrder = 4;
   return m;
 }
-// 위로 솟는 빛기둥(변신)
+
 export function makePillar(col) {
   const mat = new THREE.ShaderMaterial({
     uniforms: { col: { value: new THREE.Color(col) }, k: { value: 1 }, t: { value: 0 } },
@@ -1369,7 +1369,7 @@ export function makePowerShot(h, s = 0.28) {
   const g = emblemGeo(h.power, s, s * 0.4); g.center();
   return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: h.glow, emissive: h.glow, emissiveIntensity: 3, roughness: 0.4 }));
 }
-// 머리 위 표시판(관문 알림, 느낌표)
+
 export function makeSign(kind, col) {
   const tex = canvasTex(128, 128, (x) => {
     x.fillStyle = '#ffffff'; x.beginPath(); x.arc(64, 64, 58, 0, PI * 2); x.fill();
@@ -1386,9 +1386,9 @@ export function makeSign(kind, col) {
   return s;
 }
 
-/* ==================================================================== */
-/* r12 추가: 움직이는 자동차, 내 길 띠, 점프 신호                              */
-/* ==================================================================== */
+
+
+
 export function makeToyCar(col) {
   const g = new THREE.Group();
   const body = toy(col, { rough: 0.25, coat: 1 }), glass = toy('#2f4466', { rough: 0.1, coat: 1 });
@@ -1407,7 +1407,7 @@ export function makeToyCar(col) {
   g.userData.wheels = wheels;
   return g;
 }
-// 바닥에 까는 내 길 띠(아이 옷 색, 앞으로 흐르는 화살 무늬)
+
 export function makeLaneStrip(col, len = 90) {
   const tex = canvasTex(256, 64, (x, w, h) => {
     x.clearRect(0, 0, w, h);
@@ -1435,9 +1435,9 @@ export function makeJumpCue(col) {
 }
 
 
-/* ==================================================================== */
-/* r15 추가: 먼 관람차·열기구·새, 트램펄린·대시 발판, 마법진, 풍선 아기          */
-/* ==================================================================== */
+
+
+
 export function makeFerris() {
   const g = new THREE.Group(), wheel = new THREE.Group();
   const white = toy('#ffffff', { rough: 0.4 }), pink = toy('#ff8ac8', { rough: 0.4 });
